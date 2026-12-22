@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Grimoire</title>
+<meta name="description" content="A reading tracker. Your books stay in your own Google Drive.">
+<meta name="theme-color" content="#0f0926">
+<meta name="referrer" content="no-referrer">
+<!-- Safety rules for the browser: the app may only run its own code and Google's sign-in,
+     and may only talk to Google Drive. Fonts come from this site, not Google.
+     (Stopping other websites from embedding the app is done in js/app.js, because a
+     <meta> policy can't do that part.) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' blob: data: https:; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/fonts.css?v=202612011845">
+<link rel="stylesheet" href="css/obsidian.css?v=202612011845">
+<link rel="stylesheet" href="css/vault/vault.css?v=202612011845">
+<link rel="stylesheet" href="css/vault/themes-v2.css?v=202612011845">
+<link rel="stylesheet" href="css/vault/vault-enchanted.css?v=202612011845">
+<link rel="stylesheet" href="css/vault/manhwa.css?v=202612011845">
+<link rel="stylesheet" href="css/app.css?v=202612122215">
+<link rel="stylesheet" href="css/calm.css?v=202612011845">
+<script type="module" src="js/app.js?v=202612122215"></script>
+</head>
+<body class="theme-dark vault-indigo">
+<div class="v-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="v-skip" href="#main">Skip to the page</a>
+<div class="app-container"><div class="workspace"><div class="workspace-split mod-root"><div class="workspace-leaf mod-active"><div class="workspace-leaf-content" data-type="markdown"><div class="view-content" id="view"><div class="v-gate"><div class="v-loading">☾ opening your grimoire…</div></div></div></div></div></div></div></div>
+<div class="v-save" id="v-save" role="status" aria-live="polite"></div>
+<noscript><p>The Grimoire needs JavaScript switched on.</p></noscript>
+</body>
+</html>
