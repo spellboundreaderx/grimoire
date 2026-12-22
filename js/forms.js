@@ -427,8 +427,8 @@ export function authorForm(name) {
     const qDraw = () => qList.replaceChildren(...qs.map((q, i) => h('div', { class: 'v-qitem' + (i === editing ? ' on' : '') },
       h('q', null, q.text), q.from ? h('small', null, q.from) : null,
       h('span', { class: 'v-qact' },
-        h('button', { type: 'button', title: 'Change this quote', 'aria-label': 'Change this quote', onclick: () => { editing = i; qText.value = q.text; qFrom.value = q.from || ''; qAdd.textContent = 'Update ✦'; qDraw(); qText.focus(); } }, '✎'),
-        h('button', { type: 'button', title: 'Remove this quote', 'aria-label': 'Remove this quote', onclick: () => { qs.splice(i, 1); if (editing === i) qReset(); else if (editing > i) editing--; qDraw(); } }, '✕')))));
+        h('button', { type: 'button', 'data-hint': 'Change this quote', 'aria-label': 'Change this quote', onclick: () => { editing = i; qText.value = q.text; qFrom.value = q.from || ''; qAdd.textContent = 'Update ✦'; qDraw(); qText.focus(); } }, '✎'),
+        h('button', { type: 'button', 'data-hint': 'Remove this quote', 'aria-label': 'Remove this quote', onclick: () => { qs.splice(i, 1); if (editing === i) qReset(); else if (editing > i) editing--; qDraw(); } }, '✕')))));
     const qTake = () => {   // the box's quote goes into the list (a new one, or the one being changed)
       const t = qText.value.trim(); if (!t) return;
       const q = { text: t }; if (qFrom.value.trim()) q.from = qFrom.value.trim();

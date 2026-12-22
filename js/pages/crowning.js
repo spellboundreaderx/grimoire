@@ -37,7 +37,7 @@ export function crowningPage(Y) {
   const mini = (id, { act = '', cls = '', mo = '', change = '' } = {}) => {
     const b = B_(id);
     const cv = b && hasPic(b.cover) ? img(b.cover, html`class="cr-cv" alt=""`) : html`<span class="cr-cv cr-cv0">✦</span>`;
-    return html`<div class="cr-m ${cls}${b ? '' : ' wait'}"${act ? html` data-act="${act}" role="button" tabindex="0"` : none}>${mo ? html`<em>${mo}</em>` : none}${b ? cv : none}<span class="cr-t">${b ? b.title : mo ? 'pick one' : 'waiting…'}</span>${change ? html`<a href="#" class="cr-ch" data-act="${change}" title="Choose a different book">✎</a>` : none}</div>`;
+    return html`<div class="cr-m ${cls}${b ? '' : ' wait'}"${act ? html` data-act="${act}" role="button" tabindex="0"` : none}>${mo ? html`<em>${mo}</em>` : none}${b ? cv : none}<span class="cr-t">${b ? b.title : mo ? 'pick one' : 'waiting…'}</span>${change ? html`<a href="#" class="cr-ch" data-act="${change}" data-hint="Choose a different book">✎</a>` : none}</div>`;
   };
   const state = (winner, id) => (!winner || !id ? '' : winner === id ? 'win' : 'lose');
   const duel = (i) => {

@@ -155,7 +155,7 @@ function wrapSel(ta, mk) {
 export function fmtBar(ta) {
   if (ta.previousElementSibling?.classList.contains('v-fmt')) return;
   const bar = h('div', { class: 'v-fmt', role: 'toolbar', 'aria-label': 'Text style' },
-    ...MARKS.map(([k, mk, tip, label]) => h('button', { type: 'button', class: 'v-fmtb v-fmt-' + k, title: tip, 'aria-label': tip,
+    ...MARKS.map(([k, mk, tip, label]) => h('button', { type: 'button', class: 'v-fmtb v-fmt-' + k, 'data-hint': tip, 'aria-label': tip,
       onmousedown: (e) => e.preventDefault(), onclick: () => wrapSel(ta, mk) }, label)),
     h('span', { class: 'v-fmth' }, 'Select words, then tap · press Enter for a new line'));
   ta.before(bar);
@@ -235,7 +235,7 @@ export function datePicker(input) {
     const first = new Date(vy, vm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate();
     const head = h('div', { class: 'v-calhead' },
       nav('‹', 'Previous month', () => { if (--vm < 0) { vm = 11; vy--; } draw(); }),
-      h('button', { type: 'button', class: 'v-caltitle', title: 'Pick a month or year', onclick: () => { mode = 'months'; draw(); } }, `${MONTHS_L[vm]} ${vy} ▾`),
+      h('button', { type: 'button', class: 'v-caltitle', 'data-hint': 'Pick a month or year', onclick: () => { mode = 'months'; draw(); } }, `${MONTHS_L[vm]} ${vy} ▾`),
       nav('›', 'Next month', () => { if (++vm > 11) { vm = 0; vy++; } draw(); }));
     const wd = h('div', { class: 'v-calwd', 'aria-hidden': 'true' }, ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => h('span', {}, d)));
     const cells = [];

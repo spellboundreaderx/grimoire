@@ -27,7 +27,8 @@ function show(el) {
   bubble.className = 'v-taptip';
   bubble.setAttribute('role', 'tooltip');
   const box = el.querySelector(':scope > .wd-tipbox');
-  if (el.hasAttribute('data-tip') && el.getAttribute('data-tip').trim()) bubble.textContent = el.getAttribute('data-tip');
+  const said = (el.getAttribute('data-tip') || el.getAttribute('data-hint') || '').trim();
+  if (said) bubble.textContent = said;
   else bubble.append(...[...box.childNodes].map((n) => n.cloneNode(true)));
   document.body.append(bubble);
   // sit above the thing that was tapped, or below it when there's no room; never off the sides of the screen
@@ -50,6 +51,30 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   show(el);
 }, true);
+
+// data-hint: the same bubble on hover (or keyboard focus) with a mouse; on a touch screen a tap just does its job, for the places the CSS tooltips
+// can't reach, such as pop-up forms. It's only ever plain text, and it never catches the pointer.
+let hintTimer = 0;
+const hintOf = (t) => t.closest?.('[data-hint]');
+document.addEventListener('pointerover', (e) => {
+  if (touchOnly() || e.pointerType === 'touch') return;
+  const el = hintOf(e.target);
+  if (!el || el === current) return;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { if (el.isConnected && el.matches(':hover')) { show(el); bubble.classList.add('v-hint'); } }, 350);
+});
+document.addEventListener('pointerout', (e) => {
+  const el = hintOf(e.target);
+  if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  clearTimeout(hintTimer);
+  if (current === el) hide();
+});
+document.addEventListener('focusin', (e) => {
+  const el = hintOf(e.target);
+  if (el && el.matches(':focus-visible')) { show(el); bubble.classList.add('v-hint'); }
+});
+document.addEventListener('focusout', (e) => { if (current && current === hintOf(e.target)) hide(); });
+document.addEventListener('pointerdown', () => { clearTimeout(hintTimer); if (bubble && bubble.classList.contains('v-hint')) hide(); }, true);
 
 addEventListener('scroll', () => hide(true), true);
 addEventListener('resize', hide);

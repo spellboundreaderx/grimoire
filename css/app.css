@@ -4738,3 +4738,5 @@ html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)
 html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)) > div.sub::after { font-size: 16px !important; }
 html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub,
 html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub > b { font-family: "IM Fell English", Georgia, serif !important; font-style: normal !important; }
+/* hover hints (data-hint, see taptips.js): the tap bubble, shown on hover; it never gets in the way of the mouse */
+.v-taptip.v-hint { pointer-events: none; font-size: 14px; padding: 7px 12px; }
