@@ -1,0 +1,181 @@
+/* =====================================================================
+   OBSIDIAN STAND-IN
+   Your vault.css was written for Obsidian's reading view. The app builds
+   the same page structure Obsidian does (workspace > leaf > reading view
+   > sizer > blocks), and this file gives those pieces Obsidian's own
+   default look, so your CSS lands exactly as it does in the vault.
+   ===================================================================== */
+body {
+  --font-text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  --font-interface: var(--font-text);
+  --font-text-size: 16px;
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.3;
+  --file-margins: 32px;
+  --file-line-width: 1500px;
+  --p-spacing: 1rem;
+  --list-indent: 2.25em;
+  --background-primary: #120c22;
+  --background-secondary: #0d0819;
+  --text-normal: #dadada;
+  --text-muted: #b3b3b3;
+  --text-faint: #666;
+  --link-color: #a88bfa;
+  --text-accent: #a88bfa;
+  --interactive-accent: #7f6df2;
+  --callout-padding: 12px 12px 12px 24px;
+  --callout-radius: 4px;
+  --callout-border-width: 0px;
+  --callout-border-opacity: .25;
+  --callout-blend-mode: lighten;
+  --callout-title-weight: 600;
+  --callout-content-padding: 0;
+  --callout-color: 158, 158, 158;
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--font-interface);
+  color: var(--text-normal);
+  background: var(--background-primary);
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+body.vault-enchanted { color-scheme: light; }
+
+.app-container, .workspace, .workspace-split, .workspace-leaf, .workspace-leaf-content, .view-content, .markdown-reading-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.workspace-leaf-content { display: flex; flex-direction: column; overflow: hidden; }
+.view-content { flex: 1; min-height: 0; }
+
+.markdown-preview-view {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--file-margins);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: break-word;
+  tab-size: 4;
+  scroll-padding-top: 60px;
+}
+.markdown-preview-view *, .markdown-preview-view *::before, .markdown-preview-view *::after { box-sizing: border-box; }
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
+  max-width: var(--file-line-width);
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.markdown-preview-sizer { padding-bottom: 60px; min-height: calc(100% - 32px); }
+.markdown-preview-pusher { width: 1px; height: .1px; margin-bottom: 0; }
+.markdown-preview-sizer > div { margin: 0; }
+
+.markdown-rendered p { margin-block-start: var(--p-spacing); margin-block-end: var(--p-spacing); }
+.markdown-rendered img { max-width: 100%; }
+.markdown-rendered a { color: var(--link-color); text-decoration: none; cursor: pointer; }
+.markdown-rendered a.internal-link { color: var(--link-color); }
+.markdown-rendered h2 { font-size: 1.6em; line-height: 1.2; margin: 1.2em 0 .6em; font-weight: 700; }
+.markdown-rendered ul { padding-inline-start: var(--list-indent); margin-block: 0; }
+.markdown-rendered li { margin: 0; }
+.markdown-rendered button { font: inherit; color: inherit; }
+.markdown-rendered details > summary { cursor: pointer; }
+.markdown-rendered :focus-visible { outline: 2px solid #f58ad0; outline-offset: 3px; }
+.markdown-rendered hr { border: 0; border-top: 1px solid rgba(255,255,255,.12); }
+
+/* callouts, as Obsidian draws them */
+.callout {
+  overflow: hidden;
+  border-style: solid;
+  border-color: rgba(var(--callout-color), var(--callout-border-opacity));
+  border-width: var(--callout-border-width);
+  border-radius: var(--callout-radius);
+  margin: 1em 0;
+  mix-blend-mode: var(--callout-blend-mode);
+  background-color: rgba(var(--callout-color), .1);
+  padding: var(--callout-padding);
+}
+.callout-title {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  color: rgb(var(--callout-color));
+  font-weight: var(--callout-title-weight);
+  line-height: var(--line-height-tight);
+}
+.callout-icon { flex: 0 0 auto; display: flex; align-items: center; }
+.callout-icon svg { width: 18px; height: 18px; }
+.callout-title-inner { font-weight: var(--callout-title-weight); }
+.callout-fold { display: flex; align-items: center; padding-inline-end: 8px; }
+.callout-fold svg { width: 16px; height: 16px; transition: transform 100ms ease-in-out; }
+.callout.is-collapsed .callout-fold svg { transform: rotate(-90deg); }
+.callout.is-collapsible > .callout-title { cursor: pointer; }
+.callout-content { overflow-x: auto; padding: var(--callout-content-padding); background-color: transparent; }
+.callout.is-collapsed > .callout-content { display: none !important; }
+.callout-content > :first-child { margin-top: 0; }
+.callout-content > :last-child { margin-bottom: 0; }
+
+/* embeds (the ![[Nav]] line, the quote vault on the quote pages) */
+.internal-embed { display: block; }
+.markdown-embed { display: block; }
+.markdown-embed .markdown-preview-view { height: auto; padding: 0; overflow: visible; background: none; }
+.markdown-embed .markdown-preview-sizer { padding-bottom: 0 !important; min-height: 0 !important; }
+
+/* Dataview's own pieces */
+.block-language-dataview { overflow-y: auto; }
+.dataview.list-view-ul { padding-inline-start: var(--list-indent); }
+table.dataview { width: 100%; border-collapse: collapse; }
+table.dataview th, table.dataview td { text-align: left; vertical-align: top; }
+.dataview-error-box {
+  width: 100%; min-height: 150px; display: flex; align-items: center; justify-content: center;
+  border: 4px dashed rgba(255,255,255,.12); border-radius: 6px;
+}
+
+/* tags (#cute on the quote vault) */
+a.tag {
+  display: inline-block; padding: 1px 8px; margin: 0 2px; border-radius: 99px; font-size: .875em;
+  color: #a88bfa; background: rgba(168, 139, 250, .1); text-decoration: none;
+}
+
+/* the app's own help line on the sign-in screen and the saving note */
+.v-save {
+  position: fixed; left: 14px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 60;
+  font: italic 12.5px "IM Fell English", Georgia, serif; color: #a99fd0; pointer-events: none;
+}
+.v-save.error { color: #f2bccd; }
+@media (max-width: 700px) {
+  body { --file-margins: 10px; }
+}
+/* phones: the book, series and author pages' side margins (made for a wide
+   window) shrink so the card gets the room */
+@media (max-width: 700px) {
+  html body:not(.v-none) .workspace-leaf-content .markdown-preview-view:is(.nightshade, .ag-page) .markdown-preview-sizer > div:not(.markdown-preview-pusher):not(.mod-header):not(.mod-footer):not(.mod-frontmatter) {
+    margin-left: 0 !important; margin-right: 0 !important; padding-left: 4px !important; padding-right: 4px !important;
+  }
+}
+/* light theme: a soft blush round the page instead of the night sky colour
+   (in Obsidian this is where your own background picture shows) */
+body.vault-enchanted {
+  --background-primary: #f7e8ef;
+  --background-secondary: #f2dde7;
+  --text-normal: #3a2230;
+  background: radial-gradient(1200px 800px at 15% 0%, #fdf4f8, transparent 70%), radial-gradient(1000px 700px at 100% 100%, #efd9e6, transparent 70%), #f7e8ef;
+}
+body.vault-enchanted .markdown-preview-view { background-color: transparent; }
+body.vault-enchanted .v-save { color: #8a5a72; }
+/* room at the top of each note where the pill row used to be, so the page sits inside its night sky */
+.markdown-reading-view .markdown-preview-sizer > .mod-header { display: block; height: 34px; }
+@media (max-width: 600px) { .markdown-reading-view .markdown-preview-sizer > .mod-header { height: 22px; } }
+/* light theme: your vault backs each page with a white sheet (it blends into Obsidian's white note);
+   here it showed as a white border on the blush background, so it's see-through */
+html body.vault-enchanted.vault-enchanted.vault-enchanted .workspace-leaf-content.workspace-leaf-content .markdown-preview-view.markdown-rendered.markdown-rendered .markdown-preview-sizer.markdown-preview-section.markdown-preview-section:not(.markdown-embed *, .internal-embed *) { background-color: transparent !important; }

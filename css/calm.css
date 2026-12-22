@@ -1,0 +1,106 @@
+/* Keeping the graphics card free.
+   The enchanted themes have twinkling stars, shimmering titles and other effects that never
+   stop. Each one makes the browser redraw part of the screen many times a second, which can
+   slow other things on the computer (like a video on another monitor).
+   So: they pause whenever nobody is looking at them (the window isn't focused, the tab is
+   hidden, or a pop-up or form is covering the page), and they can be switched off for good
+   in Settings › Moving effects (or by the computer's own "reduce motion" setting). */
+/* only the never-ending decorative effects pause (forms, pop-ups and messages keep their
+   short opening animations, or they would be frozen invisible) */
+html.v-still .ad-ttl,
+html.v-still .bs-ttl,
+html.v-still .qd-ttl,
+html.v-still .up-ttl,
+html.v-still .witch-archive .ttl,
+html.v-still .witch-archive .sc-star i::before,
+html.v-still .wd-dash,
+html.v-still .wd-dash::before,
+html.v-still .wd-dash::after,
+html.v-still .wd-title span,
+html.v-still .wd-flask::before,
+html.v-still .wd-liquid,
+html.v-still .wd-liquid::before,
+html.v-still .wd-liquid::after,
+html.v-still .wd-qtext::before,
+html.v-still .wd-qmeta::after,
+html.v-still .wd-qmeta::before,
+html.v-still .wd-qtext,
+html.v-still .wd-oracle-js .wd-qtext p:first-child::before,
+html.v-still .wd-oracle-js .wd-qtext p:last-child::after,
+html.v-still .wd-cs-halo,
+html.v-still .wd-oracle-js .wd-qtext .wd-qp:first-child::before,
+html.v-still .wd-oracle-js .wd-qtext .wd-qp:last-child::after,
+html.v-still .wd-bell-ico,
+html.v-still .witch-dash .wd-oracle-js::before,
+html.v-still .witch-dash .wd-oracle-js::after,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-vial::before,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-flask::after,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-neck,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-neck::before,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-neck::after,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-cork,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-cork::before,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-cork::after,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-liquid::before,
+html.v-still body.vault-enchanted.vault-enchanted .witch-dash .wd-liquid::after,
+html.v-still .v-ttl,
+html.v-still .v-loading,
+html.v-still body.vault-borealis:not(.vault-enchanted) .v-aurora i,
+html.v-still body.vault-borealis:not(.vault-enchanted) .wd-aur i { animation-play-state: paused !important; }
+html.v-nomotion *, html.v-nomotion *::before, html.v-nomotion *::after { animation: none !important; transition-duration: .01s !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+}
+/* the pop-up backdrop: a plain dim instead of a live blur, which had to be redrawn
+   every time anything underneath moved */
+.bp-pop[open] > summary.bp-btn { backdrop-filter: none !important; }
+body:not(.vault-enchanted) .bp-pop[open] > summary.bp-btn { background: rgba(7, 4, 19, .86) !important; }
+body.vault-enchanted.vault-enchanted .bp-pop[open] > summary.bp-btn { background: rgba(var(--pal-69-20-44, 69, 20, 44), .42) !important; }
+
+/* Each moving effect gets its own drawing layer, so the browser only redraws that small
+   piece each frame instead of the whole panel around it (a shimmering title went from
+   redrawing its whole panel 60 times a second to just itself). Looks exactly the same. */
+html:not(.v-nomotion):not(.v-still) .ad-ttl,
+html:not(.v-nomotion):not(.v-still) .bs-ttl,
+html:not(.v-nomotion):not(.v-still) .qd-ttl,
+html:not(.v-nomotion):not(.v-still) .up-ttl,
+html:not(.v-nomotion):not(.v-still) .v-ttl,
+html:not(.v-nomotion):not(.v-still) .witch-archive .ttl,
+html:not(.v-nomotion):not(.v-still) .witch-archive .sc-star i::before,
+html:not(.v-nomotion):not(.v-still) .wd-dash::before,
+html:not(.v-nomotion):not(.v-still) .wd-dash::after,
+html:not(.v-nomotion):not(.v-still) .wd-title span,
+html:not(.v-nomotion):not(.v-still) .wd-flask::before,
+html:not(.v-nomotion):not(.v-still) .wd-flask::after,
+html:not(.v-nomotion):not(.v-still) .wd-liquid,
+html:not(.v-nomotion):not(.v-still) .wd-liquid::before,
+html:not(.v-nomotion):not(.v-still) .wd-liquid::after,
+html:not(.v-nomotion):not(.v-still) .wd-vial::before,
+html:not(.v-nomotion):not(.v-still) .wd-neck,
+html:not(.v-nomotion):not(.v-still) .wd-neck::before,
+html:not(.v-nomotion):not(.v-still) .wd-neck::after,
+html:not(.v-nomotion):not(.v-still) .wd-cork,
+html:not(.v-nomotion):not(.v-still) .wd-cork::before,
+html:not(.v-nomotion):not(.v-still) .wd-cork::after,
+html:not(.v-nomotion):not(.v-still) .wd-qtext,
+html:not(.v-nomotion):not(.v-still) .wd-qtext::before,
+html:not(.v-nomotion):not(.v-still) .wd-qmeta::before,
+html:not(.v-nomotion):not(.v-still) .wd-qmeta::after,
+html:not(.v-nomotion):not(.v-still) .wd-oracle-js .wd-qtext p::before,
+html:not(.v-nomotion):not(.v-still) .wd-oracle-js .wd-qtext p::after,
+html:not(.v-nomotion):not(.v-still) .wd-oracle-js .wd-qtext .wd-qp::before,
+html:not(.v-nomotion):not(.v-still) .wd-oracle-js .wd-qtext .wd-qp::after,
+html:not(.v-nomotion):not(.v-still) .witch-dash .wd-oracle-js::before,
+html:not(.v-nomotion):not(.v-still) .witch-dash .wd-oracle-js::after,
+html:not(.v-nomotion):not(.v-still) .wd-cs-halo,
+html:not(.v-nomotion):not(.v-still) .wd-bell-ico,
+html:not(.v-nomotion):not(.v-still) .v-aurora i,
+html:not(.v-nomotion):not(.v-still) .wd-aur i,
+html:not(.v-nomotion):not(.v-still) .v-loading { will-change: transform; }
+
+/* Hovering: glows, shadows, background and colour changes used to fade in over a quarter of a
+   second, and every frame of every fade had to be redrawn (the upcoming page, full of calendar
+   days and rows, was the worst). Now only movement and fading in/out are animated, which the
+   graphics card does almost for free; the other changes simply switch. Card flips, sliding
+   panels and pop-ups move exactly as before. */
+*, *::before, *::after { transition-property: transform, opacity, translate, scale, rotate !important; }

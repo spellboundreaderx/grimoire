@@ -1,0 +1,630 @@
+
+/* =====================================================================
+   MANHWA DIARY · series pages
+   Add `manhwa` to a note's cssclasses to use this look.
+   PALETTE: edit only this block to recolour everything.
+   ===================================================================== */
+.manhwa {
+  --mh-page:   radial-gradient(circle at 18% 12%, #5b2a86 0%, #2a1563 32%, #170c3a 62%, #100827 100%);   /* the note background */
+  --mh-card:   rgba(36, 19, 90, .62);   /* boxes on top of the gradient (see-through) */
+  --mh-line:   rgba(190, 170, 245, .28);
+  --mh-ink:    #f3eefc;   /* main text */
+  --mh-soft:   #b9addf;   /* small labels */
+  --mh-lav:    #c9b8f5;
+  --mh-pink:   #f58ad0;
+  --mh-pink-2: #f7b3e3;
+  --mh-rose:   #c0397f;
+  --mh-wine:   #7d1d4f;
+  --mh-peri:   #8aa4f0;
+  --mh-paper:  #f4effb;   /* polaroid */
+  --mh-pen:    #3b2275;   /* handwriting on paper */
+  --mh-track:  rgba(201, 184, 245, .18);
+  --mh-star-off: #4a3a8a;
+
+  --mh-hand: "Caveat", cursive;
+  --mh-ui:   "Outfit", sans-serif;
+
+  --mh-content: 1100px;   /* how wide the sections are (the note itself stays 1300px) */
+  --file-line-width: 1300px;
+}
+.manhwa .markdown-preview-sizer,
+.manhwa .cm-sizer { max-width: 1300px !important; }
+/* the sections sit in a narrower centred column */
+.manhwa :is(.mh-head, .mh-row, .callout[data-callout="mh-log"], .callout[data-callout="mh-pair"], .callout[data-callout="mh-ref"]) {
+  max-width: var(--mh-content); margin-left: auto !important; margin-right: auto !important; box-sizing: border-box;
+}
+
+/* the note gets the purple gradient; everything else sits on top of it */
+.markdown-source-view.manhwa :is(.cm-contentContainer, .cm-content, .cm-editor) { background: transparent !important; box-shadow: none !important; }
+.manhwa .markdown-preview-sizer,
+.manhwa .cm-sizer {
+  background: var(--mh-page) !important; color: var(--mh-ink); font-family: var(--mh-ui);
+  padding-left: 36px !important; padding-right: 36px !important; border-radius: 14px;
+}
+
+/* ---------- hide the dataview table chrome around our cards ---------- */
+.manhwa table.dataview:has(:is(.mh-row, .mh-logview)) {
+  display: block !important; width: 100%; margin: 0 !important;
+  border: none !important; background: none !important;
+}
+.manhwa table.dataview:has(:is(.mh-row, .mh-logview)) thead { display: none !important; }
+.manhwa table.dataview:has(:is(.mh-row, .mh-logview)) :is(tbody, tr, td) {
+  display: block !important; padding: 0 !important; border: none !important; background: none !important;
+}
+.manhwa .block-language-dataview:has(.mh-row) { margin: 0 0 22px; }
+
+/* ---------- our callouts: title on top, text underneath (your theme puts them side by side) ---------- */
+.manhwa .callout[data-callout^="mh-"] { display: block !important; }
+.manhwa .callout[data-callout^="mh-"] > .callout-content { display: block; }
+.manhwa .callout:is([data-callout="mh-pair"], [data-callout="mh-arcs"], [data-callout="mh-notes"]),
+.manhwa .callout:is([data-callout="mh-pair"], [data-callout="mh-arcs"], [data-callout="mh-notes"]) > .callout-content { overflow: visible !important; }
+.manhwa .callout[data-callout="mh-pair"] > .callout-content { display: grid !important; }
+
+/* ---------- shared bits ---------- */
+.manhwa .mh-h2 {
+  position: relative; display: inline-block; margin-bottom: 16px;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 28px; line-height: 1; color: var(--mh-pink-2);
+}
+.manhwa .mh-h2::after,
+.manhwa .callout[data-callout="mh-log"] .callout-title-inner::after {   /* wavy hand-drawn underline */
+  content: ""; position: absolute; left: 0; right: -6px; bottom: -7px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 Q25 1 50 5 T99 3' stroke='%23c9b8f5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.manhwa .mh-lab { font-family: var(--mh-ui); font-size: 12.5px; line-height: 1.5; color: var(--mh-soft); }
+.manhwa .mh-hw  { font-family: var(--mh-hand); font-weight: 600; font-size: 26px; line-height: 1.05; color: var(--mh-ink); }
+
+/* stars out of 10: <span class="mh-stars" style="--r:9"></span> = 4½ stars (each star is 2 points) */
+.manhwa .mh-stars { position: relative; display: inline-block; font-size: 26px; line-height: 1; letter-spacing: 2px; }
+.manhwa .mh-stars::before { content: "★★★★★"; color: var(--mh-star-off); }
+.manhwa .mh-stars::after {
+  content: "★★★★★"; position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap;
+  width: calc(var(--r, 0) * 10%); color: var(--mh-pink);
+}
+
+/* ---------- 1a. header as HTML: <div class="mh-head"> ---------- */
+.manhwa .mh-head {
+  position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; margin-bottom: 22px;
+  padding: 30px 28px 30px; border-radius: 16px; background: var(--mh-card); border: 1px solid var(--mh-line); color: var(--mh-ink);
+}
+.manhwa .mh-head::before {   /* inked herb vine, top right */
+  content: ""; position: absolute; right: -2px; top: -2px; width: 150px; height: 120px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120'%3E%3Cpath d='M150 6 Q100 14 82 46 Q66 74 30 86' fill='none' stroke='%238f7fc9' stroke-width='1.5' stroke-linecap='round'/%3E%3Cg fill='none' stroke='%238f7fc9' stroke-width='1.3'%3E%3Cpath d='M118 14 Q112 2 100 4 Q106 14 118 14Z'/%3E%3Cpath d='M98 32 Q104 18 116 24 Q108 32 98 32Z'/%3E%3Cpath d='M86 44 Q76 34 66 40 Q76 48 86 44Z'/%3E%3Cpath d='M72 64 Q80 52 92 58 Q82 66 72 64Z'/%3E%3Cpath d='M52 76 Q42 66 32 72 Q42 80 52 76Z'/%3E%3C/g%3E%3Cg fill='%23a98be0'%3E%3Ccircle cx='30' cy='86' r='3'/%3E%3Ccircle cx='25' cy='90' r='2.2'/%3E%3Ccircle cx='34' cy='92' r='2'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+}
+.manhwa .mh-pol {
+  position: relative; background: var(--mh-paper); padding: 9px 9px 0; border-radius: 3px; transform: rotate(-2.5deg);
+  box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .75);
+}
+.manhwa .mh-tape {
+  position: absolute; top: -11px; left: 50%; width: 70px; height: 20px; z-index: 2;
+  transform: translateX(-50%) rotate(-4deg); background: rgba(201, 184, 245, .6);
+}
+/* favourite: <div class="mh-pol fave"> → pink tape, a heart charm on a thread, a heart before the caption */
+.manhwa .mh-pol.fave .mh-tape { background: rgba(245, 138, 208, .62); }
+.manhwa .mh-pol.fave::after {   /* heart charm hooked on the top-right corner */
+  content: ""; position: absolute; right: -4px; top: 0; z-index: 3; width: 28px; height: 58px;
+  transform-origin: 14px 0; transform: rotate(-3deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 50'%3E%3Cpath d='M12 0 L12 34' stroke='%238f7fc9' stroke-width='1.3'/%3E%3Cpath d='M12 48 C5 43 2 39 3.2 35.5 C4.4 32.5 8.4 32.5 12 36 C15.6 32.5 19.6 32.5 20.8 35.5 C22 39 19 43 12 48Z' fill='%23f58ad0' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M7.5 36.5 Q8.5 35 10 35.5' stroke='%23fff' stroke-width='.9' fill='none' opacity='.8'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-pol.fave:hover::after { animation: mh-swing 1.6s ease-in-out; }
+@keyframes mh-swing {
+  0%   { transform: rotate(-3deg); }
+  18%  { transform: rotate(16deg); }
+  38%  { transform: rotate(-12deg); }
+  56%  { transform: rotate(8deg); }
+  72%  { transform: rotate(-5deg); }
+  86%  { transform: rotate(2deg); }
+  100% { transform: rotate(-3deg); }
+}
+.manhwa .mh-pol.fave .mh-cap::before { content: "♥ "; color: #e873b5; }
+.manhwa .mh-pol img {
+  display: block; width: 100% !important; max-width: 100% !important; margin: 0 !important; aspect-ratio: 3 / 4; object-fit: cover;
+  border: 0 !important; border-radius: 2px; box-shadow: none !important; background: linear-gradient(160deg, #3a2a7a, #7d1d4f);
+}
+.manhwa .mh-cap { font-family: var(--mh-hand); font-weight: 600; font-size: 19px; color: var(--mh-pen); text-align: center; padding: 8px 2px 12px; min-height: 20px; }
+.manhwa .mh-seal {
+  position: absolute; right: -12px; top: -12px; z-index: 3; width: 40px; height: 40px;
+  display: grid; place-items: center; font-size: 17px; color: #ffd3ee;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: radial-gradient(circle at 35% 30%, #c0467f, var(--mh-wine) 70%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .5), inset 0 -2px 3px rgba(0, 0, 0, .35);
+}
+.manhwa .mh-title {
+  position: relative; display: inline-block; padding-right: 34px;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 42px; line-height: .95; color: var(--mh-ink);
+}
+.manhwa .mh-title::after {   /* little inked crescent */
+  content: ""; position: absolute; right: 0; top: -6px; width: 26px; height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M24 4 C12 6 7 17 11 25 C15 32 25 32 30 27 C22 28 15 22 16 14 C17 9 20 6 24 4Z' fill='none' stroke='%23f7b3e3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-right { position: relative; }
+.manhwa .mh-right::before {   /* little inked sparkle */
+  content: ""; position: absolute; right: 190px; top: 6px; width: 18px; height: 18px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 Q9 7 15 8 Q9 9 8 15 Q7 9 1 8 Q7 7 8 1Z' fill='none' stroke='%23f7b3e3' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-credits { margin-top: 10px; font-size: 13px; color: var(--mh-soft); }
+.manhwa .mh-credits b { font-weight: 500; color: var(--mh-ink); }
+.manhwa .mh-stamp {   /* stamped score: <div class="mh-stamp"><b>9</b>/10</div> */
+  flex: none; width: 66px; height: 66px; border-radius: 50%; border: 2px dashed var(--mh-pink); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 16px; line-height: .8; color: var(--mh-pink-2);
+  background: rgba(245, 138, 208, .08);
+}
+.manhwa .mh-stamp b { font-size: 34px; font-weight: 600; color: var(--mh-pink); }
+.manhwa .mh-rate { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-family: var(--mh-hand); font-size: 21px; color: var(--mh-lav); }
+.manhwa .mh-shelves { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.manhwa .mh-shelves span {
+  padding: 2px 11px; border-radius: 6px; transform: rotate(-1.5deg); opacity: .42;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 17px; color: #2b1650;
+}
+.manhwa .mh-shelves span.on { opacity: 1; transform: rotate(-1.5deg) scale(1.08); }
+.manhwa .mh-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.manhwa .mh-meta { margin-top: 14px; font-size: 12.5px; color: var(--mh-soft); }
+.manhwa .mh-lefth { margin-top: 26px; }
+.manhwa .mh-sticky {
+  max-width: 470px; min-height: 60px; padding: 16px 16px 18px; transform: rotate(1.2deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 21px; line-height: 1.2; color: #4b1528;
+  background: var(--mh-pink-2); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .7);
+}
+
+/* ---------- 1. header (a callout: [!mh-head] or [!mh-head|fave]) ---------- */
+.manhwa .callout[data-callout="mh-head"] {
+  position: relative; overflow: visible; margin: 0 0 22px; padding: 30px 28px 30px; border-radius: 16px; mix-blend-mode: normal;
+  background: var(--mh-card); border: 1px solid var(--mh-line); color: var(--mh-ink); --callout-color: 201, 184, 245;
+}
+.manhwa .callout[data-callout="mh-head"] > .callout-title { display: none; }
+.manhwa .callout[data-callout="mh-head"] > .callout-content { padding: 0; }
+.manhwa .callout[data-callout="mh-head"] > .callout-content::after { content: ""; display: block; clear: both; }
+.manhwa .callout[data-callout="mh-head"] > .callout-content > * { margin: 0 0 0 290px; }
+.manhwa .s-reading  { background: var(--mh-pink); }
+.manhwa .s-caught   { background: #e3a3e6; }
+.manhwa .s-hiatus   { background: var(--mh-lav); }
+.manhwa .s-finished { background: #aeb3f2; }
+.manhwa .s-dropped  { background: var(--mh-peri); }
+.manhwa .s-tbr      { background: #6f86d6; color: var(--mh-ink) !important; }
+.manhwa .mh-tag { padding: 1px 10px; border-radius: 14px; font-family: var(--mh-hand); font-weight: 600; font-size: 17px; color: #e6dcff; background: rgba(201, 184, 245, .15); }
+
+/* ---------- 2. where I'm at + read-throughs (one row) ---------- */
+.manhwa .mh-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch; }
+.manhwa .mh-rd {
+  display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: baseline;
+  padding: 9px 0; border-bottom: 1px dashed rgba(201, 184, 245, .2); font-size: 13px; color: var(--mh-ink);
+}
+.manhwa .mh-ord { font-family: var(--mh-hand); font-weight: 600; font-size: 21px; color: var(--mh-pink-2); }
+.manhwa .mh-rd small { font-size: 12px; color: var(--mh-soft); }
+.manhwa .mh-nowtag {
+  display: inline-block; padding: 0 9px; border-radius: 6px; transform: rotate(-2deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 15px; background: var(--mh-pink); color: #3d0f2a;
+}
+.manhwa .mh-rdsum { margin-top: 10px; }
+.manhwa .mh-page { padding: 18px 20px; border-radius: 12px; background: var(--mh-card); border: 1px solid var(--mh-line); color: var(--mh-ink); }
+.manhwa .mh-now { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.manhwa .mh-big { font-family: var(--mh-hand); font-weight: 600; font-size: 54px; line-height: .9; color: var(--mh-pink); }
+.manhwa .mh-of  { font-family: var(--mh-hand); font-size: 21px; color: var(--mh-lav); }
+.manhwa .mh-bar { height: 8px; margin: 10px 0 8px; border-radius: 4px; background: var(--mh-track); overflow: hidden; }
+.manhwa .mh-bar i { display: block; height: 100%; border-radius: 4px; background: var(--mh-pink); }
+.manhwa .mh-next {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(201, 184, 245, .25);
+}
+.manhwa .mh-next .mh-hw b { font-weight: 600; color: var(--mh-pink); }
+.manhwa .mh-moon {
+  width: 34px; height: 34px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M24 4 C12 6 7 17 11 25 C15 32 25 32 30 27 C22 28 15 22 16 14 C17 9 20 6 24 4Z' fill='none' stroke='%23f7b3e3' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* ---------- 3. reading log (folded callout) ---------- */
+.manhwa .callout[data-callout="mh-log"] {
+  position: relative; margin: 0 0 22px; padding: 18px 20px; border-radius: 12px; mix-blend-mode: normal;
+  background: var(--mh-card); border: 1px solid var(--mh-line); --callout-color: 245, 138, 208;
+}
+.manhwa .callout[data-callout="mh-log"] .callout-icon { display: none; }
+.manhwa .callout[data-callout="mh-log"] .callout-title { padding: 0; gap: 8px; align-items: baseline; }
+.manhwa .callout[data-callout="mh-log"] .callout-title-inner {
+  position: relative; font-family: var(--mh-hand); font-weight: 600; font-size: 28px; line-height: 1; color: var(--mh-pink-2);
+}
+.manhwa .callout[data-callout="mh-log"] .callout-fold { color: var(--mh-soft); }
+.manhwa .callout[data-callout="mh-log"].is-collapsed .callout-title::after {
+  content: "click to unfold"; font-family: var(--mh-ui); font-size: 12px; color: var(--mh-soft); margin-left: 6px;
+}
+.manhwa .callout[data-callout="mh-log"] .callout-content { padding-top: 14px; color: var(--mh-ink); }
+.manhwa .callout[data-callout="mh-log"] .callout-content > ul { display: none; }   /* raw log lines only show while editing */
+.manhwa .mh-spark { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin: 2px 0 12px; }
+.manhwa .mh-spark i {
+  position: relative; flex: 1; max-width: 34px; height: var(--h); min-height: 3px;
+  border-radius: 3px 3px 0 0; background: #6a4ac0; cursor: help;
+}
+.manhwa .mh-spark i:last-child { background: var(--mh-pink); }
+.manhwa .mh-spark i::after {   /* hover label */
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20;
+  transform: translateX(-50%); white-space: nowrap; padding: 4px 10px; border-radius: 8px;
+  font-family: var(--mh-hand); font-size: 17px; font-weight: 600; color: var(--mh-pen); background: var(--mh-paper);
+  opacity: 0; visibility: hidden; transition: opacity .15s;
+}
+.manhwa .mh-spark i:hover::after { opacity: 1; visibility: visible; }
+.manhwa .mh-lrow {
+  display: grid; grid-template-columns: 90px 1fr auto; gap: 12px; align-items: baseline;
+  padding: 7px 2px; border-bottom: 1px dashed rgba(201, 184, 245, .2); font-size: 13.5px; color: var(--mh-soft);
+}
+.manhwa .mh-spark + .mh-lrow::after { content: "latest"; font-size: 12px; color: var(--mh-soft); }
+.manhwa .mh-ld { font-family: var(--mh-hand); font-weight: 600; font-size: 20px; color: var(--mh-pink-2); }
+.manhwa .mh-lt b { font-weight: 500; color: var(--mh-ink); }
+.manhwa .mh-addhint { margin-top: 10px; }
+
+/* ---------- 4. arcs + notes: two callouts side by side ---------- */
+.manhwa .callout[data-callout="mh-pair"] {
+  margin: 0 0 22px; padding: 18px 0 0; border: 0; background: none; box-shadow: none; mix-blend-mode: normal; overflow: visible;
+}
+.manhwa .callout[data-callout="mh-pair"] > .callout-title { display: none; }
+.manhwa .callout[data-callout="mh-pair"] > .callout-content {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; padding: 0;
+}
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) {
+  position: relative; margin: 0; padding: 18px 20px; border-radius: 12px; mix-blend-mode: normal; overflow: visible;
+  background: var(--mh-card); border: 1px solid var(--mh-line); color: var(--mh-ink); --callout-color: 245, 138, 208;
+}
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) .callout-icon { display: none; }
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) .callout-title { padding: 0; }
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) .callout-title-inner {
+  position: relative; font-family: var(--mh-hand); font-weight: 600; font-size: 28px; line-height: 1; color: var(--mh-pink-2);
+}
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) .callout-title-inner::after {
+  content: ""; position: absolute; left: 0; right: -6px; bottom: -7px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 Q25 1 50 5 T99 3' stroke='%23c9b8f5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.manhwa .callout:is([data-callout="mh-arcs"], [data-callout="mh-notes"]) .callout-content { padding-top: 16px; }
+.manhwa .callout[data-callout="mh-arcs"]::after {   /* crystal doodle */
+  content: ""; position: absolute; right: 18px; top: -14px; width: 36px; height: 40px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M20 2 L32 14 L26 40 L14 40 L8 14Z' fill='rgba(201,184,245,.15)' stroke='%23c9b8f5' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M8 14 L32 14 M20 2 L14 40 M20 2 L26 40' stroke='%23c9b8f5' stroke-width='1' opacity='.7'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .callout[data-callout="mh-arcs"] ul { list-style: none !important; margin: 0; padding: 0 !important; }
+.manhwa .callout[data-callout="mh-arcs"] li {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; margin: 0 !important;
+  padding: 9px 2px; border-bottom: 1px dashed rgba(201, 184, 245, .2); font-size: 14px; color: var(--mh-ink);
+}
+.manhwa .callout[data-callout="mh-arcs"] li::marker { content: none; }
+.manhwa .callout[data-callout="mh-arcs"] li::before,
+.manhwa .callout[data-callout="mh-arcs"] :is(.list-bullet, .list-collapse-indicator) { display: none !important; }
+.manhwa .callout[data-callout="mh-arcs"] li > small { grid-column: 1; grid-row: 2; display: block; font-size: 12px; color: var(--mh-soft); }
+.manhwa .callout[data-callout="mh-arcs"] li > span { grid-column: 2; grid-row: 1 / span 2;
+  min-width: 82px; padding: 1px 12px; border-radius: 12px; text-align: center; transform: rotate(-2deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 17px;
+}
+.manhwa .callout[data-callout="mh-arcs"] .loved    { background: var(--mh-pink); color: #3d0f2a; }
+.manhwa .callout[data-callout="mh-arcs"] .cried    { background: var(--mh-peri); color: #0c1d4d; }
+.manhwa .callout[data-callout="mh-arcs"] .obsessed { background: #e3a3e6; color: #2b1650; }
+.manhwa .callout[data-callout="mh-arcs"] .slow     { background: var(--mh-lav); color: #2b1650; }
+.manhwa .callout[data-callout="mh-arcs"] .meh      { background: var(--mh-star-off); color: #e6dcff; }
+.manhwa .callout[data-callout="mh-notes"]::after {   /* candle doodle */
+  content: ""; position: absolute; right: 20px; top: 14px; width: 26px; height: 46px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 46'%3E%3Cpath d='M13 2 Q18 9 13 14 Q8 9 13 2Z' fill='%23f7b3e3'/%3E%3Crect x='7' y='16' width='12' height='26' rx='2' fill='none' stroke='%23c9b8f5' stroke-width='1.4'/%3E%3Cpath d='M3 43 L23 43' stroke='%23c9b8f5' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .callout[data-callout="mh-notes"] .callout-content {
+  min-height: 168px; font-family: var(--mh-hand); font-weight: 500; font-size: 20px; line-height: 28px; color: var(--mh-ink);
+  background: repeating-linear-gradient(180deg, transparent 0 27px, rgba(201, 184, 245, .25) 27px 28px);
+  background-origin: content-box; background-clip: content-box;
+}
+.manhwa .callout[data-callout="mh-notes"] .callout-content p { margin: 0; line-height: 28px; }
+
+/* ---------- narrow panes ---------- */
+@media (max-width: 760px) {
+  .manhwa .mh-row { grid-template-columns: 1fr; }
+  .manhwa .mh-head { grid-template-columns: 1fr; }
+  .manhwa .mh-left { max-width: 240px; margin: 0 auto; }
+  .manhwa .callout[data-callout="mh-pair"] > .callout-content { grid-template-columns: 1fr; }
+}
+
+/* ---------- depth: vignette on the page + stacked-page cards ---------- */
+.manhwa .markdown-preview-sizer,
+.manhwa .cm-sizer {
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 35%, transparent 45%, rgba(6, 2, 22, .62) 100%),
+    var(--mh-page) !important;
+}
+.manhwa :is(.mh-head, .mh-page, .callout[data-callout="mh-log"], .callout[data-callout="mh-arcs"], .callout[data-callout="mh-notes"]) {
+  background: linear-gradient(180deg, #2f1a73 0%, #24135c 100%) !important;
+  border: 1px solid rgba(201, 184, 245, .26) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    7px 7px 0 -1px #1c0e4b,
+    7px 7px 0 0 rgba(201, 184, 245, .2),
+    0 22px 34px -12px rgba(4, 1, 16, .85) !important;
+}
+
+/* =====================================================================
+   THE COLLECTION (shelf page) · same `manhwa` cssclass
+   ===================================================================== */
+.manhwa :is(.mh-colhead, .callout[data-callout="mh-shelf"]) {
+  max-width: var(--mh-content); margin-left: auto !important; margin-right: auto !important; box-sizing: border-box;
+}
+.manhwa table.dataview:has(.mh-colhead) { display: block !important; width: 100%; margin: 0 !important; border: none !important; background: none !important; }
+.manhwa table.dataview:has(.mh-colhead) thead { display: none !important; }
+.manhwa table.dataview:has(.mh-colhead) :is(tbody, tr, td) { display: block !important; padding: 0 !important; border: none !important; background: none !important; }
+.manhwa .mh-colhead { position: relative; padding: 8px 0 6px; }
+.manhwa .mh-coltitle {
+  position: relative; display: inline-block; padding-right: 34px;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 52px; line-height: 1; color: var(--mh-ink);
+}
+.manhwa .mh-coltitle::after {   /* inked crescent */
+  content: ""; position: absolute; right: 0; top: -2px; width: 28px; height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M24 4 C12 6 7 17 11 25 C15 32 25 32 30 27 C22 28 15 22 16 14 C17 9 20 6 24 4Z' fill='none' stroke='%23f7b3e3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-colhead::after {   /* herb vine, far right */
+  content: ""; position: absolute; right: 0; top: 0; width: 150px; height: 120px; pointer-events: none; transform: scaleX(-1) rotate(8deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120'%3E%3Cpath d='M150 6 Q100 14 82 46 Q66 74 30 86' fill='none' stroke='%238f7fc9' stroke-width='1.5' stroke-linecap='round'/%3E%3Cg fill='none' stroke='%238f7fc9' stroke-width='1.3'%3E%3Cpath d='M118 14 Q112 2 100 4 Q106 14 118 14Z'/%3E%3Cpath d='M98 32 Q104 18 116 24 Q108 32 98 32Z'/%3E%3Cpath d='M86 44 Q76 34 66 40 Q76 48 86 44Z'/%3E%3Cpath d='M72 64 Q80 52 92 58 Q82 66 72 64Z'/%3E%3C/g%3E%3Cg fill='%23a98be0'%3E%3Ccircle cx='30' cy='86' r='3'/%3E%3Ccircle cx='25' cy='90' r='2.2'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+}
+.manhwa .mh-colsub { margin-top: 8px; font-size: 13px; color: var(--mh-soft); }
+.manhwa .mh-colsub b { font-weight: 500; color: var(--mh-ink); }
+
+/* the shelf callout: a sticker label you click to fold, then the card */
+.manhwa .callout[data-callout="mh-shelf"] {
+  --shelf: var(--mh-lav); --callout-color: 201, 184, 245;
+  display: block !important; margin-top: 26px !important; margin-bottom: 0 !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; mix-blend-mode: normal; overflow: visible !important;
+}
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="fave"]     { --shelf: var(--mh-pink-2); }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="reading"]  { --shelf: var(--mh-pink); }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="caught"]   { --shelf: #e3a3e6; }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="hiatus"]   { --shelf: var(--mh-lav); }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="finished"] { --shelf: #aeb3f2; }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="dropped"]  { --shelf: var(--mh-peri); }
+.manhwa .callout[data-callout="mh-shelf"][data-callout-metadata="tbr"]      { --shelf: #8ea0e6; }
+.manhwa .callout[data-callout="mh-shelf"] > .callout-title {
+  display: flex !important; align-items: center; gap: 8px; width: fit-content; padding: 0 !important; cursor: pointer;
+}
+.manhwa .callout[data-callout="mh-shelf"] .callout-icon { display: none; }
+.manhwa .callout[data-callout="mh-shelf"] .callout-title-inner {
+  padding: 1px 14px; border-radius: 6px; transform: rotate(-1.5deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 22px; line-height: 1.25; color: #2b1650; background: var(--shelf);
+}
+.manhwa .callout[data-callout="mh-shelf"] .callout-fold { order: -1; padding: 0; color: var(--mh-soft); }
+.manhwa .callout[data-callout="mh-shelf"].is-collapsed > .callout-title::after {
+  content: "click to open"; font-size: 12px; color: var(--mh-soft); opacity: 0; transition: opacity .2s;
+}
+.manhwa .callout[data-callout="mh-shelf"].is-collapsed > .callout-title:hover::after { opacity: 1; }
+.manhwa .callout[data-callout="mh-shelf"] > .callout-content {
+  margin-top: 12px; padding: 30px 26px 22px !important; border-radius: 12px; overflow: visible !important;
+  background: linear-gradient(180deg, #2f1a73 0%, #24135c 100%); border: 1px solid rgba(201, 184, 245, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 7px 7px 0 -1px #1c0e4b, 7px 7px 0 0 rgba(201, 184, 245, .2), 0 22px 34px -12px rgba(4, 1, 16, .85);
+}
+.manhwa .callout[data-callout="mh-shelf"] .block-language-dataview { margin: 0 !important; overflow: visible !important; }
+.manhwa .callout[data-callout="mh-shelf"] :is(.table-view-table, .dataview.table-view-table, .table-view-thead) { overflow: visible !important; }
+
+/* polaroid walls (each row of the dataview table = one polaroid): the shelf + the dashboard */
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview {
+  display: block !important; width: 100% !important; margin: 0 !important; border: 0 !important; background: none !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview thead { display: none !important; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tbody {
+  display: grid !important; grid-template-columns: repeat(auto-fill, 150px); column-gap: 30px; row-gap: 44px; justify-content: start;
+  padding: 0 10px 18px; border: 0 !important; background: none !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr {
+  --r: -2deg; position: relative; display: flex !important; flex-direction: column; width: 150px; height: 231px; box-sizing: border-box;
+  padding: 8px 8px 0; border: 0 !important; border-radius: 3px; background: var(--mh-paper) !important;
+  transform: rotate(var(--r)); transform-origin: 50% 100%; transition: transform .25s ease;
+  box-shadow: 0 12px 18px -9px rgba(0, 0, 0, .85);
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n+1) { --r: -2.5deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n+2) { --r: 1.8deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n+3) { --r: -1.2deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n+4) { --r: 2.4deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n+5) { --r: -1.8deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:nth-child(6n)   { --r: 1.2deg; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:hover { transform: rotate(0deg) translateY(-9px); z-index: 4; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td {
+  display: block !important; padding: 0 !important; border: 0 !important; background: none !important; position: static !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(1) {
+  height: 179px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a7a, #7d1d4f) !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(1) :is(span, .internal-embed, .image-embed) { display: block; margin: 0 !important; height: 100%; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(1) img {
+  display: block; width: 100% !important; max-width: 100% !important; height: 179px !important; margin: 0 !important;
+  object-fit: cover; border: 0 !important; border-radius: 0; box-shadow: none !important; cursor: inherit;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(3) {
+  height: 44px; display: flex !important; align-items: center; justify-content: center; text-align: center; overflow: hidden;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 17px; line-height: 1; color: var(--mh-pen) !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(3) a {
+  color: var(--mh-pen) !important; text-decoration: none !important; background: none !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview td:nth-child(3) a:hover { color: var(--mh-rose) !important; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 52px; height: 15px; z-index: 2;
+  transform: translateX(-50%) rotate(-4deg); background: rgba(201, 184, 245, .6);
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:has(.mh-fv)::before { background: rgba(245, 138, 208, .65); }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:has(.mh-fv)::after {
+  content: ""; position: absolute; right: -4px; top: 0; z-index: 3; width: 22px; height: 46px;
+  transform-origin: 11px 0; transform: rotate(-3deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 50'%3E%3Cpath d='M12 0 L12 34' stroke='%238f7fc9' stroke-width='1.3'/%3E%3Cpath d='M12 48 C5 43 2 39 3.2 35.5 C4.4 32.5 8.4 32.5 12 36 C15.6 32.5 19.6 32.5 20.8 35.5 C22 39 19 43 12 48Z' fill='%23f58ad0' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M7.5 36.5 Q8.5 35 10 35.5' stroke='%23fff' stroke-width='.9' fill='none' opacity='.8'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:has(.mh-fv):hover::after { animation: mh-swing 1.6s ease-in-out; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) table.dataview tr:has(.mh-fv) td:nth-child(3) a::before { content: "♥ "; color: #e873b5; }
+.manhwa .mh-ov {
+  position: absolute; left: 8px; right: 8px; top: 8px; height: 179px; box-sizing: border-box; padding: 10px; border-radius: 2px;
+  display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none;
+  background: linear-gradient(180deg, transparent 28%, rgba(16, 8, 39, .95)); opacity: 0; transition: opacity .2s;
+  font-family: var(--mh-ui); font-size: 12px; line-height: 1.4; color: #e6dcff;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) tr:hover .mh-ov { opacity: 1; }
+.manhwa .mh-ov b { font-family: var(--mh-hand); font-weight: 600; font-size: 19px; line-height: 1.1; color: var(--mh-pink-2); }
+.manhwa .mh-ov i { display: block; height: 4px; margin-top: 6px; border-radius: 3px; background: rgba(201, 184, 245, .25); }
+.manhwa .mh-ov i u { display: block; height: 100%; border-radius: 3px; background: var(--mh-pink); text-decoration: none; }
+.manhwa .mh-sb {
+  position: absolute; left: -11px; bottom: 50px; z-index: 3; width: 38px; height: 38px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; transform: rotate(-8deg);
+  border: 1.5px dashed var(--mh-pink); background: #2a1563; color: var(--mh-pink);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 18px; line-height: 1; transition: opacity .2s;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-wall"]) tr:hover .mh-sb { opacity: 0; }
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .dataview-error-box {
+  display: flex !important; align-items: center; justify-content: flex-start; gap: 10px; width: auto !important; height: auto !important; min-height: 0 !important;
+  margin: 0 !important; padding: 2px 4px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .dataview-error-box::before {
+  content: ""; flex: none; width: 24px; height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M24 4 C12 6 7 17 11 25 C15 32 25 32 30 27 C22 28 15 22 16 14 C17 9 20 6 24 4Z' fill='none' stroke='%23f7b3e3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .callout:is([data-callout="mh-shelf"], [data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .dataview-error-box p { margin: 0 !important; font-size: 0 !important; line-height: 0; }
+.manhwa .callout[data-callout="mh-shelf"] .dataview-error-box p::after {
+  content: "nothing on this shelf yet"; font-family: var(--mh-hand); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--mh-lav);
+}
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .dataview-error-box p::after {
+  content: "nothing here right now"; font-family: var(--mh-hand); font-weight: 600; font-size: 20px; line-height: 1.2; color: var(--mh-lav);
+}
+
+/* =====================================================================
+   THE DASHBOARD (manhwa diary) · same `manhwa` cssclass
+   ===================================================================== */
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-go"]) {
+  max-width: var(--mh-content); margin-left: auto !important; margin-right: auto !important; box-sizing: border-box;
+}
+.manhwa .mh-streak {
+  display: inline-block; margin-top: 14px; padding: 7px 16px 8px; transform: rotate(-1.5deg);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 21px; line-height: 1.1; color: #4b1528;
+  background: var(--mh-pink-2); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .7);
+}
+.manhwa .mh-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.manhwa a.mh-tab {
+  padding: 1px 12px; border-radius: 6px; transform: rotate(-1.5deg); transition: transform .2s;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 19px; color: #2b1650 !important; text-decoration: none !important;
+}
+.manhwa a.mh-tab:hover { transform: rotate(0) translateY(-2px); }
+.manhwa a.mh-tab b { font-weight: 600; opacity: .6; margin-left: 2px; }
+.manhwa .callout[data-callout="mh-go"] {
+  margin-top: 14px !important; margin-bottom: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; mix-blend-mode: normal;
+}
+.manhwa .callout[data-callout="mh-go"] .callout-icon { display: none; }
+.manhwa .callout[data-callout="mh-go"] .callout-title { padding: 0 !important; }
+.manhwa .callout[data-callout="mh-go"] .callout-title-inner a {
+  display: inline-block; padding: 3px 14px; border-radius: 16px; border: 1px dashed var(--mh-pink);
+  font-family: var(--mh-hand); font-weight: 600; font-size: 19px; color: var(--mh-pink-2) !important; text-decoration: none !important; background: rgba(245, 138, 208, .08);
+}
+.manhwa .callout[data-callout="mh-go"] .callout-title-inner a::after { content: " →"; }
+.manhwa .callout[data-callout="mh-go"] .callout-title-inner a:hover { background: rgba(245, 138, 208, .18); }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) {
+  position: relative; display: block !important; margin-top: 24px !important; margin-bottom: 0 !important; padding: 18px 20px 20px !important;
+  border-radius: 12px; mix-blend-mode: normal; overflow: visible !important; color: var(--mh-ink); --callout-color: 245, 138, 208;
+  background: linear-gradient(180deg, #2f1a73 0%, #24135c 100%) !important; border: 1px solid rgba(201, 184, 245, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 7px 7px 0 -1px #1c0e4b, 7px 7px 0 0 rgba(201, 184, 245, .2), 0 22px 34px -12px rgba(4, 1, 16, .85) !important;
+}
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) > .callout-content { overflow: visible !important; padding: 0 !important; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .callout-icon { display: none; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) > .callout-title { padding: 0 !important; margin-bottom: 18px; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .callout-title-inner {
+  position: relative; font-family: var(--mh-hand); font-weight: 600; font-size: 28px; line-height: 1; color: var(--mh-pink-2);
+}
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) .callout-title-inner::after {
+  content: ""; position: absolute; left: 0; right: -6px; bottom: -7px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 Q25 1 50 5 T99 3' stroke='%23c9b8f5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-wall"], [data-callout="mh-card"], [data-callout="mh-list"]) :is(.block-language-dataview, .table-view-table) { margin: 0 !important; overflow: visible !important; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-card"], [data-callout="mh-list"]) table.dataview {
+  display: block !important; width: 100% !important; margin: 0 !important; border: 0 !important; background: none !important;
+}
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-card"], [data-callout="mh-list"]) table.dataview thead { display: none !important; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-card"], [data-callout="mh-list"]) table.dataview :is(tbody, td) { display: block !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-card"], [data-callout="mh-list"]) table.dataview tr { border: 0 !important; background: none !important; }
+.manhwa .callout[data-callout="mh-card"] table.dataview tr { display: block !important; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-list"]) table.dataview td:nth-child(1) :is(span, p, .internal-embed, .image-embed) { display: block; margin: 0 !important; height: 100%; }
+.manhwa .callout:is([data-callout="mh-next"], [data-callout="mh-list"]) table.dataview td:nth-child(1) img {
+  display: block; width: 100% !important; max-width: 100% !important; height: 100% !important; margin: 0 !important;
+  object-fit: cover; border: 0 !important; border-radius: 0; box-shadow: none !important;
+}
+.manhwa .callout[data-callout="mh-next"] > .callout-content { display: grid !important; grid-template-columns: minmax(0, 1fr) 250px; gap: 28px; align-items: start; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) tr {
+  position: relative; display: grid !important; grid-template-columns: 170px minmax(0, 1fr); column-gap: 28px; align-items: start;
+}
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) {
+  position: relative !important; grid-row: 1 / span 3; height: 227px; box-sizing: border-box; padding: 9px 9px 0 !important;
+  background: var(--mh-paper) !important; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 14px 22px -10px rgba(0, 0, 0, .85);
+}
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1) :is(span, p, .internal-embed, .image-embed) { height: 202px; overflow: hidden; border-radius: 2px; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(1)::before {   /* tape */
+  content: ""; position: absolute; top: -10px; left: 50%; width: 60px; height: 17px; z-index: 2; transform: translateX(-50%) rotate(-4deg); background: rgba(201, 184, 245, .6);
+}
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) tr:has(.mh-fv) td:nth-child(1)::before { background: rgba(245, 138, 208, .65); }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) tr::after {   /* pressed lavender sprig */
+  content: ""; position: absolute; left: 146px; top: 150px; width: 34px; height: 54px; z-index: 3; transform: rotate(22deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M20 58 Q22 30 18 4' stroke='%238f7fc9' stroke-width='1.3' fill='none'/%3E%3Cg fill='%23c9b8f5'%3E%3Cellipse cx='17' cy='8' rx='3' ry='4'/%3E%3Cellipse cx='23' cy='14' rx='3' ry='4'/%3E%3Cellipse cx='16' cy='19' rx='3' ry='4'/%3E%3Cellipse cx='23' cy='25' rx='3' ry='4'/%3E%3Cellipse cx='17' cy='31' rx='2.6' ry='3.6'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-cd { font-family: var(--mh-hand); font-weight: 600; font-size: 50px; line-height: .9; color: var(--mh-pink); margin-top: 6px; }
+.manhwa .mh-cd small { font-size: 22px; color: var(--mh-lav); }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(3) { margin-top: 12px; font-family: var(--mh-hand); font-weight: 600; font-size: 30px; line-height: 1; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(3) a { color: var(--mh-ink) !important; text-decoration: none !important; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:has(.mh-cd) td:nth-child(3) a:hover { color: var(--mh-pink-2) !important; }
+.manhwa .mh-nxinfo { margin-top: 8px; max-width: 520px; }
+.manhwa .mh-nxinfo .mh-bar { margin: 10px 0 8px; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd))::before {
+  content: "later this week"; display: block; margin-bottom: 8px; font-size: 12.5px; color: var(--mh-soft);
+}
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) tr {
+  display: grid !important; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 4px; border-radius: 8px;
+}
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) tr:hover { background: rgba(201, 184, 245, .1) !important; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) td:nth-child(1) { height: 48px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a7a, #7d1d4f) !important; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) td:nth-child(2) { font-family: var(--mh-hand); font-weight: 600; font-size: 18px; line-height: 1; }
+.manhwa .callout[data-callout="mh-next"] .block-language-dataview:not(:has(.mh-cd)) td:nth-child(2) a { color: var(--mh-ink) !important; text-decoration: none !important; }
+.manhwa .mh-day { font-family: var(--mh-hand); font-weight: 600; font-size: 18px; color: var(--mh-pink-2); }
+.manhwa .callout[data-callout="mh-wall"] table.dataview tbody { row-gap: 86px !important; padding-bottom: 66px !important; }
+.manhwa .mh-under { position: absolute; left: 4px; right: 4px; top: calc(100% + 12px); text-align: left; font-size: 12px; line-height: 1.35; color: var(--mh-soft); }
+.manhwa .mh-under b { display: block; font-family: var(--mh-hand); font-weight: 600; font-size: 19px; line-height: 1.1; color: var(--mh-pink); }
+.manhwa .mh-under i { display: block; height: 5px; margin: 5px 0; border-radius: 3px; background: rgba(201, 184, 245, .2); }
+.manhwa .mh-under i u { display: block; height: 100%; border-radius: 3px; background: var(--mh-pink); text-decoration: none; }
+.manhwa .callout[data-callout="mh-wall"][data-callout-metadata="fave"] tbody { row-gap: 58px !important; padding-bottom: 36px !important; }
+.manhwa .callout[data-callout="mh-wall"][data-callout-metadata="fave"] .mh-under { text-align: center; }
+.manhwa .callout[data-callout="mh-pair"]:has(.callout[data-callout="mh-list"]) { max-width: var(--mh-content); margin-left: auto !important; margin-right: auto !important; padding-top: 0 !important; margin-bottom: 0 !important; }
+.manhwa .callout[data-callout="mh-pair"]:has(.callout[data-callout="mh-list"]) > .callout-content { gap: 24px !important; }
+.manhwa .callout[data-callout="mh-list"] table.dataview tr {
+  display: grid !important; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 7px 2px; border-bottom: 1px dashed rgba(201, 184, 245, .2) !important;
+}
+.manhwa .callout[data-callout="mh-list"] table.dataview td:nth-child(1) { height: 46px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a7a, #7d1d4f) !important; }
+.manhwa .callout[data-callout="mh-list"] table.dataview td:nth-child(2) { font-family: var(--mh-hand); font-weight: 600; font-size: 19px; line-height: 1; }
+.manhwa .callout[data-callout="mh-list"] table.dataview td:nth-child(2) a { color: var(--mh-ink) !important; text-decoration: none !important; }
+.manhwa .callout[data-callout="mh-list"] table.dataview td:nth-child(2) a:hover { color: var(--mh-pink-2) !important; }
+.manhwa .mh-pill { display: inline-block; padding: 0 10px; border-radius: 10px; font-family: var(--mh-hand); font-weight: 600; font-size: 16px; background: #e3a3e6; color: #2b1650; }
+.manhwa .callout[data-callout="mh-list"][data-callout-metadata="hiatus"] .mh-pill { background: var(--mh-star-off); color: #e6dcff; }
+.manhwa .callout[data-callout="mh-list"][data-callout-metadata="hiatus"] td:nth-child(1) img { filter: grayscale(.7) brightness(.8); }
+.manhwa .callout[data-callout="mh-list"][data-callout-metadata="hiatus"] .callout-title-inner::before { content: "☾ "; color: var(--mh-lav); }
+.manhwa .callout[data-callout="mh-card"]::after {   /* candle doodle */
+  content: ""; position: absolute; right: 20px; top: 14px; width: 24px; height: 44px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 46'%3E%3Cpath d='M13 2 Q18 9 13 14 Q8 9 13 2Z' fill='%23f7b3e3'/%3E%3Crect x='7' y='16' width='12' height='26' rx='2' fill='none' stroke='%23c9b8f5' stroke-width='1.4'/%3E%3Cpath d='M3 43 L23 43' stroke='%23c9b8f5' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.manhwa .mh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.manhwa .mh-stats > div { padding: 12px 14px; border-radius: 10px; background: rgba(16, 8, 39, .35); border: 1px solid rgba(201, 184, 245, .15); }
+.manhwa .mh-stats b { display: block; font-family: var(--mh-hand); font-weight: 600; font-size: 38px; line-height: 1; color: var(--mh-pink); }
+.manhwa .mh-stats span, .manhwa .mh-year span { display: block; margin-top: 4px; font-size: 12px; color: var(--mh-soft); }
+.manhwa .mh-dayslab { margin-top: 18px; }
+.manhwa .mh-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.manhwa .mh-days i {
+  position: relative; width: 28px; height: 28px; border-radius: 6px; cursor: help;
+  background: rgba(201, 184, 245, .12); border: 1px solid rgba(201, 184, 245, .18); box-sizing: border-box;
+}
+.manhwa .mh-days i.l1 { background: #7a4fb8; border-color: transparent; }
+.manhwa .mh-days i.l2 { background: #c46bb8; border-color: transparent; }
+.manhwa .mh-days i.l3 { background: var(--mh-pink); border-color: transparent; }
+.manhwa .mh-days i:last-child { outline: 1.5px dashed var(--mh-pink-2); outline-offset: 2px; }   /* today */
+.manhwa .mh-days i::after {   /* hover: what you read that day */
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20; transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 10px; border-radius: 8px; font-family: var(--mh-hand); font-weight: 600; font-size: 17px; font-style: normal;
+  color: var(--mh-pen); background: var(--mh-paper); box-shadow: 0 8px 14px -6px rgba(0, 0, 0, .7);
+  opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none;
+}
+.manhwa .mh-days i:hover::after { opacity: 1; visibility: visible; }
+.manhwa .mh-year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; padding-top: 16px; border-top: 1px dashed rgba(201, 184, 245, .22); }
+.manhwa .mh-year span { margin: 0 0 4px; }
+.manhwa .mh-year b { font-family: var(--mh-hand); font-weight: 600; font-size: 23px; line-height: 1.1; color: var(--mh-ink); }
+.manhwa .mh-year em {
+  display: inline-block; margin: 2px 5px 0 0; padding: 0 10px; border-radius: 12px; font-style: normal;
+  font-family: var(--mh-hand); font-weight: 600; font-size: 17px; color: #e6dcff; background: rgba(201, 184, 245, .15);
+}
+@media (max-width: 760px) {
+  .manhwa .callout[data-callout="mh-next"] > .callout-content { grid-template-columns: 1fr; }
+  .manhwa :is(.mh-stats, .mh-year) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.manhwa .callout[data-callout="mh-wall"] table.dataview td:nth-child(1) :is(ul, li),
+.manhwa .callout[data-callout="mh-shelf"] table.dataview td:nth-child(1) :is(ul, li) { list-style: none !important; margin: 0 !important; padding: 0 !important; height: 100%; }
+.manhwa .callout:is([data-callout="mh-wall"], [data-callout="mh-shelf"]) table.dataview td:nth-child(1) p { margin: 0 !important; height: 100%; }
