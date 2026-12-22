@@ -4738,9 +4738,9 @@ html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)
 html body.vault-enchanted:not(#_) .witch-archive div.card:has(:is(.sky, .sc-sky)) > div.sub::after { font-size: 16px !important; }
 html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub,
 html body:not(.vault-enchanted):not(#_) .witch-archive div.card > div.sub > b { font-family: "IM Fell English", Georgia, serif !important; font-style: normal !important; }
-/* the arcana tiles' labels (BOOKS READ, FAVES…) back at their original size, from before the text was made bigger */
-html body:not(#_) .wd-stats .wd-grid > .wd-stat > .wd-lbl { font-size: .62em !important; }
-html body:not(#_) .wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) > .wd-stat > .wd-lbl { font-size: 9.5px !important; }
+/* the arcana tiles' labels (BOOKS READ, FAVES…): a touch bigger than the original 9.3px */
+html body:not(#_) .wd-stats .wd-grid > .wd-stat > .wd-lbl { font-size: 10.5px !important; }
+html body:not(#_) .wd-stats .wd-grid:has(> .wd-stat:nth-child(7)) > .wd-stat > .wd-lbl { font-size: 10px !important; }
 /* homepage subheadings ("2026", "9 spells brewing", the sale bell line): bigger; upright IM Fell English in the dark themes */
 html body:not(#_) :is(.wd-sub, .wd-bell-sub) { font-size: 17px !important; line-height: 1.4 !important; }
 html body:not(.vault-enchanted):not(#_) :is(.wd-sub, .wd-bell-sub) { font-family: "IM Fell English", Georgia, serif !important; font-style: normal !important; }
