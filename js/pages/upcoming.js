@@ -1,0 +1,173 @@
+// The horizon (cssclasses: up-page): releases, Fairyloot + Waterstones sales, the
+// calendar, the purse and subscriptions, written as your Upcoming note writes them.
+import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
+import { note, B, L, enc } from '../note.js?v=202612011845';
+import { lib } from '../store.js?v=202612011845';
+import { R, books, todayISO, parse, dayMs, MONTHS, MON, wdIdx, uniq, by, lc, authorInfo, fmt } from '../rows.js?v=202612011845';
+import { aLink, auLinks } from '../parts.js?v=202612011845';
+
+const MS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 3, summer: 6, autumn: 9, fall: 9, winter: 12, early: 1, mid: 5, late: 9 };
+const ME = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 5, summer: 8, autumn: 11, fall: 11, winter: 2, early: 4, mid: 8, late: 12 };
+const TOK = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|autumn|fall|winter|early|mid|late)[a-z]*/g;
+const money = (v) => `£${(Math.round(v * 100) / 100).toFixed(2)}`;
+const priceS = (v) => (v > 0 ? `£${Math.round(v * 100) / 100}` : '');
+const ord = (d) => fmt.ord(d);
+const mIdx = (iso) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7));
+
+function deliveryRange(del) {
+  const dl = lc(del);
+  const toks = [...dl.matchAll(TOK)].map((m) => m[1]);
+  const yrs = [...dl.matchAll(/(\d{4})/g)].map((m) => Number(m[1]));
+  const sm = toks.length ? MS[toks[0]] : 0, em = toks.length ? ME[toks[toks.length - 1]] : 0;
+  const y1 = yrs[0] || 0, y2 = yrs[yrs.length - 1] || 0;
+  const ds = sm > 0 && y1 > 0 ? y1 * 12 + sm : 0;
+  const de = ds > 0 && em > 0 ? y2 * 12 + em : 0;
+  return { ds: de > 0 && de < ds ? ds - 12 : ds, de };
+}
+
+function bookEntry(x) {
+  const an = x.aus.join(' & ');
+  const ser = x.se ? `${x.se}${x.sn ? ' #' + x.sn : ''}` : 'Standalone';
+  const ln = aLink(L.book(x.b), x.name);
+  return {
+    x, p: x.id, n: x.name, a: x.aus, an, age: x.age, c: x.cover, rk: x.rel, up: x.st === 'upcoming' && !!x.rel, ln,
+    ph: html`<a class="internal-link up-ptt" href="${L.book(x.b)}">${x.name}</a><span class="up-pau">${auLinks(x.aus)} · ${ser}</span>`,
+    pt: x.tag ? html`<span class="up-ptl">${x.tag.replace(/\*\*|__/g, '')}</span>` : none,
+    pbot: html`<span class="up-pills">${x.gs.map((g) => html`<a class="internal-link up-pill g" href="${L.genre(g)}">${g}</a>`)}${x.ts.map((t) => html`<a class="internal-link up-pill" href="${L.trope(t)}">${t}</a>`)}</span><span class="up-pf">${x.age ? html`<b>Age</b><span>${x.age}</span>` : none}${x.pov ? html`<b>POV</b><span>${x.pov}</span>` : none}${x.tp > 0 ? html`<b>Pages</b><span>${x.tp}</span>` : none}</span><a class="internal-link up-open" href="${L.book(x.b)}">Open book</a>`,
+    spp: html`${x.gs.slice(0, 1).map((g) => html`<span class="up-pill g">${g}</span>`)}${x.ts.slice(0, 2).map((t) => html`<span class="up-pill">${t}</span>`)}`,
+  };
+}
+function editions(bk) {
+  return (bk.x.b.editions || []).map((e, i) => edRow(bk, e, i, `edit-edition:${bk.p}:${i}`)).filter((e) => e.fk || e.del);
+}
+// a series sold together as a set: shown like any other sale, titled with the set's name
+function setEntries() {
+  return (lib().sets || []).map((st) => {
+    const nm = st.name || 'Series set';
+    const hasSer = books().some((b) => R(b).se === nm);
+    const ln = hasSer ? aLink(L.series(nm), nm) : html`<span class="up-setn">${nm}</span>`;
+    const cnt = Number(st.count) > 0 ? ` · ${st.count} books` : '';
+    const bk = {
+      x: null, p: `set:${st.id}`, n: nm, a: st.author ? [st.author] : [], an: st.author || '', age: '', c: st.cover, rk: '', up: false, ln, set: true,
+      ph: html`${hasSer ? html`<a class="internal-link up-ptt" href="${L.series(nm)}">${nm}</a>` : html`<span class="up-ptt">${nm}</span>`}<span class="up-pau">${st.author ? `${st.author} · ` : ''}Series set${cnt}</span>`,
+      pt: none, pbot: none, spp: html`<span class="up-pill">Series set${cnt}</span>`,
+    };
+    const e = edRow(bk, { ...st, type: 'set' }, 0, `edit-set:${st.id}`);
+    return { ...bk, eds: e.fk || e.del ? [e] : [] };
+  }).filter((b) => b.eds.length);
+}
+function edRow(bk, e, i, act) {
+  {
+    const sc = e.shop === 'Waterstones' ? 'w' : 'f';
+    const s = sc === 'w' ? 'Waterstones' : 'Fairyloot';
+    const pr = Number(String(e.price ?? '').replace(/[^0-9.]/g, '')) || 0;
+    const pdRaw = Number(String(e.paid ?? '').replace(/[^0-9.]/g, ''));
+    const [fk = '', t = ''] = String(e.sale || '').split('T');
+    const ty = lc(e.type);
+    const { ds, de } = deliveryRange(e.delivery || '');
+    const cv = e.cover || bk.c;
+    return {
+      bk, i, s, sc, b: !!e.bought, del: e.delivery || '', fc: cv, pr, pd: pdRaw || pr, prs: priceS(pr), fk, ft: t.slice(0, 5), ds, de,
+      act,
+      tyh: ty === 'set' ? html`<span class="up-ty set">Series set${Number(e.count) > 0 ? ` · ${e.count} books` : ''}</span>` : ty.includes('sequel') ? html`<span class="up-ty seq">Sub sequel</span>` : ty.includes('general') ? html`<span class="up-ty gen">General sale</span>` : none,
+      kind: sc === 'w' ? 'Waterstones' : ty.includes('sequel') ? 'sub sequel' : 'general',
+      wsh: sc === 'w' ? html`<span class="up-shop w">Waterstones</span>` : none,
+      rc: html`<span class="up-rc ${sc}">${hasPic(cv) ? img(cv) : none}</span>`,
+    };
+  }
+}
+
+export function upcomingPage() {
+  const tdy = todayISO();
+  const tms = Date.now();
+  const all = [...books().map(R).filter((x) => x.st !== 'trash').map(bookEntry).map((bk) => ({ ...bk, eds: editions(bk) })).filter((bk) => bk.up || bk.eds.length), ...setEntries()];
+  const ups = all.filter((b) => b.up).sort(by((b) => b.rk + '|' + b.p));
+  const fut = ups.filter((b) => b.rk >= tdy);
+  const eda = all.flatMap((b) => b.eds);
+  const fls = eda.filter((e) => e.fk).sort(by((e) => `${e.fk}|${e.sc}|${e.bk.p}`));
+  const hasWS = eda.some((e) => e.sc === 'w');
+
+  // subscriptions + skips
+  const subs = lib().subs || [];
+  const skipsAll = lib().skips || [];
+  const now = new Date();
+  const curMi = now.getFullYear() * 12 + now.getMonth() + 1;
+  const skips = uniq(subs.map((s) => s.box)).map((bx) => {
+    const ks = skipsAll.filter((k) => k.box === bx).map((k) => mIdx(k.month + '-01')).sort((a, b) => a - b);
+    const w = (ks[0] ?? curMi) + 12 * Math.floor((curMi - (ks[0] ?? curMi)) / 12);
+    const r = w + 12;
+    return { box: bx, left: 4 - ks.filter((k) => k >= w && k < w + 12).length, reset: ks.length ? `${MON[(r - 1) % 12]} ${Math.floor((r - 1) / 12)}` : '' };
+  });
+  const mos = Array.from({ length: 12 }, (_, i) => {
+    const md = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const ym = `${md.getFullYear()}-${String(md.getMonth() + 1).padStart(2, '0')}`;
+    const mi = md.getFullYear() * 12 + md.getMonth() + 1;
+    const dim = new Date(md.getFullYear(), md.getMonth() + 1, 0).getDate();
+    const ln = [
+      ...subs.map((s) => ({ d: Number(s.day) || 1, t: `${s.box} box`, bx: s.box, k: '', p: Number(s.price) || 0, st: skipsAll.some((k) => k.box === s.box && k.month === ym) ? 'skip' : i === 0 && (Number(s.day) || 1) <= now.getDate() ? 'paid' : 'come' })),
+      ...fls.filter((e) => e.fk.startsWith(ym)).map((e) => ({ set: !!e.bk.set, d: Number(e.fk.slice(8, 10)), t: e.bk.n, bx: '', k: e.kind, p: e.b ? e.pd : e.pr, st: e.b ? 'paid' : e.fk < tdy ? 'missed' : 'come' })),
+    ].sort(by((x) => String(x.d).padStart(2, '0') + '|' + x.t));
+    return { i, ym, mi, lab: `${MONTHS[md.getMonth()]} ${md.getFullYear()}`, sh: `${MON[md.getMonth()]} ${String(md.getFullYear()).slice(2)}`, mname: MONTHS[md.getMonth()], lead: wdIdx(md), dim, ln, arr: eda.filter((x) => x.b && x.ds > 0 && x.ds <= mi && x.de >= mi) };
+  });
+
+  const picker = html`<details class="up-pick"><summary>✦ Month ▾</summary></details><div class="up-alm">${mos.map((mo) => html`<details class="up-mo m${mo.i}" name="up-month"><summary>${mo.sh}${ups.some((x) => x.rk.startsWith(mo.ym)) || fls.some((x) => x.fk.startsWith(mo.ym)) ? html` <i>✦</i>` : none}<b class="up-mbar">${mo.arr.some((x) => x.sc === 'f') ? html`<em class="f"></em>` : none}${mo.arr.some((x) => x.sc === 'w') ? html`<em class="w"></em>` : none}</b></summary></details>`)}</div>`;
+  const grids = mos.map((mo) => html`<div class="up-grid g${mo.i}"><div class="up-mt">${mo.lab}</div><div class="up-wk"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="up-days">${Array.from({ length: mo.lead }, () => html`<span class="up-d up-blank"></span>`)}${Array.from({ length: mo.dim }, (_, j) => {
+    const d = j + 1; const k = `${mo.ym}-${String(d).padStart(2, '0')}`;
+    const r = ups.filter((x) => x.rk === k), f = fls.filter((x) => x.fk === k);
+    if (!r.length && !f.length) return html`<span class="up-d${k === tdy ? ' today' : ''}">${d}</span>`;
+    const dt = parse(k);
+    return html`<details class="up-d up-ev${k === tdy ? ' today' : ''}${r.length ? ' rel' : ''}${f.length ? ' fl' : ''}" name="up-pop"><summary>${d}${r.length ? html`<span class="up-th">${hasPic(r[0].c) ? img(r[0].c) : none}</span>` : none}${f.some((x) => x.sc === 'f') ? html`<i class="up-dt"></i>` : none}${f.some((x) => x.sc === 'w') ? html`<i class="up-dt w"></i>` : none}</summary><div class="up-pop"><div class="up-pop-h">${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()]} ${ord(d)} ${mo.lab}<small>click outside to close</small></div>${r.map((x) => html`<div class="up-pb"><div class="up-pc">${hasPic(x.c) ? img(x.c) : html`<span class="up-nocv">✦</span>`}</div><div class="up-pi"><span class="up-ptag rel">Release day</span>${x.ph}${x.pt}${x.pbot}</div></div>`)}${f.map((x) => html`<div class="up-pb"><div class="up-pc ${x.sc}">${hasPic(x.fc) ? img(x.fc) : html`<span class="up-nocv">✦</span>`}</div><div class="up-pi"><span class="up-ptag ${x.sc}">${x.s} sale${x.ft ? ` · ${x.ft}` : ''}${x.prs ? ` · ${x.prs}` : ''}</span>${x.bk.ph}<span class="up-pline">${x.b ? `✓ Bought${x.del ? ` · ships ${x.del}` : ''}` : k < tdy ? 'Missed' : ''}</span>${x.tyh}${x.bk.pt}${x.bk.pbot}<a href="#" class="up-edit" data-act="${x.act}">Edit this sale ✎</a></div></div>`)}</div></details>`;
+  })}</div>${mo.arr.length ? html`<div class="up-arr"><span class="up-lb">Could arrive this month</span>${mo.arr.map((x) => html`<div class="up-arow">${x.rc}<span class="up-rn">${x.bk.ln}<span class="up-shop ${x.sc}">${x.s}</span><small>${x.del}</small></span></div>`)}</div>` : none}</div>`);
+
+  const coming = fls.filter((x) => x.fk >= tdy && !x.b);
+  const preb = fls.filter((x) => x.fk >= tdy && x.b);
+  const past = fls.filter((x) => x.fk < tdy && (tms - parse(x.fk).getTime()) / dayMs <= 120).reverse();
+  const days = (k) => Math.round((parse(k).getTime() - tms) / dayMs);
+
+  // the parade: soonest release or sale, then the next four
+  const par = [...fut.map((x) => ({ k: x.rk, key: `${x.rk}|r|${x.p}`, f: false, e: null, bk: x })), ...fls.filter((x) => x.fk >= tdy).map((e) => ({ k: e.fk, key: `${e.fk}|${e.sc}|${e.bk.p}`, f: true, e, bk: e.bk }))].sort(by((p) => p.key));
+  const coverOf = (p) => (p.f ? p.e.fc : p.bk.c);
+  const parade = par.length ? (() => {
+    const sp = par[0]; const spd = days(sp.k);
+    return html`<div class="up-spot"><div class="up-sc${sp.f ? ' ' + sp.e.sc : ''}"><span class="up-scv">${sp.f ? html`<span class="up-flag ${sp.e.sc}">${sp.e.s}</span>` : none}${hasPic(coverOf(sp)) ? img(coverOf(sp), html`class="up-cv"`) : html`<span class="up-cv up-nocv">✦</span>`}</span><span class="up-si"><span class="up-lb">Soonest · ${sp.f ? 'sale opens' : 'out'}${spd === 0 ? ' today' : ' in'}</span>${spd === 0 ? none : html`<span class="up-big">${spd}${spd === 1 ? ' day' : ' days'}</span>`}<span class="up-stt">${sp.bk.ln}</span><span class="up-pa">${sp.bk.an} · ${fmt.dMMM(sp.k)}${sp.f && sp.e.ft ? ` · ${sp.e.ft}` : ''}</span>${sp.f ? sp.e.tyh : none}${sp.f && sp.e.prs ? html`<span class="up-ty up-pt">${sp.e.prs}</span>` : none}<span class="up-pills">${sp.bk.spp}</span>${sp.f ? html`<a href="#" class="up-edit" data-act="${sp.e.act}">Edit this sale ✎</a>` : none}</span></div><div class="up-queue"><span class="up-lb">Then</span>${par.slice(1, 5).map((q) => html`<div class="up-qr${q.f ? ' ' + q.e.sc : ''}"${q.f ? html` data-act="${q.e.act}"` : none}><span class="up-rc">${hasPic(coverOf(q)) ? img(coverOf(q)) : none}</span><span class="up-rn">${q.bk.ln}<small>${q.f ? q.e.s : 'Release'} · ${fmt.dMMM(q.k)}${q.f && q.e.prs ? ` · ${q.e.prs}` : ''}</small></span><span class="up-qd">${days(q.k)}d</span></div>`)}${par.length < 2 ? html`<span class="up-soft">Nothing else on the way yet</span>` : none}</div></div>`;
+  })() : html`<div class="up-spot up-none"><span class="up-soft">Nothing on the horizon yet ✦</span></div>`;
+
+  const nx = coming[0];
+  const nextHtml = nx ? (() => { const nxd = days(nx.fk); return html`<div class="up-next">${hasPic(nx.fc) ? img(nx.fc, html`class="up-ncv ${nx.sc}"`) : none}<span class="up-lb">Next sale opens ${nxd <= 0 ? 'today' : 'in'}</span>${nxd <= 0 ? none : html`<span class="up-big">${nxd}${nxd === 1 ? ' day' : ' days'}</span>`}<span class="up-nn">${nx.bk.ln}</span>${nx.wsh}${nx.tyh}<span class="up-nmeta"><span>${fmt.dMMM(nx.fk)}${nx.ft ? ` · ${nx.ft}` : ''}</span>${nx.prs ? html`<span class="pr">${nx.prs}</span>` : none}${nx.bk.age ? html`<span>${nx.bk.age}</span>` : none}</span><a href="#" class="up-edit" data-act="${nx.act}">Edit this sale ✎</a></div>`; })() : html`<div class="up-next up-none"><span class="up-soft">No sales on the way yet ✦</span></div>`;
+  const rowsHtml = [...coming.slice(1).map((x) => ({ x, m: '', st: html`<span class="up-st sc">${fmt.dMMM(x.fk)}</span>` })), ...preb.map((x) => ({ x, m: '', st: html`<span class="up-st sb">Bought</span>` })), ...past.map((x) => ({ x, m: x.b ? '' : ' missed', st: x.b ? html`<span class="up-st sb">Bought</span>` : html`<span class="up-st sx">Missed</span>` }))]
+    .map((r) => html`<div class="up-row${r.m}" data-act="${r.x.act}">${r.x.rc}<span class="up-rn">${r.x.bk.ln}${r.x.wsh}${r.x.tyh}</span>${r.x.prs ? html`<span class="up-price ${r.x.sc}">${r.x.prs}</span>` : none}${r.st}</div>`);
+
+  const m0 = mos[0].ln.filter((x) => x.k !== '');
+  const toCome = m0.reduce((a, x) => a + x.p, 0), nMiss = m0.filter((x) => x.st === 'missed').length, spent = m0.filter((x) => x.st === 'paid').reduce((a, x) => a + x.p, 0);
+  const purse = toCome > 0 || spent > 0 ? html`<div class="up-purse"><span><b>${money(toCome)}</b><small>sales this month</small></span><span class="bt"><b>${money(spent)}</b><small>bought</small></span>${nMiss > 0 ? html`<span class="ms"><b>${nMiss}</b><small>missed</small></span>` : none}</div>` : none;
+
+  const purseSec = html`<div class="up-ct">The purse</div><div class="up-pz">${mos.map((mo) => {
+    const sel = (f) => mo.ln.filter(f); const tot = (l) => l.reduce((a, x) => a + x.p, 0);
+    const live = (x) => x.st === 'paid' || x.st === 'come';
+    const S = sel((x) => live(x) && x.k === ''), G = sel((x) => live(x) && x.k === 'general'), Q = sel((x) => live(x) && x.k === 'sub sequel');
+    const paid = sel((x) => x.st === 'paid');
+    // "2 books · 1 set": a series sold as a set counts as a set, not a book
+    const counted = (L2, noun) => { const ns = L2.filter((x) => x.set).length, nb = L2.length - ns; const w = (n, s) => `${n} ${n === 1 ? s : s + 's'}`; return [nb ? w(nb, noun) : '', ns ? w(ns, 'set') : ''].filter(Boolean).join(' · '); };
+    const cat = (cls, name, L2, noun) => html`<div class="up-cat ${cls}"><small>${name}</small><b>${L2.length ? money(tot(L2)) : '—'}</b><i>${L2.length ? `${money(tot(L2.filter((x) => x.st === 'paid')))} spent · ${counted(L2, noun)}` : 'none this month'}</i></div>`;
+    const boxes = sel((x) => x.k === '');
+    return html`<div class="up-pm g${mo.i}"><div class="up-pcard"><div class="up-plb">✦ ${mo.mname} purse ✦</div><div class="up-pbig"><span><b>${money(tot(sel(live)))}</b><small>estimate</small></span><span class="sp"><b>${money(tot(paid))}</b><small>spent</small></span></div><div class="up-cats">${cat('s', 'Subscriptions', S, 'box')}${cat('g', 'General', G, 'book')}${cat('q', 'Sub sequels', Q, 'book')}</div>${paid.length ? html`<details class="up-bdp"><summary>✦ Breakdown</summary><div class="up-pop"><div class="up-pop-h">${mo.lab} · spent<small>click outside to close</small></div><div class="up-bdl"><div class="up-th2">Paid</div>${paid.map((x) => html`<div class="up-tr ${x.st}"><span><em>${ord(x.d)}</em>${x.t}${x.k ? html` <small>${x.k}</small>` : none}</span><b>${money(x.p)}</b></div>`)}<div class="up-bdt"><span>Total</span><b>${money(tot(paid))}</b></div></div></div></details>` : none}</div><div class="up-pcard up-scard"><div class="up-plb">✦ Subscriptions ✦</div>${boxes.length ? html`${boxes.map((x) => { const k = skips.find((s) => s.box === x.bx) || { left: 4, reset: '' }; return html`<div class="up-srow2" data-act="skip-box:${enc(x.bx)}:${mo.ym}"><span>${x.bx} <em class="${x.st}">${ord(x.d)} · ${x.st === 'paid' ? 'paid' : x.st === 'skip' ? 'skipped' : 'due'}</em></span><span class="up-dots" data-tip="${k.left} of 4 skips left${k.reset ? ` · resets ${k.reset}` : ''}">${[1, 2, 3, 4].map((n) => (n <= 4 - k.left ? html`<i class="u"></i>` : html`<i></i>`))}</span></div>`; })}<div class="up-skey">○ skip left · ● skip used</div>` : html`<span class="up-soft">No boxes listed for this month</span>`}</div></div>`;
+  })}</div>`;
+
+  const page = html`<div class="up"><div class="up-ttl">The horizon</div><div class="up-moons">☾ ✦ ☽</div><div class="up-sub"><b>${fut.length}</b> ${fut.length === 1 ? 'book' : 'books'} on the horizon · <b>${coming.length}</b> ${hasWS ? 'edition' : 'Fairyloot'} ${coming.length === 1 ? 'sale' : 'sales'} coming</div>${parade}<div class="up-mid"><div class="up-left"><div class="up-cal">${picker}${grids}<div class="up-key"><span>▯ Release</span><span><i></i> Fairyloot sale</span>${hasWS ? html`<span><i class="w"></i> Waterstones sale</span>` : none}<span>click a day for details</span></div></div>${purseSec}</div><div class="up-stall"><div class="up-ct">${hasWS ? 'The edition stall' : 'The Fairyloot stall'}</div>${purse}${nextHtml}${rowsHtml}</div></div></div>`;
+
+  // by author
+  const readAus = uniq(books().map(R).filter((x) => x.st === 'finished').flatMap((x) => x.aus));
+  const aus2 = uniq(ups.flatMap((x) => x.a)).sort();
+  const favs = aus2.filter((a) => authorInfo(a).fave);
+  const readb = aus2.filter((a) => !authorInfo(a).fave && (authorInfo(a).readBefore || readAus.includes(a)));
+  const newa = aus2.filter((a) => !authorInfo(a).fave && !authorInfo(a).readBefore && !readAus.includes(a));
+  const groups = [...favs.map((a) => ({ h: html`<a class="internal-link up-an" href="${L.author(a)}">♡ ${a}</a>`, c: ' fave', l: [a], full: false })), ...[{ t: 'Read before', l: readb }, { t: 'New to you', l: newa }].filter((g) => g.l.length).map((g) => ({ h: html`<span class="up-an">${g.t}</span>`, c: '', l: g.l, full: true }))];
+  const authorsHtml = groups.map((g) => html`<div class="up-au${g.c}">${g.h}<div class="up-minis">${ups.filter((x) => x.a.some((y) => g.l.includes(y))).map((x) => html`<a class="internal-link up-mini" href="${L.book(x.x.b)}">${hasPic(x.c) ? img(x.c) : html`<span class="up-nocv">✦</span>`}<span class="up-tp"><span>${x.n}<small>${g.full ? `${x.an} · ` : ''}${fmt.dMMMy(x.rk)}</small></span></span></a>`)}</div></div>`);
+  const out = aus2.length ? html`<div class="up up-solo"><div class="up-ct">By author</div><div class="up-authors">${authorsHtml}</div></div>` : null;
+
+  return note({
+    cls: 'up-page',
+    actions: [['Add an upcoming book', 'add-upcoming'], ['Add a special edition sale', 'add-sale'], ['Subscription boxes', 'edit-subs']],
+    blocks: [B.list([page]), ...(out ? [B.list([out])] : [])],
+  });
+}
