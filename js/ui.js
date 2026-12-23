@@ -115,7 +115,7 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
   let downOnBack = false;
   const wrap = h('div', { class: 'v-back', onpointerdown: (e) => { downOnBack = e.target === wrap; }, onclick: (e) => { if (e.target === wrap && downOnBack) close(); downOnBack = false; } }, card);
   card.appendChild(build(close));
-  card.querySelectorAll('textarea').forEach(fmtBar);
+  card.querySelectorAll('textarea:not([data-plain])').forEach(fmtBar);   // data-plain: a box for links, not writing
   // any box with a browser suggestion list gets the themed one instead
   card.querySelectorAll('input[list]').forEach((inp) => {
     const dl = card.querySelector(`datalist#${CSS.escape(inp.getAttribute('list'))}`);
@@ -395,6 +395,80 @@ export function coverPick(current, onPick, saveCover) {
     h('button', { type: 'button', class: 'v-btn small', onclick: () => file.click() }, 'Upload a photo'), file, url,
     h('button', { type: 'button', class: 'v-link', onclick: () => { val = null; url.value = ''; draw(); } }, 'Remove cover')));
   wrap.get = () => val;
+  return wrap;
+}
+
+// A strip of pictures (a character's extra pictures): each one shown, with × to take it out and ‹ › (or dragging,
+// with a mouse) to move it. "Add" opens a box to paste one or more picture links, or to upload from the device.
+// Links must be https:; Pinterest pin pages (not pictures) are caught with a hint, and Pinterest's small sizes
+// are swapped for the 736px one. Uploads go through saveCover, which only accepts real pictures and shrinks them.
+const PIN_PAGE = /^https:\/\/(?:[a-z]{2,3}\.)?(?:www\.)?(?:pinterest\.[a-z.]+\/pin\/|pin\.it\/)/i;
+export function pinSharp(u) { return u.replace(/^(https:\/\/i\.pinimg\.com\/)(?:\d+x(?:\d+)?|\d+x\d+_RS)\//i, '$1736x/'); }
+export function picStrip(current, saveCover, label = 'picture') {
+  let list = (current || []).filter((p) => p && (p.url || p.driveId || p.blob)).map((p) => ({ ...p }));
+  const row = h('div', { class: 'v-strip' });
+  const note = h('p', { class: 'v-strip-note', 'aria-live': 'polite' });
+  const warn = h('p', { class: 'v-strip-note' });   // its own line, so it never hides what Add said
+  const say = (t) => note.replaceChildren(t || '');
+  let dragFrom = -1;
+  const move = (a, b) => { if (b < 0 || b >= list.length) return; const [x] = list.splice(a, 1); list.splice(b, 0, x); draw(); };
+  const draw = () => {
+    warn.replaceChildren();
+    row.replaceChildren(...list.map((p, i) => {
+      const t = h('div', { class: 'v-strip-pic', draggable: 'true' }, cover(p, 'v-strip-img'),
+        h('button', { type: 'button', class: 'v-strip-x', 'aria-label': `Take out ${label} ${i + 1}`, 'data-hint': 'Take out', onclick: () => { list.splice(i, 1); draw(); } }, '×'),
+        h('div', { class: 'v-strip-mv' },
+          h('button', { type: 'button', 'aria-label': `Move ${label} ${i + 1} earlier`, disabled: i === 0, onclick: () => move(i, i - 1) }, '‹'),
+          h('button', { type: 'button', 'aria-label': `Move ${label} ${i + 1} later`, disabled: i === list.length - 1, onclick: () => move(i, i + 1) }, '›')));
+      const im = t.querySelector('img');
+      if (im) im.addEventListener('error', () => { t.classList.add('bad'); warn.replaceChildren('A picture with a dashed pink edge didn\'t load. Its link may be broken, or the site may not allow other pages to show it.'); });
+      t.addEventListener('dragstart', (e) => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; t.classList.add('drag'); });
+      t.addEventListener('dragend', () => t.classList.remove('drag'));
+      t.addEventListener('dragover', (e) => { if (dragFrom >= 0) e.preventDefault(); });
+      t.addEventListener('drop', (e) => { e.preventDefault(); if (dragFrom >= 0 && dragFrom !== i) move(dragFrom, i); dragFrom = -1; });
+      return t;
+    }), add);
+  };
+  // the Add box: paste links (one or more) or upload
+  const links = h('textarea', { class: 'v-in v-strip-links', 'data-plain': '', rows: 2, placeholder: 'Paste picture links here. On Pinterest: right-click the picture → Copy image address. You can paste several at once.' });
+  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'v-sr', 'aria-label': `Upload ${label}s` });
+  const addLinks = () => {
+    const bits = links.value.split(/\s+/).map((u) => u.trim()).filter(Boolean);
+    if (!bits.length) return;
+    let added = 0, pinPage = 0, bad = 0;
+    for (const b of bits) {
+      if (PIN_PAGE.test(b)) { pinPage++; continue; }
+      const u = safeImg(b);
+      if (!u || !u.startsWith('https:')) { bad++; continue; }
+      const sharp = pinSharp(u);
+      if (!list.some((p) => p.url === sharp)) { list.push({ url: sharp }); added++; }
+    }
+    links.value = ''; draw();
+    const msg = [];
+    if (added) msg.push(`Added ${added} ✦`);
+    if (pinPage) msg.push(`${pinPage === 1 ? 'One link was' : `${pinPage} links were`} a Pinterest pin's page, not the picture. Open the pin, right-click the picture and choose Copy image address (on a phone: press and hold it, then Copy image).`);
+    if (bad) msg.push(`${bad === 1 ? 'One link doesn\'t' : `${bad} links don't`} look like a picture link (it needs to start with https://).`);
+    say(msg.join(' '));
+  };
+  const upload = async (files) => {
+    const fs = [...files].filter((f) => /^image\//.test(f.type));
+    if (!fs.length) return;
+    say(`Adding ${fs.length === 1 ? 'the picture' : `${fs.length} pictures`}…`);
+    let n = 0;
+    for (const f of fs) { try { list.push(await saveCover(f)); n++; draw(); } catch (e) { toast(e.message); } }
+    say(n ? `Added ${n} ✦` : '');
+  };
+  file.addEventListener('change', () => { const fs = file.files; upload(fs).finally(() => { file.value = ''; }); });
+  links.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addLinks(); } });
+  // pasting a picture itself (copied from a site or a screenshot) uploads it; pasted text goes in the box as normal
+  links.addEventListener('paste', (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); upload(fs); } else setTimeout(() => { if (/\n|\s/.test(links.value.trim()) || /^https:/.test(links.value.trim())) addLinks(); }, 0); });
+  const panel = h('div', { class: 'v-strip-panel', hidden: true }, links,
+    h('div', { class: 'v-row' }, h('button', { type: 'button', class: 'v-btn small', onclick: addLinks }, 'Add these links'),
+      h('button', { type: 'button', class: 'v-btn small ghost', onclick: () => file.click() }, 'Upload from device'), file));
+  const add = h('button', { type: 'button', class: 'v-strip-add', 'aria-expanded': 'false', onclick: () => { panel.hidden = !panel.hidden; add.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) links.focus(); } }, h('span', { 'aria-hidden': 'true' }, '+'), 'Add');
+  draw();
+  const wrap = h('div', { class: 'v-stripw' }, row, panel, note, warn);
+  wrap.get = () => list.map((p) => ({ ...p }));
   return wrap;
 }
 

@@ -4760,3 +4760,39 @@ html body:not(.vault-enchanted):not(#_) .witch-archive .wa-ck { font-size: 13px 
 /* bookshelf, pinned bar: the year list hung off the edge of the panel and got cut off. While it's open, the panel
    lets it show over the books (like the year list further up the page) instead of clipping it */
 html body .gt-pin.open .gt-pin-panel:has(details.bs-pick[open]) { overflow: visible !important; max-height: none !important; }
+
+/* picture strip (a character's extra pictures, see picStrip in ui.js) */
+.v-stripw { display: grid; gap: 10px; }
+.v-strip { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; padding-top: 6px; }
+.v-strip-pic { position: relative; width: 78px; aspect-ratio: 2 / 3; border-radius: 8px; border: 1px solid rgba(var(--lav), .55); background: color-mix(in srgb, var(--vp-10, #140b33) 50%, transparent); cursor: grab; }
+.v-strip-pic.drag { opacity: .45; }
+.v-strip-pic.bad { border: 1.5px dashed var(--acc); }
+.v-strip-pic > :first-child { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; overflow: hidden; }
+.v-strip-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; padding: 0; font: 15px/1 var(--f-serif); color: var(--acc); background: var(--vp-10, #140b33); border: 1px solid var(--acc); cursor: pointer; }
+.v-strip-mv { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 6px; opacity: 0; transition: opacity .15s; }
+.v-strip-pic:hover .v-strip-mv, .v-strip-pic:focus-within .v-strip-mv { opacity: 1; }
+.v-strip-mv button { width: 24px; height: 22px; padding: 0; border-radius: 6px; font: 15px/1 var(--f-serif); color: var(--ink); background: color-mix(in srgb, var(--vp-10, #140b33) 85%, transparent); border: 1px solid rgba(var(--lav), .5); cursor: pointer; }
+.v-strip-mv button:disabled { opacity: .35; cursor: default; }
+.v-strip-add { width: 78px; aspect-ratio: 2 / 3; border-radius: 8px; border: 1px dashed var(--acc); background: transparent; color: var(--acc); display: grid; place-content: center; gap: 2px; font: 14px var(--f-serif); cursor: pointer; }
+.v-strip-add span { font-size: 24px; line-height: 1; }
+.v-strip-add[aria-expanded="true"] { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.v-strip-panel { display: grid; gap: 8px; }
+.v-strip-panel .v-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.v-strip-note:empty { display: none; }
+.v-strip-note { margin: 0; font: 14px/1.45 var(--f-serif); color: var(--soft2); }
+@media (hover: none) { .v-strip-mv { opacity: 1; } }
+
+/* long writing in parts (recaps, lore): pills pick a part, one tall box holds its text (partTabs in forms2.js) */
+.v-tabsw { display: grid; gap: 12px; }
+.v-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-tab { padding: 6px 14px; border-radius: 999px; font: 15px "Marcellus", Georgia, serif; letter-spacing: .02em; color: var(--ink); background: color-mix(in srgb, var(--vp-10, #140b33) 60%, transparent); border: 1px solid rgba(var(--lav), .45); cursor: pointer; max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-tab.on { background: var(--acc); border-color: var(--acc); color: var(--vp-10, #140b33); }
+.v-tab-add { border-style: dashed; color: var(--acc); background: transparent; }
+.v-tabpane { display: grid; gap: 10px; padding: 14px; border: 1px dashed rgba(var(--lav), .4); border-radius: 12px; }
+.v-tabhead { display: flex; gap: 14px; align-items: flex-end; }
+.v-tabhead > .v-field { flex: 1; }
+.v-tabhead > .v-link { margin-bottom: 9px; white-space: nowrap; }
+/* grows with its text up to the height that fills the pop-up, then scrolls inside, so the pop-up itself doesn't */
+textarea.v-in.v-tabtext { min-height: 150px; max-height: clamp(220px, calc(100vh - 470px), 760px); resize: none; overflow-y: auto; }
+.v-tabs-lore textarea.v-in.v-tabtext { max-height: clamp(220px, calc(100vh - 560px), 760px); }
+body.vault-enchanted.vault-enchanted .v-tab.on { color: var(--pal-fffcfd, #fffcfd); }

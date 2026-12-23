@@ -4,7 +4,7 @@ import { h } from './util.js?v=202612011845';
 import { act } from './actions.js?v=202612011845';
 
 const ZONE = '.nightshade, .hh-pic';
-const GROUP = '.hh-pic, .wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';
+const GROUP = '.ns-char, .hh-pic, .wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';
 
 function zoomable(im) {
   return im && im.closest(ZONE) && !im.closest('a[href]:not([href="#"])') && (im.currentSrc || im.src) && !im.closest('.v-zoom');
@@ -77,8 +77,19 @@ export function initZoom(view) {
     }
     e.preventDefault(); e.stopImmediatePropagation();
     const group = im.closest(GROUP) || view;
-    const imgs = [...group.querySelectorAll('img')].filter(zoomable);
+    let imgs = [...group.querySelectorAll('img')].filter(zoomable);
+    if (group.matches('.ns-char')) {
+      // a character card: only that character's own pictures (its portrait and gallery), each once. The little
+      // faces in its relationships are other characters, so tapping one of those shows just that picture
+      const CHIP = '.ns-rel > span, .ns-wiki-comp > span';
+      if (im.closest(CHIP)) imgs = [im];
+      else {
+        const seen = new Set(), key = (x) => x.currentSrc || x.src;
+        imgs = imgs.filter((x) => !x.closest(CHIP) && !seen.has(key(x)) && seen.add(key(x)));
+      }
+    }
     const list = imgs.map((x) => ({ src: x.currentSrc || x.src, cap: captionFor(x), edit: x.closest('[data-zedit]')?.dataset.zedit || '' }));
-    open(list, Math.max(0, imgs.indexOf(im)));
+    const at = imgs.indexOf(im);
+    open(list, Math.max(0, at >= 0 ? at : list.findIndex((x) => x.src === (im.currentSrc || im.src))));
   }, true);
 }

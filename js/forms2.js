@@ -2,7 +2,7 @@
 // quotes), special-edition sales and subscription boxes. Nobody types any HTML.
 import { h, uid, toast } from './util.js?v=202612011845';
 import { lib, commit, saveCover, book as getBook } from './store.js?v=202612011845';
-import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput } from './ui.js?v=202612011845';
+import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput, picStrip, fmtBar } from './ui.js?v=202612011845';
 import { pickBook } from './forms.js?v=202612011845';
 import { seriesNames } from './rows.js?v=202612011845';
 import { ICONS, REL, seriesBooks } from './pages/series.js?v=202612011845';
@@ -15,6 +15,34 @@ function save(list, i, item) { if (i == null) list.push(item); else list[i] = it
 function del(list, i, close, what) { return async () => { if (await confirmBox(`Delete ${what}?`)) { list.splice(i, 1); commit(); close(); } }; }
 const bookTitles = (name) => seriesBooks(name).map((x) => x.name);
 
+
+// Long writing in parts (recap checkpoints, lore entries): pills along the top pick a part, and one tall box below
+// holds its text, so only that box scrolls, never the whole pop-up. o: name/text keys, labels and placeholders.
+function partTabs(items, o) {
+  let at = 0;
+  const pills = h('div', { class: 'v-tabs', role: 'tablist', 'aria-label': o.group });
+  const pane = h('div', { class: 'v-tabpane' });
+  const pillName = (it, j) => (it[o.name] || '').trim() || `${o.unnamed} ${j + 1}`;
+  const draw = () => {
+    if (!items.length) items.push({ [o.name]: '', [o.text]: '' });
+    at = Math.min(at, items.length - 1);
+    pills.replaceChildren(...items.map((it, j) => h('button', { type: 'button', role: 'tab', class: `v-tab${j === at ? ' on' : ''}`, 'aria-selected': String(j === at), onclick: () => { at = j; draw(); } }, pillName(it, j))),
+      h('button', { type: 'button', class: 'v-tab v-tab-add', onclick: () => { items.push({ [o.name]: '', [o.text]: '' }); at = items.length - 1; draw(); pane.querySelector('input')?.focus(); } }, `+ ${o.add}`));
+    const it = items[at];
+    const nm = textIn(it[o.name], o.namePh); nm.oninput = () => { it[o.name] = nm.value; pills.children[at].textContent = pillName(it, at); };
+    const tx = area(it[o.text], o.textPh, 5); tx.classList.add('v-tabtext');
+    // the box grows with its text, up to the height that fills the pop-up (max-height in the CSS); after that it scrolls
+    const fit = () => { tx.style.height = 'auto'; tx.style.height = `${tx.scrollHeight + 2}px`; };
+    tx.oninput = () => { it[o.text] = tx.value; fit(); };
+    requestAnimationFrame(fit);
+    pane.replaceChildren(h('div', { class: 'v-tabhead' }, field(o.nameLabel, nm),
+      items.length > 1 ? h('button', { type: 'button', class: 'v-link', onclick: () => { items.splice(at, 1); draw(); } }, o.remove) : ''), field(o.textLabel, tx));
+    fmtBar(tx);
+  };
+  draw();
+  return h('div', { class: `v-tabsw ${o.cls || ''}` }, pills, pane);
+}
+
 // ---------------------------------------------------------------- recaps
 export function recapForm(name, i) {
   const list = (ser(name).recaps = ser(name).recaps || []);
@@ -22,13 +50,7 @@ export function recapForm(name, i) {
   modal(i == null ? 'A recap' : 'Edit this recap', (close) => {
     const bk = textIn(r.book, 'Book title', 'text', { list: 'v-bk-dl' });
     const prog = textIn(r.prog, '100%');
-    const box = h('div', { class: 'v-eds' });
-    const draw = () => box.replaceChildren(...r.cps.map((c, j) => {
-      const l = textIn(c.label, '25%'); l.oninput = () => (c.label = l.value);
-      const t = area(c.text, 'What happens up to here. A blank line starts a new paragraph.', 6); t.oninput = () => (c.text = t.value);
-      return h('div', { class: 'v-ed' }, field('Checkpoint', l), field('Recap', t), h('button', { type: 'button', class: 'v-link', onclick: () => { r.cps.splice(j, 1); draw(); } }, 'Remove this part'));
-    }), h('button', { type: 'button', class: 'v-link', onclick: () => { r.cps.push({ label: '', text: '' }); draw(); } }, '+ Add another part'));
-    draw();
+    const box = partTabs(r.cps, { name: 'label', text: 'text', group: 'Checkpoints', unnamed: 'Part', add: 'Add part', nameLabel: 'Checkpoint', namePh: '25%', textLabel: 'Recap', textPh: 'What happens up to here. A blank line starts a new paragraph.', remove: 'Remove this part', cls: 'v-tabs-recap' });
     const form = h('form', { class: 'v-form', novalidate: true }, h('datalist', { id: 'v-bk-dl' }, bookTitles(name).map((t) => h('option', { value: t }))), h('div', { class: 'v-grid2' }, field('Book', bk), field('How far it covers', prog)), box, actions(i == null ? null : del(list, i, close, 'this recap'), 'Save ✦'));
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!bk.value.trim()) return err(form, 'Which book is this recap for?'); save(list, i, { book: bk.value.trim(), prog: prog.value.trim(), cps: r.cps.filter((c) => c.label || c.text) }); close(); });
     return form;
@@ -49,7 +71,7 @@ export function charForm(name, i) {
     const desc = area(c.desc, 'A short description for the card', 3);
     const love = textIn(c.love, 'Love interest'), bonded = textIn(c.bonded, 'Bonded, mated or sworn to');
     const bio = area(c.bio, 'Background (for the pop-up). A blank line starts a new paragraph.', 6);
-    const gallery = area((c.gallery || []).map((g) => g.url || '').filter(Boolean).join('\n'), 'Paste picture links, one per line', 3);
+    const gallery = picStrip(c.gallery || [], saveCover, 'picture');
     const facts = area((c.facts || []).map(([k, v]) => (k ? `${k}: ${v}` : String(v))).join('\n'), 'Age: 20 (Book one)\n21 (Book two)\nStatus: Alive', 5);
     const compLabel = textIn(c.comp?.label || '', 'Companions, Dragons, Familiars…');
     const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour, one per line. Colour can be a word (black, moonstone) or a code (#1b1b22), or leave it off to use their faction’s colour', 3);
@@ -58,7 +80,7 @@ export function charForm(name, i) {
     const form = h('form', { class: 'v-form', novalidate: true },
       h('div', { class: 'v-top' }, pic, h('div', { class: 'v-topside' }, field('Name', nm), field('Role', role), field('', flags))),
       field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded to', bonded)),
-      field('Extra pictures for the pop-up', gallery, 'They join the main photo in the pop-up, with ‹ › arrows and dots to flick through them'),
+      h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Extra pictures for the pop-up'), gallery, h('small', { class: 'v-hint' }, 'They join the main photo in the pop-up. Drag them, or use ‹ ›, to change the order')),
       h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Quick facts', facts, 'Start a line with a label and a colon. A line without one adds to the fact above it.'),
         h('div', { class: 'v-grid2' }, field('Companions title', compLabel)), field('Companions', comp),
         ...REL.map(([k, l]) => field(l, rels[k])), field('Name of “Other”', otherLabel)),
@@ -69,7 +91,7 @@ export function charForm(name, i) {
       const relOut = Object.fromEntries(REL.map(([k]) => [k, parsePeople(rels[k].value)]));
       relOut.otherLabel = otherLabel.value.trim();
       save(list, i, { name: nm.value.trim(), role: role.value.trim(), pic: pic.get(), lead: flags.get().includes('lead'), dead: flags.get().includes('dead'), powers: powers.get(), desc: desc.value.trim(), love: love.value.trim(), bonded: bonded.value.trim(), bio: bio.value,
-        gallery: gallery.value.split('\n').map((u) => u.trim()).filter((u) => /^https?:/.test(u)).map((u) => ({ url: u })),
+        gallery: gallery.get(),
         facts: factsOut(facts.value),
         comp: { label: compLabel.value.trim() || 'Companions', items: comp.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, sub = '', u = '', col = ''] = l.split('|').map((x) => x.trim()); return { name: n, sub, pic: /^https?:/.test(u) ? { url: u } : null, color: col }; }) },
         rels: relOut });
@@ -86,13 +108,7 @@ export function loreForm(name, i) {
   modal(i == null ? 'World building' : l.title, (close) => {
     const icon = chips(ICONS.map((k) => [k, k]), l.icon || 'feather');
     const title = textIn(l.title, 'Dragons and bonds');
-    const box = h('div', { class: 'v-eds' });
-    const draw = () => box.replaceChildren(...l.entries.map((en, j) => {
-      const t = textIn(en.title, 'Entry title'); t.oninput = () => (en.title = t.value);
-      const x = area(en.text, 'What you know', 4); x.oninput = () => (en.text = x.value);
-      return h('div', { class: 'v-ed' }, field('Entry', t), field('Text', x), h('button', { type: 'button', class: 'v-link', onclick: () => { l.entries.splice(j, 1); draw(); } }, 'Remove'));
-    }), h('button', { type: 'button', class: 'v-link', onclick: () => { l.entries.push({ title: '', text: '' }); draw(); } }, '+ Add an entry'));
-    draw();
+    const box = partTabs(l.entries, { name: 'title', text: 'text', group: 'Entries', unnamed: 'Entry', add: 'Add entry', nameLabel: 'Entry', namePh: 'Entry title', textLabel: 'Text', textPh: 'What you know', remove: 'Remove this entry', cls: 'v-tabs-lore' });
     const form = h('form', { class: 'v-form', novalidate: true }, field('Topic', title), field('Icon', icon), box, actions(i == null ? null : del(list, i, close, 'this topic'), 'Save ✦'));
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!title.value.trim()) return err(form, 'Name the topic.'); save(list, i, { icon: icon.get(), title: title.value.trim(), entries: l.entries.filter((x) => x.title || x.text) }); close(); });
     return form;
