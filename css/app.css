@@ -4756,3 +4756,7 @@ html body:not(.vault-enchanted):not(#_) .witch-archive .wa-ck { font-size: 13px 
 
 /* hover hints (data-hint, see taptips.js): the tap bubble, shown on hover; it never gets in the way of the mouse */
 .v-taptip.v-hint { pointer-events: none; font-size: 14px; padding: 7px 12px; }
+
+/* bookshelf, pinned bar: the year list hung off the edge of the panel and got cut off. While it's open, the panel
+   lets it show over the books (like the year list further up the page) instead of clipping it */
+html body .gt-pin.open .gt-pin-panel:has(details.bs-pick[open]) { overflow: visible !important; max-height: none !important; }

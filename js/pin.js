@@ -96,7 +96,7 @@ function summary(reals, extra) {
     if (!groups.has(d.name)) groups.set(d.name, []);
     groups.get(d.name).push(d);
   }
-  const words = (d) => { const s = d.querySelector(':scope > summary'); if (!s) return ''; const c = s.cloneNode(true); for (const x of c.querySelectorAll('small, .c, svg, i, b, .gt-n, .ad-caret')) x.remove(); return c.textContent.replace(/\s+/g, ' ').replace(/\s*\d+$/, '').trim(); };
+  const words = (d) => { const s = d.querySelector(':scope > summary'); if (!s) return ''; const c = s.cloneNode(true); for (const x of c.querySelectorAll('small, .c, svg, i, b, .gt-n, .ad-caret')) x.remove(); return c.textContent.replace(/\s+/g, ' ').trim(); };   // counts are already taken out above, so numbers left are part of the label (2025, ★ 5)
   // nothing picked in a group: say its "All…" pill, or leave the group out when it has none (like series types)
   const bits = [...groups.values()].map((g) => { const o = g.find((d) => d.open); if (o) return words(o); const w = words(g[0]); return /^all\b/i.test(w) ? w : ''; }).filter(Boolean);
   if (extra) bits.push(extra);
@@ -191,7 +191,12 @@ export function pinBar(v, kind) {
       if (sum) sum.addEventListener('click', (e) => {
         e.preventDefault();
         real.querySelector(':scope > summary')?.click();
-        if (!dropdown) { setOpen(false); toList(); }
+        if (!dropdown) {
+          // a year picked from the year list: fold that list away too, so it isn't left open at the top of the books
+          const pick = real.closest('.bs-alm') && real.closest('.bs-pw')?.querySelector(':scope > details.bs-pick');
+          if (pick) pick.open = false;
+          setOpen(false); toList();
+        }
       });
     });
     // sort links (authors): they run the page's own action, then the page redraws
