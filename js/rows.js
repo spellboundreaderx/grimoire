@@ -151,3 +151,16 @@ export function readOf(R, date) {
   for (let i = R.length - 1; i > 0; i--) { const p = R[i - 1]; if (p.end ? date > p.end : date >= R[i].start) return i; }
   return R.length ? 0 : -1;
 }
+
+// chapters out: the number you last set, plus one for every update day that has come round since (for an ongoing
+// series you're reading or caught up on), so a weekly series moves on by itself on its day
+export function chaptersOut(m, today = todayISO()) {
+  const Lt = Number(m.latestChapter) || 0;
+  const wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].findIndex((d) => lc(m.updateDay).startsWith(d)) + 1;
+  if (!m.latestAsOf && Lt > 0) m.latestAsOf = today;   // older series: start counting from the first time it's seen
+  const asOf = m.latestAsOf || '';
+  if (!Lt || !wd || !asOf || asOf >= today || lc(m.pubStatus || 'ongoing') !== 'ongoing' || ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf)) return Lt;
+  const n = Math.round((parse(today) - parse(asOf)) / dayMs);   // days after asOf, up to and including today
+  const first = (wd - 1 - (wdIdx(parse(asOf)) + 1) % 7 + 7) % 7;   // days from the day after asOf to the first update day
+  return Lt + (n > first ? Math.floor((n - 1 - first) / 7) + 1 : 0);
+}

@@ -4,7 +4,7 @@ import { h, uid, todayISO, toast, uniq, safeHref, sum } from './util.js?v=202612
 import { readOf } from './rows.js?v=202612011845';
 import { lib, commit, saveCover, deleteCover, book as getBook } from './store.js?v=202612011845';
 import { plain } from './parts.js?v=202612011845';
-import { fmt, LOOSE_ID } from './rows.js?v=202612011845';
+import { fmt, LOOSE_ID, chaptersOut } from './rows.js?v=202612011845';
 import { moodList, DNF_WHY } from './extras.js?v=202612011845';
 import { STATUSES, allTags, allFormats, allAuthors } from './stats.js?v=202612011845';
 import { modal, field, textIn, area, chips, starPick, tagInput, coverPick, confirmBox, suggest } from './ui.js?v=202612011845';
@@ -527,7 +527,7 @@ export function manhwaForm(existing) {
       fave: chips([['yes', '♥ Favourite']], m.fave ? ['yes'] : [], true),
       pub: chips([['ongoing', 'ongoing'], ['completed', 'completed'], ['hiatus', 'hiatus'], ['season break', 'season break']], m.pubStatus),
       day: h('select', { class: 'v-in' }, ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d) => h('option', { value: d, selected: d === (m.updateDay || '') }, d || '— none —'))),
-      latest: textIn(m.latestChapter ?? '', 'How many are out', 'number', { min: 0 }),
+      latest: textIn(m.latestChapter == null || m.latestChapter === '' ? '' : chaptersOut(m), 'How many are out', 'number', { min: 0 }),
       onCh: textIn((m.reads || []).filter((r) => r.start).slice(-1)[0]?.before ?? '', 'Chapters read before you started logging', 'number', { min: 0 }),
       genres: tagInput(m.genres, allTags('genres', 'manhwa'), 'Genre', 'g'), tropes: tagInput(m.tropes, allTags('tropes', 'manhwa'), 'Trope'),
       leftOff: area(m.leftOff, 'Where you stopped', 2), notes: area(m.notes, 'Anything you like', 4),
@@ -546,7 +546,7 @@ export function manhwaForm(existing) {
       if (!f.title.value.trim()) return err(form, 'Give it a title first.');
       Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
         shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0, faveOn: f.fave.get().length > 0 ? (m.faveOn || (m.fave ? '' : todayISO())) : '',   // faveOn: when it became a fave (for the archive's "new fave")
-        pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
+        pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), latestAsOf: todayISO(), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
       { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: (m.log || []).map((l) => l.date).filter(Boolean).sort()[0] || todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
       if (m.shelf === 'finished' || m.shelf === 'dropped') { const r = m.reads.find((x) => !x.end); if (r) r.end = todayISO(); }
       const L = lib(); const i = L.manhwa.findIndex((x) => x.id === m.id); if (i >= 0) L.manhwa[i] = m; else L.manhwa.push(m);

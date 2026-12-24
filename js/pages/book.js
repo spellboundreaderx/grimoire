@@ -18,9 +18,11 @@ const field = (k, v) => html`<span class="dataview inline-field"><span class="da
 function fmtPill(f, x) {
   if (/fairyloot/i.test(f)) {
     const kind = x.flSeq ? (x.flBox ? `Sub Sequel · ${x.flBox}` : 'Sub Sequel') : x.flSe ? 'Special Edition' : x.flBox || 'Subscription';
-    return html`<a class="internal-link bc-fmt" href="#/bindings/${f}">Fairyloot<small>${kind}</small></a>`;
+    // the Bindings file a Fairyloot book under its ribbon, so the link opens that pill (not whatever the format was typed as)
+    const filed = x.flSeq ? 'Fairyloot (Sub Sequel)' : x.flSe ? 'Fairyloot (Special Edition)' : 'Fairyloot (Subscription)';
+    return html`<a class="internal-link bc-fmt" href="#/bindings/${encodeURIComponent(filed)}">Fairyloot<small>${kind}</small></a>`;
   }
-  return html`<a class="internal-link bc-fmt" href="#/bindings/${f}">${f}</a>`;
+  return html`<a class="internal-link bc-fmt" href="#/bindings/${encodeURIComponent(f.trim())}">${f}</a>`;
 }
 
 // upcoming books: a countdown to release in place of Started/Finished. The dark themes show an

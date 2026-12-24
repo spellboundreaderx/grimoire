@@ -4965,3 +4965,11 @@ html body .nightshade details.ns-wiki:not(.scroll) { --wiki-h: calc(100vh - 40px
 html body .nightshade details.ns-wiki:not(.scroll) .ns-wiki-main:has(> .ns-wiki-bio) > .ns-wiki-rels:not(#_) { max-height: none; overflow: visible; flex: none; }
 html body .nightshade details.ns-wiki:not(.scroll) .ns-wiki-main > .ns-wiki-bio:not(#_) { min-height: 96px; }
 html body .nightshade details.ns-wiki:not(.scroll) { --wiki-pic: min(280px, 30vh); }
+/* light theme, series header: the status chip (Bookless void, Reading, Complete…) sits with the other chips: the same
+   rose edge, no violet glow, a soft rose fill so it still reads as the status (a To read one keeps its dashed edge) */
+html body.vault-enchanted .nightshade .ns-chips .ns-status[data-status]:not(#_) {
+  color: var(--pal-8a1c44, #8a1c44) !important; background: var(--pal-fbe6ee, #fbe6ee) !important;
+  border-color: var(--pal-e8a5bd, #e8a5bd) !important; box-shadow: none !important; }
+/* the Bindings: a format with no books for the status and year picked goes faint */
+.bs-page .bs-fr > details.bs-f0:not([open]) > summary { opacity: .45; }
+.bs-page .bs-none.bs-none-f:not([hidden]) { display: block !important; }

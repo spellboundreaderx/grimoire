@@ -5,7 +5,7 @@ import { md } from '../parts.js?v=202612011845';
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
-import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc } from '../rows.js?v=202612011845';
+import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc, chaptersOut } from '../rows.js?v=202612011845';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 // move a YYYY-MM-DD date by whole calendar days (safe across the clock changes, unlike adding 24 hours)
@@ -18,7 +18,7 @@ export function M(m) {
   // chapters read this time round = chapters already read before you started logging ("I'm on chapter") + chapters logged since
   const before = nR ? Number(R[nR - 1].before) || 0 : 0;
   const cur = before + sum(LG.filter((l) => readOf(R, l.date) === nR - 1).map((l) => l.chapters));
-  const Lt = Number(m.latestChapter) || 0;
+  const Lt = chaptersOut(m);
   const fixed = ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf);
   const shelf = fixed ? m.shelf : Lt > 0 && cur >= Lt ? 'caught' : 'reading';
   const ps = lc(m.pubStatus || 'ongoing');

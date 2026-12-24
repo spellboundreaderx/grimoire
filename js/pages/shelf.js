@@ -58,7 +58,9 @@ function theShelf({ openFormat = null, bindings = false, dnf = false, kind = '' 
   const decs = uniq(years.map((y) => y.slice(0, 3)));
   // a Fairyloot book is filed by its ribbon, so "Fairyloot" typed on its own still lands under Subscription, Sub Sequel or Special Edition
   const flName = (x) => (x.flSeq ? 'Fairyloot (Sub Sequel)' : x.flSe ? 'Fairyloot (Special Edition)' : 'Fairyloot (Subscription)');
-  const fmOf = new Map(rows.map((x) => [x, uniq(x.fmts.map((f) => (/fairyloot/i.test(f) ? flName(x) : f)))]));
+  // the same format typed differently ("kindle unlimited", "Kindle Unlimited ") is one pill, named the first way it was typed
+  const canon = new Map(); const fmName = (f) => { const t = f.trim(); const k = t.toLowerCase(); if (!canon.has(k)) canon.set(k, t); return canon.get(k); };
+  const fmOf = new Map(rows.map((x) => [x, uniq(x.fmts.filter((f) => f.trim()).map((f) => (/fairyloot/i.test(f) ? flName(x) : fmName(f))))]));
   const fmtsAll = uniq(rows.flatMap((x) => fmOf.get(x))).sort();
   const hasQ = !!mt;
   const nHit = mt ? rows.filter(mt).length : rows.length;
@@ -152,9 +154,10 @@ export function shelfPage(kind = '', fmt = '') {
   return { html: note({
     cls,
     blocks: bindings
-      ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
+      ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
       : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf({ dnf: kind === 'dnf', kind })],
   }), after: (v) => {
+    if (bindings) fmtCounts(v);
     // the TBR, Faves and DNF pages open their own pill, so they follow the same rules as tapping it (with a year
     // picked, the vault's page-only rules still cut the shelf into batches and kept a "Load more" with nothing left)
     const own = { tbr: 's-tbr', fave: 's-fave', dnf: 's-dnf' }[kind];
@@ -223,4 +226,42 @@ export function kinTip(v) {
   g.addEventListener('pointerleave', tipHide);
   g.addEventListener('focusin', (e) => { const c = near(e); if (c) tipShow(c); else tipHide(); });
   g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) tipHide(); });
+}
+
+// the Bindings: each format pill counts the books for the status pill that's on and, with a year picked, for that
+// year only (a pill with none goes faint, and picking it says so instead of showing an empty shelf)
+function fmtCounts(v) {
+  const bs = v.querySelector('.bs-page .bs');
+  if (!bs) return;
+  const ST = { all: ':not(.st-upcoming)', finished: '.st-finished', reading: '.st-reading', tbr: '.st-tbr', upcoming: '.st-upcoming', dnf: '.st-dnf', fave: '.fv', rr: '.rr' };
+  const note = document.createElement('div');
+  note.className = 'bs-none bs-none-f';
+  note.hidden = true;
+  bs.querySelector('.g-main')?.before(note);
+  const run = () => {
+    const sEl = bs.querySelector('details.bs-s[open]');
+    const k = sEl ? (Object.keys(ST).find((key) => sEl.classList.contains('s-' + key)) || 'all') : 'all';
+    const yEl = bs.querySelector('details.bs-yr[open]');
+    const yo = yEl ? [...yEl.classList].find((c) => /^o\d+$/.test(c)) : '';
+    // a picked year counts only for the pills it filters (not TBR or Upcoming); Re-reads count the year it was re-read
+    const yCls = yo && k !== 'tbr' && k !== 'upcoming' ? '.' + (k === 'rr' ? 'ry' + yo.slice(1) : yo) : '';
+    const cards = [...bs.querySelectorAll(`.g-main > .bs-card${ST[k]}${yCls}`)];
+    const count = (f) => (f ? cards.filter((c) => c.classList.contains(f)).length : cards.length);
+    for (const d of v.querySelectorAll('.bs-fr > details')) {   // the pinned bar's copies too
+      const f = [...d.classList].find((c) => /^f\d+$/.test(c)) || '';
+      const n = count(f);
+      for (const sm of d.querySelectorAll(':scope > summary > small')) sm.textContent = String(n);
+      d.classList.toggle('bs-f0', n === 0 && !!f);
+    }
+    const open = bs.querySelector('.bs-fr > details.bs-fm[open]');
+    const none = open && count([...open.classList].find((c) => /^f\d+$/.test(c))) === 0;
+    note.hidden = !none;
+    if (none) {
+      const name = [...open.querySelector('summary').childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const yr = yCls && yEl ? yEl.querySelector('summary').firstChild?.textContent.trim().slice(0, 4) : '';
+      note.textContent = `No ${name} books here${yr ? ` in ${yr}` : ''} ✦ pick another format${yr ? ' or year' : ''}`;
+    }
+  };
+  bs.addEventListener('toggle', () => requestAnimationFrame(run), true);
+  run();
 }
