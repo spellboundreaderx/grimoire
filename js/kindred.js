@@ -133,15 +133,30 @@ export function kindredPop(id) {
 export function startFinder(id, srcs = null) {
   const x = R(getBook(id));
   const ing = ingredients(x);
-  // start with the genre and trope the closest cards share most, so the shelf isn't empty
+  // which genres and tropes to light up: the genre most of your other books share, then, one at a time, whichever
+  // genre or trope leaves the most books with everything lit (ties go to what the closest cards share most). It keeps
+  // adding while at least 3 books still have everything, up to 5 pills, and always starts with a genre and a trope
   const { pick } = kindred(id, 6); const tally = new Map();
   pick.forEach((r) => r.shared.forEach((i) => tally.set(i.k, (tally.get(i.k) || 0) + 1)));
-  const best = (kind) => ing.filter((i) => i.kind === kind).sort((a, b) => (tally.get(b.k) || 0) - (tally.get(a.k) || 0))[0];
-  const keep = [best('g'), best('t')].filter(Boolean).map((i) => i.k);
-  search.kin = { from: id, keep, src: srcs ? [...srcs] : ['tbr', 'up'], open: true };
+  search.kin = { from: id, keep: [], src: srcs ? [...srcs] : ['tbr', 'up'], open: true };
+  const all = books().map(R);
+  const hits = (keep) => { search.kin.keep = keep; const t = finderState().test; return all.filter((y) => t(y) === 'hit').length; };
+  const bestOf = (keep, cands) => cands.map((i) => ({ i, n: hits([...keep, i.k]) }))
+    .sort((a, b) => b.n - a.n || (tally.get(b.i.k) || 0) - (tally.get(a.i.k) || 0))[0] || null;
+  const keep = [];
+  for (const kind of ['g', 't']) {
+    const b = bestOf(keep, ing.filter((i) => i.kind === kind));
+    if (b) keep.push(b.i.k);
+  }
+  while (keep.length < 5 && hits(keep) >= 3) {
+    const b = bestOf(keep, ing.filter((i) => (i.kind === 'g' || i.kind === 't') && !keep.includes(i.k)));
+    if (!b || b.n < 3) break;
+    keep.push(b.i.k);
+  }
+  search.kin.keep = keep;
   // nothing new to read that fits? bring read books in too
   const t = finderState().test;
-  if (!srcs && !books().map(R).some((y) => t(y) !== 'out')) search.kin.src.push('read');
+  if (!srcs && !all.some((y) => t(y) !== 'out')) search.kin.src.push('read');
 }
 export function kinAct(a) {
   const k = search.kin || (search.kin = { from: null, keep: [], src: ['tbr', 'up'], open: true });

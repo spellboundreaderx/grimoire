@@ -209,6 +209,10 @@ onChange((kind) => {
 if (location.hash && location.hash !== '#/') history.replaceState(null, '', location.pathname + location.search + '#/');
 window.addEventListener('hashchange', () => {
   if (pageOf(lastHash) !== pageOf(location.hash)) { clearTimeout(searchTimer); for (const k of typed) delete search[k]; typed.clear(); }
+  // the kindred finder belongs to the shelf: leaving the shelf pages clears it, so it's not still there when you come back
+  // (the book page's "Brew more like this" sets it just before it opens the shelf, so that one's kept)
+  const SHELF = ['shelf', 'tbr', 'faves', 'trash'];
+  if (SHELF.includes(pageOf(lastHash)) && !SHELF.includes(pageOf(location.hash))) delete search.kin;
   lastHash = null; render();
 });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });

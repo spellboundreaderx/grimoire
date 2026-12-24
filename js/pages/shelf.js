@@ -68,6 +68,8 @@ function theShelf({ openFormat = null, bindings = false, dnf = false, kind = '' 
   const seek = fs ? (x) => (mt ? mt(x) : true) && kinOf(x) !== 'out' : mt;
   // a near match (all but one lit pill) carries the pill it's missing, for the bubble that shows on hover (kinTip)
   const cs = rows.map((x) => ({ x, h: shelfCard(x, { ty, search: seek, fmtClass: fmOf.get(x).map((f) => 'f' + fIdx(f)).join(' ') + (x.why ? ' w-' + slug(x.why) : '') + (kinOf(x) === 'near' ? ' kn-near' : ''), miss: kinOf(x) === 'near' ? fs.miss(x) : '' }) }));
+  // with the kindred finder on, the books that have everything come first, then the near matches (each keeps the shelf's order)
+  if (fs) cs.sort((a, b) => (kinOf(a.x) === 'near') - (kinOf(b.x) === 'near'));
   const mainCards = cs.map((c) => c.h);
   const finder = bindings ? none : kinBar(fs, rows, kinOf);
   const nUp = rows.filter((x) => x.st === 'upcoming').length;

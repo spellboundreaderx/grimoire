@@ -4962,3 +4962,8 @@ body.vault-enchanted.vault-enchanted .bs-page .bs-card .bs-plaque:not(#_) { padd
 /* "Load 25 more" in light: the same soft button as the rest */
 body.vault-enchanted.vault-enchanted .bs-page .bs-m > summary:not(#_) { background: var(--pal-f6d3e0, #f6d3e0) !important; color: var(--pal-8a1c44, #8a1c44) !important; border: 1px solid var(--pal-b3264f, #b3264f) !important; box-shadow: 0 1px 6px -3px color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 40%, transparent) !important; }
 body.vault-enchanted.vault-enchanted .bs-page .bs-m > summary:not(#_):hover { background: var(--pal-ecc3d3, #ecc3d3) !important; border-color: var(--pal-8a1c44, #8a1c44) !important; }
+/* the homepage cards' backs: genre and trope pills match the book pop-up's (no violet outline on tropes, and on hover
+   each deepens in its own colour: genres to deep rose, tropes to deep lilac, instead of every pill turning crimson) */
+html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a:not(#wd-x):not(#_) { box-shadow: none !important; border: 0 !important; transition: background .15s, color .15s; }
+html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a.g:not(#wd-x):not(#_):hover { color: var(--pal-fbe6ee, #fbe6ee) !important; background: var(--pal-8a1c44, #8a1c44) !important; }
+html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a:not(.g):not(#wd-x):not(#_):hover { color: var(--pal-f1e8fb, #f1e8fb) !important; background: var(--pal-6a3f9a, #6a3f9a) !important; }
