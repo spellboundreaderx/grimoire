@@ -32,7 +32,15 @@ function partTabs(items, o) {
     const nm = textIn(it[o.name], o.namePh); nm.oninput = () => { it[o.name] = nm.value; pills.children[at].textContent = pillName(it, at); };
     const tx = area(it[o.text], o.textPh, 5); tx.classList.add('v-tabtext');
     // the box grows with its text, up to the height that fills the pop-up (max-height in the CSS); after that it scrolls
-    const fit = () => { tx.style.height = 'auto'; tx.style.height = `${tx.scrollHeight + 2}px`; };
+    const fit = () => {
+      tx.style.height = 'auto'; tx.style.height = `${tx.scrollHeight + 2}px`;
+      // then, if the pop-up would now run off the screen, take exactly that much off the box (never below 150px)
+      const back = tx.closest('.v-back');
+      const over = back ? Math.max(back.scrollHeight - back.clientHeight, document.scrollingElement.scrollHeight - innerHeight, 0) : 0;
+      if (over > 0) tx.style.height = `${Math.max(150, tx.getBoundingClientRect().height - over - 2)}px`;
+    };
+    addEventListener('resize', fit);
+    new MutationObserver(() => { if (!tx.isConnected) removeEventListener('resize', fit); }).observe(document.body, { childList: true });
     tx.oninput = () => { it[o.text] = tx.value; fit(); };
     requestAnimationFrame(fit);
     pane.replaceChildren(h('div', { class: 'v-tabhead' }, field(o.nameLabel, nm),
