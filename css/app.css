@@ -4796,3 +4796,23 @@ html body .gt-pin.open .gt-pin-panel:has(details.bs-pick[open]) { overflow: visi
 textarea.v-in.v-tabtext { min-height: 150px; max-height: clamp(220px, calc(100vh - 470px), 760px); resize: none; overflow-y: auto; }
 .v-tabs-lore textarea.v-in.v-tabtext { max-height: clamp(220px, calc(100vh - 560px), 760px); }
 body.vault-enchanted.vault-enchanted .v-tab.on { color: var(--pal-fffcfd, #fffcfd); }
+
+/* character relationships (relTabs in forms2.js): rows with a picture circle, name, line, ✝ and × */
+.v-tabn { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 7px; padding: 0 5px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--acc) 22%, transparent); color: inherit; }
+.v-tab.on .v-tabn { background: color-mix(in srgb, var(--vp-10, #140b33) 22%, transparent); }
+.v-relpane { gap: 8px; }
+.v-relw { display: grid; gap: 6px; }
+.v-relrow { display: flex; gap: 8px; align-items: center; }
+.v-relrow > .v-in { flex: 1 1 0; min-width: 0; }
+.v-relrow > .v-in.v-relcol { flex: 0 0 8.5em; }
+.v-dot { flex: none; width: 40px; height: 40px; border-radius: 50%; padding: 0; overflow: hidden; border: 1px solid var(--acc); background: color-mix(in srgb, var(--vp-10, #140b33) 50%, transparent); color: var(--acc); font: 20px/1 var(--f-serif); cursor: pointer; display: grid; place-items: center; }
+.v-dot.none { border-style: dashed; }
+.v-dot.bad { border: 1.5px dashed var(--acc); }
+.v-dot > :first-child { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.v-dot[aria-expanded="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 45%, transparent); }
+.v-dotpanel { display: grid; gap: 8px; margin-left: 48px; padding: 10px 12px; border: 1px dashed rgba(var(--lav), .45); border-radius: 10px; }
+.v-dotpanel .v-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.v-reldead, .v-relx { flex: none; width: 34px; height: 34px; border-radius: 8px; padding: 0; font: 17px/1 var(--f-serif); color: var(--soft2); background: transparent; border: 1px solid rgba(var(--lav), .45); cursor: pointer; }
+.v-reldead.on { color: var(--acc); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.v-relx { color: var(--acc); border-color: transparent; font-size: 20px; }
+.v-relpane > .v-tab-add { justify-self: start; }

@@ -2,7 +2,7 @@
 // quotes), special-edition sales and subscription boxes. Nobody types any HTML.
 import { h, uid, toast } from './util.js?v=202612011845';
 import { lib, commit, saveCover, book as getBook } from './store.js?v=202612011845';
-import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput, picStrip, fmtBar } from './ui.js?v=202612011845';
+import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput, picStrip, fmtBar, picDot } from './ui.js?v=202612011845';
 import { pickBook } from './forms.js?v=202612011845';
 import { seriesNames } from './rows.js?v=202612011845';
 import { ICONS, REL, seriesBooks } from './pages/series.js?v=202612011845';
@@ -66,8 +66,63 @@ export function recapForm(name, i) {
 }
 
 // ---------------------------------------------------------------- characters
-const people = (arr) => (arr || []).map((p) => `${p.dead ? '✝ ' : ''}${p.name}${p.label ? ` | ${p.label}` : ''}${p.pic?.url ? ` | ${p.pic.url}` : ''}`).join('\n');
-const parsePeople = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const dead = /^✝\s*/.test(l); const [n, lab = '', u = ''] = l.replace(/^✝\s*/, '').split('|').map((x) => x.trim()); return { name: n, label: lab, pic: /^https?:/.test(u) ? { url: u } : null, dead }; });
+
+// A character's companions and relationships: pills pick a group (with how many are in it), and that group's
+// people show as rows, each with a picture circle, a name, a line about them, and (for people) a ✝ switch.
+function relTabs(c) {
+  const groups = [
+    { k: 'comp', items: (c.comp?.items || []).map((d) => ({ name: d.name || '', label: d.sub || '', pic: d.pic || null, color: d.color || '' })) },
+    ...REL.map(([k, l]) => ({ k, l, items: (c.rels?.[k] || []).map((p) => ({ name: p.name || '', label: p.label || '', pic: p.pic || null, dead: !!p.dead })) })),
+  ];
+  const compTitle = textIn(c.comp?.label && c.comp.label !== 'Companions' ? c.comp.label : '', 'Dragons, Familiars… (leave empty for “Companions”)');
+  const otherTitle = textIn(c.rels?.otherLabel || '', 'Mentors… (leave empty for “Other”)');
+  const name = (g) => (g.k === 'comp' ? compTitle.value.trim() || 'Companions' : g.k === 'other' ? otherTitle.value.trim() || 'Other' : g.l);
+  let at = 0;
+  const pills = h('div', { class: 'v-tabs', role: 'tablist', 'aria-label': 'Relationships' });
+  const pane = h('div', { class: 'v-tabpane v-relpane' });
+  const count = (g) => g.items.filter((p) => p.name.trim()).length;
+  const drawPills = () => pills.replaceChildren(...groups.map((g, j) => h('button', { type: 'button', role: 'tab', class: `v-tab${j === at ? ' on' : ''}`, 'aria-selected': String(j === at), onclick: () => { at = j; draw(); } },
+    name(g), count(g) ? h('span', { class: 'v-tabn' }, String(count(g))) : '')));
+  compTitle.addEventListener('input', drawPills); otherTitle.addEventListener('input', drawPills);
+  const row = (g, p, j) => {
+    const dot = picDot(p.pic, saveCover, p.name || 'them', (v) => { p.pic = v; });
+    const nm = textIn(p.name, g.k === 'comp' ? 'Name' : 'Name'); nm.setAttribute('aria-label', 'Name');
+    nm.oninput = () => { p.name = nm.value; drawPills(); };
+    const lab = textIn(p.label, g.k === 'comp' ? 'Small text (Black Morningstar Tail)' : 'How they’re related (Mother)'); lab.setAttribute('aria-label', g.k === 'comp' ? 'Small text' : 'How they’re related');
+    lab.oninput = () => (p.label = lab.value);
+    const bits = [dot.face, nm, lab];
+    if (g.k === 'comp') {
+      const col = textIn(p.color, 'Colour'); col.classList.add('v-relcol'); col.setAttribute('aria-label', 'Colour (a word like black or moonstone, or a code like #1b1b22). Empty uses their faction’s colour');
+      col.setAttribute('data-hint', 'A word (black, moonstone) or a code (#1b1b22). Empty uses their faction’s colour'); col.oninput = () => (p.color = col.value);
+      bits.push(col);
+    } else {
+      const dd = h('button', { type: 'button', class: `v-reldead${p.dead ? ' on' : ''}`, 'aria-pressed': String(p.dead), 'aria-label': 'Has died', 'data-hint': p.dead ? 'Has died (tap to undo)' : 'Tap if they’ve died' }, '✝');
+      dd.onclick = () => { p.dead = !p.dead; dd.classList.toggle('on', p.dead); dd.setAttribute('aria-pressed', String(p.dead)); dd.dataset.hint = p.dead ? 'Has died (tap to undo)' : 'Tap if they’ve died'; };
+      bits.push(dd);
+    }
+    bits.push(h('button', { type: 'button', class: 'v-relx', 'aria-label': `Take out ${p.name || 'this person'}`, 'data-hint': 'Take out', onclick: () => { g.items.splice(j, 1); draw(); } }, '×'));
+    return h('div', { class: 'v-relw' }, h('div', { class: 'v-relrow' }, ...bits), dot.panel);
+  };
+  const draw = () => {
+    drawPills();
+    const g = groups[at];
+    pane.replaceChildren(
+      g.k === 'comp' ? field('Title for this group', compTitle) : g.k === 'other' ? field('Name of this group', otherTitle) : '',
+      ...g.items.map((p, j) => row(g, p, j)),
+      g.items.length ? '' : h('p', { class: 'v-strip-note' }, `No one here yet.`),
+      h('button', { type: 'button', class: 'v-tab v-tab-add', onclick: () => { g.items.push({ name: '', label: '', pic: null, dead: false, color: '' }); draw(); pane.querySelectorAll('.v-relrow input')[(g.items.length - 1) * (g.k === 'comp' ? 3 : 2)]?.focus(); } }, `+ Add to ${name(g)}`));
+  };
+  draw();
+  const wrap = h('div', { class: 'v-tabsw' }, pills, pane);
+  wrap.get = () => {
+    const out = (g) => g.items.map((p) => ({ ...p, name: p.name.trim(), label: p.label.trim() })).filter((p) => p.name);
+    const [comp, ...rel] = groups;
+    const rels = Object.fromEntries(rel.map((g) => [g.k, out(g).map((p) => ({ name: p.name, label: p.label, pic: p.pic, dead: !!p.dead }))]));
+    rels.otherLabel = otherTitle.value.trim();
+    return { comp: { label: compTitle.value.trim() || 'Companions', items: out(comp).map((p) => ({ name: p.name, sub: p.label, pic: p.pic, color: String(p.color || '').trim() })) }, rels };
+  };
+  return wrap;
+}
 export function charForm(name, i) {
   const list = (ser(name).chars = ser(name).chars || []);
   const c = i == null ? { name: '', lead: false, powers: [], rels: {}, facts: [], gallery: [], comp: { label: '', items: [] } } : structuredClone(list[i]);
@@ -81,28 +136,23 @@ export function charForm(name, i) {
     const bio = area(c.bio, 'Background (for the pop-up). A blank line starts a new paragraph.', 6);
     const gallery = picStrip(c.gallery || [], saveCover, 'picture');
     const facts = area((c.facts || []).map(([k, v]) => (k ? `${k}: ${v}` : String(v))).join('\n'), 'Age: 20 (Book one)\n21 (Book two)\nStatus: Alive', 5);
-    const compLabel = textIn(c.comp?.label || '', 'Companions, Dragons, Familiars…');
-    const comp = area((c.comp?.items || []).map((d) => [d.name, d.sub, d.pic?.url, d.color].filter((x) => x != null).join(' | ')).join('\n'), 'Name | small text | picture link | colour, one per line. Colour can be a word (black, moonstone) or a code (#1b1b22), or leave it off to use their faction’s colour', 3);
-    const rels = Object.fromEntries(REL.map(([k, l]) => [k, area(people(c.rels?.[k]), `Name | how they're related | picture link — put ✝ first if they've died`, 3)]));
-    const otherLabel = textIn(c.rels?.otherLabel || '', 'Mentors (the name of the “Other” group)');
+    const relBox = relTabs(c);
     const form = h('form', { class: 'v-form', novalidate: true },
       h('div', { class: 'v-top' }, pic, h('div', { class: 'v-topside' }, field('Name', nm), field('Role', role), field('', flags))),
       field('Powers', powers), field('Card text', desc), h('div', { class: 'v-grid2' }, field('Love interest', love), field('Bonded to', bonded)),
       h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Extra pictures for the pop-up'), gallery, h('small', { class: 'v-hint' }, 'They join the main photo in the pop-up. Drag them, or use ‹ ›, to change the order')),
       h('details', { class: 'v-more' }, h('summary', null, 'Relationships & bio pop-up'), field('Background', bio), field('Quick facts', facts, 'Start a line with a label and a colon. A line without one adds to the fact above it.'),
-        h('div', { class: 'v-grid2' }, field('Companions title', compLabel)), field('Companions', comp),
-        ...REL.map(([k, l]) => field(l, rels[k])), field('Name of “Other”', otherLabel)),
+        h('div', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Companions & relationships'), relBox)),
       actions(i == null ? null : del(list, i, close, `“${c.name}”`), 'Save ✦'));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!nm.value.trim()) return err(form, 'Give them a name.');
-      const relOut = Object.fromEntries(REL.map(([k]) => [k, parsePeople(rels[k].value)]));
-      relOut.otherLabel = otherLabel.value.trim();
+      const rc = relBox.get();
       save(list, i, { name: nm.value.trim(), role: role.value.trim(), pic: pic.get(), lead: flags.get().includes('lead'), dead: flags.get().includes('dead'), powers: powers.get(), desc: desc.value.trim(), love: love.value.trim(), bonded: bonded.value.trim(), bio: bio.value,
         gallery: gallery.get(),
         facts: factsOut(facts.value),
-        comp: { label: compLabel.value.trim() || 'Companions', items: comp.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const [n, sub = '', u = '', col = ''] = l.split('|').map((x) => x.trim()); return { name: n, sub, pic: /^https?:/.test(u) ? { url: u } : null, color: col }; }) },
-        rels: relOut });
+        comp: rc.comp,
+        rels: rc.rels });
       close(); toast('Saved ✦');
     });
     return form;

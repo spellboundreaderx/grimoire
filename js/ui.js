@@ -404,6 +404,44 @@ export function coverPick(current, onPick, saveCover) {
 // are swapped for the 736px one. Uploads go through saveCover, which only accepts real pictures and shrinks them.
 const PIN_PAGE = /^https:\/\/(?:[a-z]{2,3}\.)?(?:www\.)?(?:pinterest\.[a-z.]+\/pin\/|pin\.it\/)/i;
 export function pinSharp(u) { return u.replace(/^(https:\/\/i\.pinimg\.com\/)(?:\d+x(?:\d+)?|\d+x\d+_RS)\//i, '$1736x/'); }
+// One small round picture (a relationship or companion): tap it to paste a link, upload, or take the picture off.
+// Same checks as picStrip: https: only, Pinterest pin pages caught, small Pinterest sizes made sharper.
+export function picDot(current, saveCover, who = 'them', onChange = () => {}) {
+  let pic = current && (current.url || current.driveId || current.blob) ? { ...current } : null;
+  const face = h('button', { type: 'button', class: 'v-dot', 'aria-expanded': 'false', 'aria-label': `Picture for ${who}`, 'data-hint': 'Add or change the picture' });
+  const linkIn = h('input', { type: 'url', class: 'v-in', placeholder: 'Paste the picture link (Pinterest: right-click it → Copy image address)' });
+  const file = h('input', { type: 'file', accept: 'image/*', class: 'v-sr', 'aria-label': `Upload a picture for ${who}` });
+  const note = h('p', { class: 'v-strip-note', 'aria-live': 'polite' });
+  const drawFace = () => {
+    face.classList.toggle('none', !pic); face.classList.remove('bad');
+    face.replaceChildren(pic ? cover(pic, 'v-dot-img') : h('span', { 'aria-hidden': 'true' }, '+'));
+    face.querySelector('img')?.addEventListener('error', () => { face.classList.add('bad'); note.replaceChildren('That picture didn’t load. Its link may be broken, or the site may not allow other pages to show it.'); });
+  };
+  const useLink = () => {
+    const raw = linkIn.value.trim(); if (!raw) return;
+    if (PIN_PAGE.test(raw)) { note.replaceChildren('That’s the pin’s page, not the picture. Open the pin, right-click the picture and choose Copy image address (on a phone: press and hold it, then Copy image).'); return; }
+    const u = safeImg(raw);
+    if (!u || !u.startsWith('https:')) { note.replaceChildren('That doesn’t look like a picture link (it needs to start with https://).'); return; }
+    pic = { url: pinSharp(u) }; onChange(pic); linkIn.value = ''; note.replaceChildren(''); drawFace(); shut();
+  };
+  linkIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); useLink(); } });
+  linkIn.addEventListener('paste', () => setTimeout(useLink, 0));
+  file.addEventListener('change', async () => {
+    const f = file.files && file.files[0]; file.value = '';
+    if (!f || !/^image\//.test(f.type)) return;
+    note.replaceChildren('Adding the picture…');
+    try { pic = await saveCover(f); onChange(pic); note.replaceChildren(''); drawFace(); shut(); } catch (e) { note.replaceChildren(e.message); }
+  });
+  const panel = h('div', { class: 'v-dotpanel', hidden: true }, linkIn,
+    h('div', { class: 'v-row' }, h('button', { type: 'button', class: 'v-btn small', onclick: useLink }, 'Use this link'),
+      h('button', { type: 'button', class: 'v-btn small ghost', onclick: () => file.click() }, 'Upload from device'),
+      h('button', { type: 'button', class: 'v-link', onclick: () => { pic = null; onChange(null); drawFace(); shut(); } }, 'No picture'), file), note);
+  const shut = () => { panel.hidden = true; face.setAttribute('aria-expanded', 'false'); };
+  face.addEventListener('click', () => { panel.hidden = !panel.hidden; face.setAttribute('aria-expanded', String(!panel.hidden)); if (!panel.hidden) linkIn.focus(); });
+  drawFace();
+  return { face, panel, get: () => (pic ? { ...pic } : null) };
+}
+
 export function picStrip(current, saveCover, label = 'picture') {
   let list = (current || []).filter((p) => p && (p.url || p.driveId || p.blob)).map((p) => ({ ...p }));
   const row = h('div', { class: 'v-strip' });
