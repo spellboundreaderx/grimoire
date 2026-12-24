@@ -4840,14 +4840,6 @@ body.vault-enchanted.vault-enchanted .kt-mode.on { color: var(--pal-fffcfd, #fff
 .bs-card.tight .bs-back .bs-ser { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bs-card.tight .bs-tags > a.bs-tag:not(.g) ~ a.bs-tag:not(.g) { display: none; }
 
-/* the character pop-up fits on the screen without its side column scrolling: a slightly shorter photo, closer sections */
-html body .nightshade details.ns-wiki .ns-wiki-side { --wiki-pic: min(230px, 26vh); }
-html body .nightshade details.ns-wiki .ns-wiki-side > :is(.ns-wiki-qf, .ns-wiki-comp) { margin-top: 10px; padding-top: 9px; }
-html body .nightshade details.ns-wiki .ns-wiki-qf { gap: 2px 12px; line-height: 1.32; }
-html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-name { margin-top: 9px; }
-html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-powers { margin-top: 6px; }
-html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-facts { margin-top: 7px; }
-
 /* light theme, series page ------------------------------------------------------------------------------- */
 /* character cards and pop-up: love interest and bonded labels in bold and deep; the names bold too, in a lighter rose */
 html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_), html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_) * { color: var(--pal-8a1c44, #8a1c44) !important; }
@@ -4967,3 +4959,9 @@ body.vault-enchanted.vault-enchanted .bs-page .bs-m > summary:not(#_):hover { ba
 html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a:not(#wd-x):not(#_) { box-shadow: none !important; border: 0 !important; transition: background .15s, color .15s; }
 html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a.g:not(#wd-x):not(#_):hover { color: var(--pal-fbe6ee, #fbe6ee) !important; background: var(--pal-8a1c44, #8a1c44) !important; }
 html body.vault-enchanted.vault-enchanted .witch-dash .wd-fb .wd-ftags a:not(.g):not(#wd-x):not(#_):hover { color: var(--pal-f1e8fb, #f1e8fb) !important; background: var(--pal-6a3f9a, #6a3f9a) !important; }
+/* character pop-up: like the Obsidian version, the relationships always show in full (no scroll box of their own).
+   The pop-up can use nearly the whole screen height; only if it still can't fit does the background text scroll */
+html body .nightshade details.ns-wiki:not(.scroll) { --wiki-h: calc(100vh - 40px); }
+html body .nightshade details.ns-wiki:not(.scroll) .ns-wiki-main:has(> .ns-wiki-bio) > .ns-wiki-rels:not(#_) { max-height: none; overflow: visible; flex: none; }
+html body .nightshade details.ns-wiki:not(.scroll) .ns-wiki-main > .ns-wiki-bio:not(#_) { min-height: 96px; }
+html body .nightshade details.ns-wiki:not(.scroll) { --wiki-pic: min(280px, 30vh); }
