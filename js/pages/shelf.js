@@ -66,7 +66,9 @@ function theShelf({ openFormat = null, bindings = false, dnf = false, kind = '' 
   const fs = bindings ? null : finderState();
   const kinOf = (x) => (fs ? fs.test(x) : 'hit');
   const seek = fs ? (x) => (mt ? mt(x) : true) && kinOf(x) !== 'out' : mt;
-  const cs = rows.map((x) => ({ x, h: shelfCard(x, { ty, search: seek, fmtClass: fmOf.get(x).map((f) => 'f' + fIdx(f)).join(' ') + (x.why ? ' w-' + slug(x.why) : '') + (kinOf(x) === 'near' ? ' kn-near' : '') }) }));
+  // a near match (all but one lit pill) carries the pill it's missing, for the bubble that shows on hover (kinTip)
+  const cs = rows.map((x) => ({ x, h: shelfCard(x, { ty, search: seek, fmtClass: fmOf.get(x).map((f) => 'f' + fIdx(f)).join(' ') + (x.why ? ' w-' + slug(x.why) : '') + (kinOf(x) === 'near' ? ' kn-near' : ''), miss: kinOf(x) === 'near' ? fs.miss(x) : '' }) }));
+  const mainCards = cs.map((c) => c.h);
   const finder = bindings ? none : kinBar(fs, rows, kinOf);
   const nUp = rows.filter((x) => x.st === 'upcoming').length;
   // each filter pill gets its own line, year counts and "nothing here" note; the page's CSS shows the one for the pill that's on
@@ -104,7 +106,7 @@ function theShelf({ openFormat = null, bindings = false, dnf = false, kind = '' 
   const yCls = (inY) => KINDS.map(([k, f]) => (inY.some(f) ? ' h-' : ' x-') + k).join('');
   const yCounts = (inY) => KINDS.map(([k, f]) => html`<small class="c-${k}">${inY.filter(f).length}</small>`);
   const openF = openFormat ? fmtsAll.find((f) => openFormat.test(f)) : null;
-  const shelf = html`<div class="bs">${sumLines}${yearLines}${hasQ ? html`<div class="bs-hit">${nHit > 0 ? html`<b>${nHit}</b> ${nHit === 1 ? 'book matches' : 'books match'}` : 'No books match'} “${q}” · clear the box to see everything</div>` : none}<div class="bs-bar"><div class="bs-pw"><details class="bs-pick" name="bs-yp"><summary></summary></details><div class="bs-alm"><div class="bs-dbox"><b>All time</b><details class="bs-y bs-all" name="bs-year"><summary>All years${yCounts(rows)}</summary></details></div>${decs.map((d) => html`<div class="bs-dbox${yCls(rows.filter((x) => yrsOf.get(x).some((y) => y.startsWith(d))))}"><b>${d}0s</b>${years.filter((y) => y.startsWith(d)).map((y) => { const inY = rows.filter((x) => yrsOf.get(x).includes(y)); return html`<details class="bs-y bs-yr o${ty - Number(y)}${yCls(inY)}" name="bs-year"><summary>${y}${yCounts(inY)}</summary></details>`; })}</div>`)}</div></div><div class="bs-st"><details class="bs-s s-all" name="bs-status"><summary>All</summary></details><details class="bs-s s-finished" name="bs-status"><summary>✦ Finished</summary></details><details class="bs-s s-reading" name="bs-status"><summary>☾ Reading</summary></details><details class="bs-s s-tbr" name="bs-status"><summary>✧ TBR</summary></details><details class="bs-s s-upcoming" name="bs-status"><summary>☽ Upcoming</summary></details><details class="bs-s s-dnf" name="bs-status"><summary>✘ DNF</summary></details><details class="bs-s s-fave" name="bs-status"><summary>♡ Faves</summary></details><details class="bs-s s-rr" name="bs-status"><summary>↻ Re-reads</summary></details></div>${dnf && rows.some((x) => x.why) ? html`<div class="bs-sub bs-whyl">why I put them down${(() => { const d = rows.filter((x) => x.st === 'dnf' && x.tp > 0 && (x.dnfPg || x.cp) > 0); return d.length ? html` · <b>usually around ${Math.round(d.reduce((t, x) => t + (x.dnfPg || x.cp) / x.tp, 0) / d.length * 100)}% in</b>` : none; })()}</div><div class="bs-whys"><details class="bs-why w-all" name="bs-why"><summary>All reasons</summary></details>${DNF_WHY.filter((w) => rows.some((x) => x.why === w)).map((w) => html`<details class="bs-why w-${slug(w)}" name="bs-why"><summary>${w}<small>${rows.filter((x) => x.why === w).length}</small></summary></details>`)}</div>` : none}${bindings ? html`<div class="bs-fr"><details class="bs-fall" name="bs-fmt"><summary>Any format${yCounts(rows)}</summary></details>${fmtsAll.map((f) => html`<details class="bs-y bs-fm f${fIdx(f)}" name="bs-fmt"${f === openF ? html` open` : none}><summary>${fmtIcon(f)}${f}${yCounts(rows.filter((x) => fmOf.get(x).includes(f)))}</summary></details>`)}</div>` : html`<div class="bs-rt"><details class="bs-r r-all" name="bs-rate"><summary>Any ★</summary></details><details class="bs-r r5" name="bs-rate"><summary>★ 5</summary></details><details class="bs-r r4" name="bs-rate"><summary>★ 4</summary></details><details class="bs-r r3" name="bs-rate"><summary>★ 3</summary></details><details class="bs-r r2" name="bs-rate"><summary>★ 2 &amp; under</summary></details><details class="bs-r r0" name="bs-rate"><summary>Unrated</summary></details></div>`}<div class="bs-ord"><b>Order by</b><details class="bs-o o-recent" name="bs-sort"><summary>Most recent</summary></details><details class="bs-o o-pct" name="bs-sort"><summary>Highest %</summary></details><details class="bs-o o-last" name="bs-sort"><summary>Last read</summary></details><details class="bs-o o-fast" name="bs-sort"><summary>Fastest</summary></details></div></div>${finder}${notes}<div class="bs-grid g-main">${cs.map((c) => c.h)}</div><div class="bs-grid g-pct">${ORD.pct ? cs.filter((c) => c.x.st === 'reading').sort(by((c) => -c.x.pct)).map((c) => c.h) : none}</div><div class="bs-grid g-fast">${ORD.fast ? cs.filter((c) => c.x.st === 'finished').sort(by((c) => -c.x.pph)).map((c) => c.h) : none}</div><div class="bs-more">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => html`<details class="bs-m m${i}"><summary>Load 25 more ✦</summary></details>`)}<details class="bs-m bs-mall"><summary>Show all ${rows.length}</summary></details></div></div>`;
+  const shelf = html`<div class="bs">${sumLines}${yearLines}${hasQ ? html`<div class="bs-hit">${nHit > 0 ? html`<b>${nHit}</b> ${nHit === 1 ? 'book matches' : 'books match'}` : 'No books match'} “${q}” · clear the box to see everything</div>` : none}<div class="bs-bar"><div class="bs-pw"><details class="bs-pick" name="bs-yp"><summary></summary></details><div class="bs-alm"><div class="bs-dbox"><b>All time</b><details class="bs-y bs-all" name="bs-year"><summary>All years${yCounts(rows)}</summary></details></div>${decs.map((d) => html`<div class="bs-dbox${yCls(rows.filter((x) => yrsOf.get(x).some((y) => y.startsWith(d))))}"><b>${d}0s</b>${years.filter((y) => y.startsWith(d)).map((y) => { const inY = rows.filter((x) => yrsOf.get(x).includes(y)); return html`<details class="bs-y bs-yr o${ty - Number(y)}${yCls(inY)}" name="bs-year"><summary>${y}${yCounts(inY)}</summary></details>`; })}</div>`)}</div></div><div class="bs-st"><details class="bs-s s-all" name="bs-status"><summary>All</summary></details><details class="bs-s s-finished" name="bs-status"><summary>✦ Finished</summary></details><details class="bs-s s-reading" name="bs-status"><summary>☾ Reading</summary></details><details class="bs-s s-tbr" name="bs-status"><summary>✧ TBR</summary></details><details class="bs-s s-upcoming" name="bs-status"><summary>☽ Upcoming</summary></details><details class="bs-s s-dnf" name="bs-status"><summary>✘ DNF</summary></details><details class="bs-s s-fave" name="bs-status"><summary>♡ Faves</summary></details><details class="bs-s s-rr" name="bs-status"><summary>↻ Re-reads</summary></details></div>${dnf && rows.some((x) => x.why) ? html`<div class="bs-sub bs-whyl">why I put them down${(() => { const d = rows.filter((x) => x.st === 'dnf' && x.tp > 0 && (x.dnfPg || x.cp) > 0); return d.length ? html` · <b>usually around ${Math.round(d.reduce((t, x) => t + (x.dnfPg || x.cp) / x.tp, 0) / d.length * 100)}% in</b>` : none; })()}</div><div class="bs-whys"><details class="bs-why w-all" name="bs-why"><summary>All reasons</summary></details>${DNF_WHY.filter((w) => rows.some((x) => x.why === w)).map((w) => html`<details class="bs-why w-${slug(w)}" name="bs-why"><summary>${w}<small>${rows.filter((x) => x.why === w).length}</small></summary></details>`)}</div>` : none}${bindings ? html`<div class="bs-fr"><details class="bs-fall" name="bs-fmt"><summary>Any format${yCounts(rows)}</summary></details>${fmtsAll.map((f) => html`<details class="bs-y bs-fm f${fIdx(f)}" name="bs-fmt"${f === openF ? html` open` : none}><summary>${fmtIcon(f)}${f}${yCounts(rows.filter((x) => fmOf.get(x).includes(f)))}</summary></details>`)}</div>` : html`<div class="bs-rt"><details class="bs-r r-all" name="bs-rate"><summary>Any ★</summary></details><details class="bs-r r5" name="bs-rate"><summary>★ 5</summary></details><details class="bs-r r4" name="bs-rate"><summary>★ 4</summary></details><details class="bs-r r3" name="bs-rate"><summary>★ 3</summary></details><details class="bs-r r2" name="bs-rate"><summary>★ 2 &amp; under</summary></details><details class="bs-r r0" name="bs-rate"><summary>Unrated</summary></details></div>`}<div class="bs-ord"><b>Order by</b><details class="bs-o o-recent" name="bs-sort"><summary>Most recent</summary></details><details class="bs-o o-pct" name="bs-sort"><summary>Highest %</summary></details><details class="bs-o o-last" name="bs-sort"><summary>Last read</summary></details><details class="bs-o o-fast" name="bs-sort"><summary>Fastest</summary></details></div></div>${finder}${notes}<div class="bs-grid g-main">${mainCards}</div><div class="bs-grid g-pct">${ORD.pct ? cs.filter((c) => c.x.st === 'reading').sort(by((c) => -c.x.pct)).map((c) => c.h) : none}</div><div class="bs-grid g-fast">${ORD.fast ? cs.filter((c) => c.x.st === 'finished').sort(by((c) => -c.x.pph)).map((c) => c.h) : none}</div><div class="bs-more">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => html`<details class="bs-m m${i}"><summary>Load 25 more ✦</summary></details>`)}<details class="bs-m bs-mall"><summary>Show all ${rows.length}</summary></details></div></div>`;
   return B.list([shelf]);
 }
 
@@ -150,7 +152,13 @@ export function shelfPage(kind = '', fmt = '') {
     blocks: bindings
       ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
       : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf({ dnf: kind === 'dnf', kind })],
-  }), after: (v) => { orderWatch(v); pinBar(v, 'shelf'); } };
+  }), after: (v) => {
+    // the TBR, Faves and DNF pages open their own pill, so they follow the same rules as tapping it (with a year
+    // picked, the vault's page-only rules still cut the shelf into batches and kept a "Load more" with nothing left)
+    const own = { tbr: 's-tbr', fave: 's-fave', dnf: 's-dnf' }[kind];
+    if (own && !v.querySelector('.bs-page .bs-s[open]')) { const d = v.querySelector(`.bs-page details.bs-s.${own}`); if (d) d.open = true; }
+    orderWatch(v); pinBar(v, 'shelf'); tightBacks(v); kinTip(v);
+  } };
 }
 
 // the kindred finder: a slim bar above the shelf grid that opens into the recipe
@@ -162,4 +170,55 @@ function kinBar(fs, rows, kinOf) {
   if (!k.open) return html`<div class="kf">${head}</div>`;
   const chip = (i) => html`<span class="kf-c ${i.kind}${k.keep.includes(i.k) ? ' on' : ''}" data-act="kinf:keep:${encodeURIComponent(i.k)}" role="button" tabindex="0">${i.l}</span>`;
   return html`<div class="kf">${head}<div class="kf-row">${ing.map(chip)}</div><div class="kf-row kf-src"><span class="kf-lb">from</span>${Object.entries(SRC_LABEL).map(([key, l]) => html`<span class="kf-c s${k.src.includes(key) ? ' on' : ''}" data-act="kinf:src:${key}" role="button" tabindex="0">${l}</span>`)}<span class="kf-n">${nHit ? html`<b>${nHit}</b> ${nHit === 1 ? 'book has' : 'books have'} everything${nNear ? html` · <b>${nNear}</b> missing just one` : none}` : nNear ? html`<b>${nNear}</b> missing just one` : 'Nothing has all of those yet: untick one'}</span></div></div>`;
+}
+
+// a card whose back holds more than fits (a long title, two authors, a series, stars and spice, re-reads…) gets
+// "tight": its title shrinks a little and stops at 3 lines, its authors at 2, its series at 1, and it shows one trope tag
+export function tightBacks(v) {
+  requestAnimationFrame(() => {
+    for (const b of v.querySelectorAll('.bs-card .bs-back')) {
+      const c = b.closest('.bs-card');
+      c.classList.remove('tight');
+      if (b.scrollHeight > b.clientHeight + 1) c.classList.add('tight');
+    }
+  });
+}
+
+// the bubble over a near match: "missing Fantasy", pointing at the card under the mouse (or with keyboard focus).
+// One bubble for the whole app, filled with textContent only; it sits under the card when the card's top is behind the
+// pinned bar or off the screen. Taps don't show it (a tap turns the card over, and the back shows everything it has)
+let tip = null, tipOn = null;
+const tipHide = () => { tipOn = null; if (tip) tip.hidden = true; };
+function tipShow(c) {
+  if (c === tipOn) return;
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.className = 'kn-tip';
+    tip.setAttribute('role', 'tooltip');
+    document.body.append(tip);
+    addEventListener('scroll', tipHide, { passive: true, capture: true });
+    addEventListener('hashchange', tipHide);
+    addEventListener('resize', tipHide);
+  }
+  tipOn = c;
+  const b = document.createElement('b');
+  b.textContent = c.dataset.miss;
+  tip.replaceChildren('missing ', b);
+  tip.hidden = false;
+  const r = c.getBoundingClientRect(), h = tip.offsetHeight;
+  const bar = [...document.querySelectorAll('.gt-pin')].find((p) => !p.inert && p.offsetHeight)?.getBoundingClientRect().bottom || 0;
+  const below = r.top - h - 12 < bar;
+  tip.classList.toggle('below', below);
+  tip.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  tip.style.top = `${Math.round(below ? Math.min(r.bottom, innerHeight - h - 24) + 12 : r.top - h - 12)}px`;
+}
+export function kinTip(v) {
+  tipHide();
+  const g = v.querySelector('.bs .g-main');
+  if (!g) return;
+  const near = (e) => e.target.closest?.('.bs-card.kn-near:not([data-miss=""])');
+  g.addEventListener('pointerover', (e) => { const c = near(e); if (c && e.pointerType !== 'touch') tipShow(c); else if (!c) tipHide(); });
+  g.addEventListener('pointerleave', tipHide);
+  g.addEventListener('focusin', (e) => { const c = near(e); if (c) tipShow(c); else tipHide(); });
+  g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) tipHide(); });
 }

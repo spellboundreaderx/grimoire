@@ -4816,3 +4816,149 @@ body.vault-enchanted.vault-enchanted .v-tab.on { color: var(--pal-fffcfd, #fffcf
 .v-reldead.on { color: var(--acc); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
 .v-relx { color: var(--acc); border-color: transparent; font-size: 20px; }
 .v-relpane > .v-tab-add { justify-self: start; }
+
+/* kindred finder: near matches dim; hovering one shows a bubble over it naming the lit pill it's missing (kinTip) */
+.kn-tip { position: fixed; z-index: 9990; transform: translateX(-50%); pointer-events: none; white-space: nowrap; padding: 8px 18px; border-radius: 999px;
+  font: 15px/1.2 var(--f-serif); color: var(--ink, #efe3f7); background: var(--vp-10, #1f1233); border: 1px solid var(--acc, #f3a6cf); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .6); }
+.kn-tip[hidden] { display: none; }
+.kn-tip b { font-weight: 400; color: var(--acc, #f3a6cf); }
+.kn-tip::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: inherit; border: solid var(--acc, #f3a6cf); border-width: 0 1px 1px 0; }
+.kn-tip.below::after { bottom: auto; top: -6px; border-width: 1px 0 0 1px; }
+body.vault-enchanted .kn-tip { color: var(--pal-45142c, #45142c); background: var(--pal-fbe6ee, #fbe6ee); border-color: var(--pal-b3264f, #b3264f); box-shadow: 0 6px 18px -8px rgba(69, 20, 44, .45); }
+body.vault-enchanted .kn-tip b { color: var(--pal-8a1c44, #8a1c44); font-weight: 700; }
+body.vault-enchanted .kn-tip::after { border-color: var(--pal-b3264f, #b3264f); }
+@media (prefers-reduced-motion: no-preference) { .kn-tip:not([hidden]) { animation: knTip .14s ease-out; } }
+@keyframes knTip { from { opacity: 0; } to { opacity: 1; } }
+/* the book page's kindred cards: Everything or TBR only */
+.kt-modes { display: flex; justify-content: center; gap: 8px; margin: -4px 0 14px; }
+.kt-mode { padding: 5px 16px; border-radius: 999px; font: 15px var(--f-serif); color: var(--ink); background: transparent; border: 1px solid rgba(var(--lav), .5); cursor: pointer; }
+.kt-mode.on { background: var(--acc); border-color: var(--acc); color: var(--vp-10, #140b33); }
+body.vault-enchanted.vault-enchanted .kt-mode.on { color: var(--pal-fffcfd, #fffcfd); }
+/* backs that hold more than fits (tightBacks in shelf.js) */
+.bs-card.tight .bs-back .bs-bt { font-size: .86em; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.bs-card.tight .bs-back .bs-by { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bs-card.tight .bs-back .bs-ser { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-card.tight .bs-tags > a.bs-tag:not(.g) ~ a.bs-tag:not(.g) { display: none; }
+
+/* the character pop-up fits on the screen without its side column scrolling: a slightly shorter photo, closer sections */
+html body .nightshade details.ns-wiki .ns-wiki-side { --wiki-pic: min(230px, 26vh); }
+html body .nightshade details.ns-wiki .ns-wiki-side > :is(.ns-wiki-qf, .ns-wiki-comp) { margin-top: 10px; padding-top: 9px; }
+html body .nightshade details.ns-wiki .ns-wiki-qf { gap: 2px 12px; line-height: 1.32; }
+html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-name { margin-top: 9px; }
+html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-powers { margin-top: 6px; }
+html body .nightshade details.ns-wiki .ns-wiki-side > .ns-wiki-facts { margin-top: 7px; }
+
+/* light theme, series page ------------------------------------------------------------------------------- */
+/* character cards and pop-up: love interest and bonded labels in bold and deep; the names bold too, in a lighter rose */
+html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_), html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_) * { color: var(--pal-8a1c44, #8a1c44) !important; }
+html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_) b { font-weight: 700; font-size: 13px; letter-spacing: .06em; }
+html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_) b:nth-of-type(2n), html body.vault-enchanted .nightshade .ns-char .ns-love:not(#_) b:nth-of-type(2n) * { color: var(--pal-b3264f, #b3264f) !important; font-weight: 700; }
+html body.vault-enchanted .nightshade .ns-wiki-facts:not(#_) { color: var(--pal-b3264f, #b3264f) !important; font-weight: 700; }
+html body.vault-enchanted .nightshade .ns-wiki-facts:not(#_) b { color: var(--pal-8a1c44, #8a1c44) !important; font-weight: 700; }
+/* powers: filled with the palette's soft colour, with a slightly darker edge and a light shadow */
+html body.vault-enchanted .nightshade :is(.ns-power, .ns-wiki-powers > span):not(#_) { color: var(--pal-8a1c44, #8a1c44) !important; background: var(--pal-fbe6ee, #fbe6ee) !important; border: 1px solid var(--pal-ecc3d3, #ecc3d3) !important; box-shadow: 0 1px 4px -1px color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 28%, transparent) !important; }
+/* the book titles under the covers: rose pills like the rest of the light theme, deepening on hover */
+html body.vault-enchanted .nightshade a.ns-btitle:not(#_) { color: var(--pal-8a1c44, #8a1c44) !important; background: var(--pal-fbe6ee, #fbe6ee) !important; border: 1px solid var(--pal-e8a5bd, #e8a5bd) !important; box-shadow: none !important; }
+html body.vault-enchanted .nightshade a.ns-btitle:not(#_):hover { color: var(--pal-fbe6ee, #fbe6ee) !important; background: var(--pal-8a1c44, #8a1c44) !important; border-color: var(--pal-8a1c44, #8a1c44) !important; }
+/* the genre and trope pills under the series title deepen on hover, like everywhere else */
+html body.vault-enchanted .nightshade .ns-tropes > span:not(#_) { transition: background .15s, color .15s; }
+html body.vault-enchanted .nightshade .ns-tropes > span.ns-genre:not(#_):hover { background: var(--pal-8a1c44, #8a1c44) !important; box-shadow: none !important; outline: 0 !important; border-color: transparent !important; }
+html body.vault-enchanted .nightshade .ns-tropes > span.ns-genre:not(#_):hover a { color: var(--pal-fbe6ee, #fbe6ee) !important; }
+html body.vault-enchanted .nightshade .ns-tropes > span:not(.ns-genre):not(#_):hover { background: var(--pal-6a3f9a, #6a3f9a) !important; box-shadow: none !important; outline: 0 !important; border-color: transparent !important; }
+html body.vault-enchanted .nightshade .ns-tropes > span:not(.ns-genre):not(#_):hover a { color: var(--pal-f1e8fb, #f1e8fb) !important; }
+
+/* light theme buttons: soft, in the palette's own colours (they change with the palette). Main actions keep a
+   slightly deeper edge so they still stand out; on hover they deepen a shade */
+html body.vault-enchanted.vault-enchanted :is(.bp-open, .bs-open, .up-open, .mb-button-inner, .gt-pin-up, .v-go, .v-btn:not(.ghost):not(.danger), .wd-fopen, .wd-bell-ok):not(#_) {
+  background: var(--pal-f6d3e0, #f6d3e0) !important; color: var(--pal-8a1c44, #8a1c44) !important; border: 1px solid var(--pal-b3264f, #b3264f) !important; box-shadow: 0 1px 6px -3px color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 40%, transparent) !important; text-shadow: none !important; }
+html body.vault-enchanted.vault-enchanted :is(.bp-open, .bs-open, .up-open, .mb-button-inner, .gt-pin-up, .v-go, .v-btn:not(.ghost):not(.danger), .wd-fopen, .wd-bell-ok):not(#_):hover {
+  background: var(--pal-ecc3d3, #ecc3d3) !important; border-color: var(--pal-8a1c44, #8a1c44) !important; }
+/* the "Relationships & bio" bar on a character card: hovered, focused or with its pop-up open, it keeps light-theme colours
+   (it was taking the dark theme's white text on a pale background) */
+html body.vault-enchanted .nightshade .ns-char .ns-wiki > summary:is(:hover, :focus-visible):not(#_),
+html body.vault-enchanted .nightshade .ns-char .ns-wiki[open] > summary:not(#_) { color: var(--pal-8a1c44, #8a1c44) !important; background: var(--pal-f6d3e0, #f6d3e0) !important; }
+
+/* Re-reads with a year picked: only books re-read in that year (not ones first read then and re-read later) */
+.bs:has(.s-rr[open]):has(.bs-y.o0[open]) .g-main > .bs-card:not(.ry0),
+.bs:has(.s-rr[open]):has(.bs-y.o1[open]) .g-main > .bs-card:not(.ry1),
+.bs:has(.s-rr[open]):has(.bs-y.o2[open]) .g-main > .bs-card:not(.ry2),
+.bs:has(.s-rr[open]):has(.bs-y.o3[open]) .g-main > .bs-card:not(.ry3),
+.bs:has(.s-rr[open]):has(.bs-y.o4[open]) .g-main > .bs-card:not(.ry4),
+.bs:has(.s-rr[open]):has(.bs-y.o5[open]) .g-main > .bs-card:not(.ry5),
+.bs:has(.s-rr[open]):has(.bs-y.o6[open]) .g-main > .bs-card:not(.ry6),
+.bs:has(.s-rr[open]):has(.bs-y.o7[open]) .g-main > .bs-card:not(.ry7),
+.bs:has(.s-rr[open]):has(.bs-y.o8[open]) .g-main > .bs-card:not(.ry8),
+.bs:has(.s-rr[open]):has(.bs-y.o9[open]) .g-main > .bs-card:not(.ry9),
+.bs:has(.s-rr[open]):has(.bs-y.o10[open]) .g-main > .bs-card:not(.ry10),
+.bs:has(.s-rr[open]):has(.bs-y.o11[open]) .g-main > .bs-card:not(.ry11),
+.bs:has(.s-rr[open]):has(.bs-y.o12[open]) .g-main > .bs-card:not(.ry12),
+.bs:has(.s-rr[open]):has(.bs-y.o13[open]) .g-main > .bs-card:not(.ry13),
+.bs:has(.s-rr[open]):has(.bs-y.o14[open]) .g-main > .bs-card:not(.ry14),
+.bs:has(.s-rr[open]):has(.bs-y.o15[open]) .g-main > .bs-card:not(.ry15),
+.bs:has(.s-rr[open]):has(.bs-y.o16[open]) .g-main > .bs-card:not(.ry16),
+.bs:has(.s-rr[open]):has(.bs-y.o17[open]) .g-main > .bs-card:not(.ry17),
+.bs:has(.s-rr[open]):has(.bs-y.o18[open]) .g-main > .bs-card:not(.ry18),
+.bs:has(.s-rr[open]):has(.bs-y.o19[open]) .g-main > .bs-card:not(.ry19),
+.bs:has(.s-rr[open]):has(.bs-y.o20[open]) .g-main > .bs-card:not(.ry20),
+.bs:has(.s-rr[open]):has(.bs-y.o21[open]) .g-main > .bs-card:not(.ry21),
+.bs:has(.s-rr[open]):has(.bs-y.o22[open]) .g-main > .bs-card:not(.ry22),
+.bs:has(.s-rr[open]):has(.bs-y.o23[open]) .g-main > .bs-card:not(.ry23),
+.bs:has(.s-rr[open]):has(.bs-y.o24[open]) .g-main > .bs-card:not(.ry24),
+.bs:has(.s-rr[open]):has(.bs-y.o25[open]) .g-main > .bs-card:not(.ry25),
+.bs:has(.s-rr[open]):has(.bs-y.o26[open]) .g-main > .bs-card:not(.ry26),
+.bs:has(.s-rr[open]):has(.bs-y.o27[open]) .g-main > .bs-card:not(.ry27),
+.bs:has(.s-rr[open]):has(.bs-y.o28[open]) .g-main > .bs-card:not(.ry28),
+.bs:has(.s-rr[open]):has(.bs-y.o29[open]) .g-main > .bs-card:not(.ry29),
+.bs:has(.s-rr[open]):has(.bs-y.o30[open]) .g-main > .bs-card:not(.ry30),
+.bs:has(.s-rr[open]):has(.bs-y.o31[open]) .g-main > .bs-card:not(.ry31),
+.bs:has(.s-rr[open]):has(.bs-y.o32[open]) .g-main > .bs-card:not(.ry32),
+.bs:has(.s-rr[open]):has(.bs-y.o33[open]) .g-main > .bs-card:not(.ry33),
+.bs:has(.s-rr[open]):has(.bs-y.o34[open]) .g-main > .bs-card:not(.ry34),
+.bs:has(.s-rr[open]):has(.bs-y.o35[open]) .g-main > .bs-card:not(.ry35),
+.bs:has(.s-rr[open]):has(.bs-y.o36[open]) .g-main > .bs-card:not(.ry36),
+.bs:has(.s-rr[open]):has(.bs-y.o37[open]) .g-main > .bs-card:not(.ry37),
+.bs:has(.s-rr[open]):has(.bs-y.o38[open]) .g-main > .bs-card:not(.ry38),
+.bs:has(.s-rr[open]):has(.bs-y.o39[open]) .g-main > .bs-card:not(.ry39) { display: none !important; }
+
+/* bookshelf header -------------------------------------------------------------------------------------- */
+/* the search band fills the top of the page frame (one frame, one set of corners, no second box inside it) and
+   fades out under the search box instead of stopping in a hard line */
+@media (min-width: 700px) {
+  html body .bs-page .markdown-preview-sizer > .el-div > .callout[data-callout="bs-search"]:not(#_) {
+    margin: -19px 23px 0 !important; width: auto !important; max-width: none !important; padding-top: calc(var(--bs-top, 34px) + 29px) !important; padding-bottom: 44px !important;
+    border: 0 !important; border-radius: 25px 25px 0 0 !important; box-shadow: none !important; }
+  html body.vault-enchanted .bs-page .markdown-preview-sizer > .el-div > .callout[data-callout="bs-search"]:not(#_) { --bs-top: 58px; }
+  /* the shelf under it drew its own side lines to carry on that inner box: the page frame alone is enough */
+  html body .bs-page div.bs:not(#_) { margin-left: 23px !important; margin-right: 23px !important; border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important;
+    background-color: transparent !important;
+    background-image: radial-gradient(1px 1px at 7% 16%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 21% 74%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 38% 30%, rgba(255,255,255,.55), transparent), radial-gradient(1.5px 1.5px at 56% 88%, var(--vp-67), transparent),
+      radial-gradient(1px 1px at 71% 14%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 86% 62%, var(--vp-240), transparent),
+      linear-gradient(180deg, var(--vp-71), var(--vp-72) 600px, var(--vp-72) calc(100% - 180px), transparent) !important; }
+  html body.vault-enchanted .bs-page div.bs:not(#_) { background: transparent !important; }
+  html body.vault-enchanted .bs-page .markdown-preview-sizer > .el-div > .callout[data-callout="bs-search"]:not(#_)::before { top: 29px !important; }
+}
+html body.vault-enchanted .bs-page .callout[data-callout="bs-search"]:not(#_) {
+  background: linear-gradient(to bottom, var(--pal-f6e6ec, #f6e6ec) 0, var(--pal-f6e6ec, #f6e6ec) 62%, color-mix(in srgb, var(--pal-f6e6ec, #f6e6ec) 0%, transparent) 100%) !important; }
+/* the year picker in light: soft, like the other buttons, not a heavy crimson block */
+body.vault-enchanted.vault-enchanted .bs-page .bs-pick > summary:not(#_) {
+  background: var(--pal-f6d3e0, #f6d3e0); color: var(--pal-8a1c44, #8a1c44); border: 1px solid var(--pal-b3264f, #b3264f);
+  box-shadow: 0 1px 6px -3px color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 40%, transparent); }
+body.vault-enchanted.vault-enchanted .bs-page .bs-pick > summary:not(#_):hover,
+body.vault-enchanted.vault-enchanted .bs-page .bs-pick[open] > summary:not(#_) { background: var(--pal-ecc3d3, #ecc3d3); border-color: var(--pal-8a1c44, #8a1c44); }
+/* the pill that's on (a status, a rating, or All / Any ★ when nothing is picked) clearly stands out from the rest */
+body.vault-enchanted.vault-enchanted .bs-page :is(.bs-s[open], .bs-r[open]) > summary:not(#_),
+body.vault-enchanted.vault-enchanted .bs-page .bs:not(:has(.bs-s[open])) .s-all > summary:not(#_),
+body.vault-enchanted.vault-enchanted .bs-page .bs-rt:not(:has(.bs-r[open])) .r-all > summary:not(#_) {
+  background: var(--pal-f6d3e0, #f6d3e0); border-color: var(--pal-b3264f, #b3264f); color: var(--pal-8a1c44, #8a1c44); font-weight: 700;
+  box-shadow: 0 0 0 1px var(--pal-b3264f, #b3264f) inset; }
+body.vault-enchanted.vault-enchanted .bs-page :is(.bs-s, .bs-r) > summary:not(#_) { transition: background .15s, border-color .15s; }
+body:not(.vault-enchanted) .bs-page :is(.bs-s[open], .bs-r[open]) > summary:not(#_),
+body:not(.vault-enchanted) .bs-page .bs:not(:has(.bs-s[open])) .s-all > summary:not(#_),
+body:not(.vault-enchanted) .bs-page .bs-rt:not(:has(.bs-r[open])) .r-all > summary:not(#_) {
+  background: color-mix(in srgb, var(--acc, #f3a6cf) 20%, transparent); border-color: var(--acc, #f3a6cf); color: var(--ink, #efe3f7); }
+/* the title ribbon sits in the middle of the space under the cover, so there's no empty strip below it */
+body.vault-enchanted.vault-enchanted .bs-page .bs-card .bs-plaque:not(#_) { padding-bottom: 0 !important; display: flex; align-items: center; justify-content: center; }
+/* "Load 25 more" in light: the same soft button as the rest */
+body.vault-enchanted.vault-enchanted .bs-page .bs-m > summary:not(#_) { background: var(--pal-f6d3e0, #f6d3e0) !important; color: var(--pal-8a1c44, #8a1c44) !important; border: 1px solid var(--pal-b3264f, #b3264f) !important; box-shadow: 0 1px 6px -3px color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 40%, transparent) !important; }
+body.vault-enchanted.vault-enchanted .bs-page .bs-m > summary:not(#_):hover { background: var(--pal-ecc3d3, #ecc3d3) !important; border-color: var(--pal-8a1c44, #8a1c44) !important; }
