@@ -5087,3 +5087,4 @@ body.vault-enchanted .manhwa .mh-cal-d.l3 { background: var(--pal-8a1c44, #8a1c4
 body.vault-enchanted .manhwa .mh-cal-edit { color: var(--pal-b3264f, #b3264f); }
 .manhwa .mh-cal-edit:hover { text-decoration: underline; }
 body.vault-enchanted .manhwa .mh-cal-g > i.e { background: none; }
+.manhwa .callout[data-callout="mh-card"][data-callout-metadata="cast"] { margin-bottom: 22px !important; }   /* same gap as the boxes below it */
