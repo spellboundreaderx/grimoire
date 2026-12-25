@@ -52,7 +52,7 @@ function castList(m) {
   const ctx = { name: m.title, chars: cs, dens: [] };
   const rows = cs.map((c, i) => { const tags = [...(c.lead ? ['Main character'] : []), ...(c.love ? ['Love interest · ' + c.love] : []), ...(c.bonded ? ['Bonded · ' + c.bonded] : [])];
     return html`<div class="ns-char mh-cr${c.dead ? ' dead' : ''}${hasWiki(c) ? ' tap' : ''}" data-ci="${i}"><button type="button" class="mh-cr-pen" data-act="mh-char:${m.id}:${i}" aria-label="Edit ${c.name}">✎</button><span class="mh-cr-pic">${hasPic(c.pic) ? img(c.pic, html`alt=""`) : html`<i aria-hidden="true">${(c.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</i>`}</span><div class="mh-cr-tx"><b>${c.name}${c.role ? html`<span>${c.role}</span>` : none}</b>${c.desc ? html`<p>${c.desc}</p>` : none}${tags.length || (c.powers || []).length ? html`<div class="mh-cr-tags">${tags.map((t) => html`<span class="p">${t}</span>`)}${(c.powers || []).map((t) => html`<span>${t}</span>`)}</div>` : none}</div>${hasWiki(c) ? wikiOf(c, i, ctx, `Open ${c.name}'s card`) : none}</div>`; });
-  return B.callout('mh-card', { title: 'the cast', meta: 'cast', content: cs.length ? html`<div class="nightshade mh-cast"><div class="mh-cast-sub">tap anyone for their full card</div><div class="mh-cast-list">${rows}</div></div>` : html`<p class="mh-cast-none">No one here yet. Add the cast with ＋ Character at the top.</p>` });
+  return B.callout('mh-card', { title: 'the cast', meta: 'cast', content: cs.length ? html`<div class="nightshade mh-cast"><div class="mh-cast-sub">tap anyone for their full card</div><div class="mh-cast-list">${rows}</div></div>` : html`<p class="mh-cast-none">No one here yet. Add the cast with “Add a character” at the top.</p>` });
 }
 
 // ---------------------------------------------------------------- dashboard
@@ -176,10 +176,22 @@ export function manhwaPage(id) {
   // chapter ranges restart for each read-through, from the chapter you were already on when it began
   let run = 0, inRead = -1;
   const cum = LG.map((l) => { const ri = readOf(x.R, l.date); if (ri !== inRead) { inRead = ri; run = ri >= 0 ? Number(x.R[ri].before) || 0 : run; } const a = run + 1; run += l.chapters; return [a, run]; });
-  const logview = html`<div class="mh-logview"><div class="mh-spark">${LG.slice(-12).map((l) => html`<i data-s="--h:${Math.round((l.chapters / mx) * 100)}%" data-tip="${fmt.dMMM(l.date)}\n${l.chapters} ${l.chapters === 1 ? 'chapter' : 'chapters'}"></i>`)}</div>${LG.map((l, i) => [l, i]).reverse().map(([l, i]) => html`<div class="mh-lrow"><span class="mh-ld">${fmt.dMMM(l.date)}</span><span class="mh-lt">read <b>${l.chapters} ${l.chapters === 1 ? "chapter" : "chapters"}</b> · ch ${cum[i][0]} → ${cum[i][1]}</span></div>`)}${LG.length ? none : html`<div class="mh-lab">nothing logged yet</div>`}<div class="mh-lab mh-addhint">to add a session, use ☾ Log chapters at the top</div></div>`;
+  // the log as calendars: three months at a time (‹ older / newer ›), each day you read coloured by how much. It stays
+  // the same size however many sessions there are; tap a day to see it, with ✎ to change or remove it
+  const byDate = new Map(LG.map((l, i) => [l.date, [l, i]]));
+  const first = LG.length ? LG[0].date.slice(0, 7) : todayISO().slice(0, 7);
+  const months = []; for (let ym = first, end = todayISO().slice(0, 7); ym <= end; ) { months.push(ym); const [y, mo] = ym.split('-').map(Number); ym = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; }
+  const lvl = (n) => (n / mx <= 0.34 ? 'l1' : n / mx <= 0.67 ? 'l2' : 'l3');
+  const cal = (ym) => { const [y, mo] = ym.split('-').map(Number); const lead = wdIdx(new Date(y, mo - 1, 1)); const nd = new Date(y, mo, 0).getDate();
+    const ins = LG.filter((l) => l.date.startsWith(ym));
+    const cells = [...Array.from({ length: lead }, () => html`<i class="e"></i>`), ...Array.from({ length: nd }, (_, k) => { const ds = `${ym}-${String(k + 1).padStart(2, '0')}`; const hit = byDate.get(ds);
+      return hit ? html`<button type="button" class="mh-cal-d ${lvl(hit[0].chapters)}" data-d="${ds}" data-n="${hit[0].chapters}" data-a="${cum[hit[1]][0]}" data-b="${cum[hit[1]][1]}" aria-label="${fmt.dMMM(ds)}: ${hit[0].chapters} chapters">${k + 1}</button>` : html`<i${ds === todayISO() ? html` class="t"` : none}>${k + 1}</i>`; })];
+    return html`<div class="mh-cal-m" data-ym="${ym}"><div class="mh-cal-h">${MONTHS[mo - 1]}${y !== new Date().getFullYear() ? ` ${y}` : ''}<small>${ins.length ? `${ins.length} ${ins.length === 1 ? 'session' : 'sessions'} · ${sum(ins.map((l) => l.chapters))} ch` : 'nothing logged'}</small></div><div class="mh-cal-g">${WD.map((d) => html`<b>${d[0]}</b>`)}${cells}</div></div>`; };
+  const last = LG[LG.length - 1];
+  const logview = html`<div class="mh-logview"><div class="mh-spark">${LG.slice(-12).map((l) => html`<i data-s="--h:${Math.round((l.chapters / mx) * 100)}%" data-tip="${fmt.dMMM(l.date)}\n${l.chapters} ${l.chapters === 1 ? 'chapter' : 'chapters'}"></i>`)}</div>${LG.length ? html`<div class="mh-cal" data-id="${m.id}"><div class="mh-cal-nav"><button type="button" class="mh-cal-btn" data-go="-1">‹ older</button><button type="button" class="mh-cal-btn" data-go="1">newer ›</button></div><div class="mh-cal-ms">${months.map(cal)}</div><div class="mh-cal-pick" aria-live="polite"><span class="mh-cal-txt">${fmt.dMMM(last.date)} · read <b>${last.chapters} ${last.chapters === 1 ? 'chapter' : 'chapters'}</b> · ch ${cum[LG.length - 1][0]} → ${cum[LG.length - 1][1]} <small>(latest)</small></span><button type="button" class="mh-cal-edit" data-act="mh-log-edit:${m.id}:${last.date}">✎ edit</button></div></div>` : html`<div class="mh-lab">nothing logged yet</div>`}<div class="mh-lab mh-addhint">to add a session, use Log chapters at the top</div></div>`;
   const arcs = (m.arcs || []);
   const MOOD = { loved: 'loved it', cried: 'cried', obsessed: 'obsessed', slow: 'slow', meh: 'meh' };
-  return note({
+  return { after: calWire, html: note({
     cls: 'manhwa',
     actions: [['Edit this series', `edit-manhwa:${m.id}`], ['Log chapters', `log-chapters:${m.id}`], ['Add an arc', `add-arc:${m.id}`], ['Add a character', `mh-char:${m.id}`]],
     blocks: [
@@ -187,5 +199,27 @@ export function manhwaPage(id) {
       B.callout('mh-log', { title: 'reading log', fold: '-', content: B.table([' '], [[logview]]) }),
       B.callout('mh-pair', { content: html`${B.callout('mh-arcs', { title: 'how each arc felt', wrap: false, content: arcs.length ? html`<ul>${arcs.map((a) => html`<li>${a.name} ${a.range ? html`<small>${a.range}</small>` : none} <span class="${a.mood || 'loved'}">${a.word || MOOD[a.mood] || a.mood}</span></li>`)}</ul>` : html`<p>Add an arc with ＋ Arc.</p>` })}${B.callout('mh-notes', { title: 'notes', wrap: false, content: join(String(m.notes || 'Write anything here.').split('\n').map((l) => html`<p>${l ? md(l) : html`&nbsp;`}</p>`)) })}` }),
     ],
+  }) };
+}
+
+// the reading log calendars: which three months show (remembered per series while the app is open) and the day picked
+const calAt = new Map();
+function calWire(v) {
+  const c = v.querySelector('.mh-cal');
+  if (!c) return;
+  const ms = [...c.querySelectorAll('.mh-cal-m')];
+  const max = Math.max(0, ms.length - 3);
+  let at = Math.min(calAt.get(c.dataset.id) ?? max, max);
+  const [older, newer] = c.querySelectorAll('.mh-cal-btn');
+  const show = () => { ms.forEach((m, i) => { m.hidden = i < at || i >= at + 3; }); older.disabled = at <= 0; newer.disabled = at >= max; calAt.set(c.dataset.id, at); };
+  c.querySelector('.mh-cal-nav').addEventListener('click', (e) => { const b = e.target.closest('.mh-cal-btn'); if (!b || b.disabled) return; at = Math.max(0, Math.min(max, at + Number(b.dataset.go))); show(); });
+  const txt = c.querySelector('.mh-cal-txt'), edit = c.querySelector('.mh-cal-edit');
+  c.querySelector('.mh-cal-ms').addEventListener('click', (e) => {
+    const d = e.target.closest('.mh-cal-d'); if (!d) return;
+    c.querySelectorAll('.mh-cal-d.sel').forEach((x) => x.classList.remove('sel')); d.classList.add('sel');
+    const n = Number(d.dataset.n); const b = document.createElement('b'); b.textContent = `${n} ${n === 1 ? 'chapter' : 'chapters'}`;
+    txt.replaceChildren(`${fmt.dMMM(d.dataset.d)} · read `, b, ` · ch ${d.dataset.a} → ${d.dataset.b}`);
+    edit.dataset.act = `mh-log-edit:${c.dataset.id}:${d.dataset.d}`;
   });
+  show();
 }

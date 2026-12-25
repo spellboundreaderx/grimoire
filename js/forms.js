@@ -595,6 +595,26 @@ export function chapterForm(m, focusUpTo = false) {
     return form;
   });
 }
+// change or remove one day's session in a manhwa's reading log
+export function chapterEditForm(m, date) {
+  const l = (m.log || []).find((x) => x.date === date); if (!l) return;
+  modal('Change a session', (close) => {
+    const d = textIn(l.date, '', 'date');
+    const n = textIn(String(l.chapters), 'Chapters read', 'number', { min: 1, inputmode: 'numeric' });
+    const del = h('button', { type: 'button', class: 'v-link danger' }, 'Delete');
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, m.title), field('When', d), field('Chapters read', n, 'Sessions on the same day are added together'),
+      h('div', { class: 'v-actions' }, del, h('button', { type: 'submit', class: 'v-go' }, 'Save ☾')));
+    del.addEventListener('click', async () => { if (!(await confirmBox('Delete this session?'))) return; m.log = m.log.filter((x) => x !== l); commit(); close(); toast('Session deleted'); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const c = Math.round(Number(n.value));
+      if (!c || c < 1) return err(form, 'How many chapters?');
+      if (!d.value) return err(form, 'Pick a date.');
+      m.log = m.log.filter((x) => x !== l); addChapters(m, c, d.value); commit(); close(); toast('Session updated ☾');
+    });
+    return form;
+  });
+}
 export function arcForm(m) {
   modal('How did an arc feel?', (close) => {
     const name = textIn('', 'Arc name'); const range = textIn('', 'ch 1–30');

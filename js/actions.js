@@ -1,7 +1,7 @@
 // What the app's own buttons do (add, edit, log, settings…).
 import { lib, commit, book as getBook } from './store.js?v=202612011845';
 import { toast, todayISO } from './util.js?v=202612011845';
-import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
+import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, chapterEditForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
 import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, saleStart, setForm, subsForm, toggleSkip, heartForm } from './forms2.js?v=202612011845';
 import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
@@ -122,6 +122,7 @@ export function act(key) {
       break;
     }
     case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
+    case 'mh-log-edit': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterEditForm(m, a[1]); break; }
     case 'log-chapters': a[0] ? chapterForm(lib().manhwa.find((x) => x.id === a[0])) : pickManhwa(chapterForm); break;
     case 'add-arc': arcForm(lib().manhwa.find((x) => x.id === a[0])); break;
     default: console.warn('no action', key);

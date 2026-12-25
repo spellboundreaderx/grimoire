@@ -5057,3 +5057,33 @@ body.vault-enchanted .manhwa .mh-bk-n { color: var(--pal-8a1c44, #8a1c44); }
 body.vault-enchanted .manhwa a.mh-bk-row u { background: linear-gradient(90deg, var(--pal-c97a9a, #c97a9a), var(--pal-8a1c44, #8a1c44)); }
 .manhwa a.mh-bk-row small { text-align: right; color: var(--mh-soft); }
 @media (max-width: 760px) { .manhwa .mh-bk { grid-template-columns: 1fr; } }
+/* ---------- manhwa: the reading log as calendars (three months at a time) ---------- */
+.manhwa .mh-cal-nav { display: flex; justify-content: space-between; margin: 0 0 8px; }
+.manhwa .mh-cal-btn { padding: 2px 12px; border-radius: 99px; border: 1px solid var(--mh-line); background: none; color: var(--mh-soft); font: 12px var(--mh-ui); cursor: pointer; }
+.manhwa .mh-cal-btn:hover:not(:disabled) { color: var(--mh-pink); border-color: var(--mh-pink); }
+.manhwa .mh-cal-btn:disabled { opacity: .35; cursor: default; }
+.manhwa .mh-cal-ms { display: flex; flex-wrap: wrap; gap: 20px 44px; }
+.manhwa .mh-cal-m[hidden] { display: none; }
+@media (max-width: 760px) { .manhwa .mh-cal-ms { grid-template-columns: 1fr; } }
+.manhwa .mh-cal-h { margin-bottom: 6px; font: 600 19px var(--mh-hand); color: var(--mh-pink-2); }
+body.vault-enchanted .manhwa .mh-cal-h { color: var(--pal-8a1c44, #8a1c44); }
+.manhwa .mh-cal-h small { margin-left: 6px; font: 11px var(--mh-ui); color: var(--mh-soft); }
+.manhwa .mh-cal-g { display: grid; grid-template-columns: repeat(7, 30px); gap: 4px; }
+.manhwa .mh-cal-g > b { font: 600 10px var(--mh-ui); color: var(--mh-soft); text-align: center; opacity: .7; }
+.manhwa .mh-cal-g > i, .manhwa .mh-cal-d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; font: 10.5px/1 var(--mh-ui); font-style: normal; color: var(--mh-soft); background: rgba(201, 184, 245, .08); }
+body.vault-enchanted .manhwa .mh-cal-g > i { background: color-mix(in srgb, var(--acc) 6%, #fff); }
+.manhwa .mh-cal-g > i.e { background: none; }
+.manhwa .mh-cal-g > i.t { box-shadow: inset 0 0 0 1px var(--mh-pink); }
+.manhwa .mh-cal-d { padding: 0; border: 0; cursor: pointer; font-weight: 600; }
+.manhwa .mh-cal-d.l1 { background: #7a4fb8; color: #fff; } .manhwa .mh-cal-d.l2 { background: #c46bb8; color: #fff; } .manhwa .mh-cal-d.l3 { background: var(--mh-pink); color: #2b1650; }
+body.vault-enchanted .manhwa .mh-cal-d.l1 { background: var(--pal-ecc3d3, #ecc3d3); color: var(--pal-45142c, #45142c); }
+body.vault-enchanted .manhwa .mh-cal-d.l2 { background: var(--pal-c97a9a, #c97a9a); color: #fff; }
+body.vault-enchanted .manhwa .mh-cal-d.l3 { background: var(--pal-8a1c44, #8a1c44); color: #fff; }
+.manhwa .mh-cal-d:hover, .manhwa .mh-cal-d.sel { outline: 2px solid var(--mh-pink); outline-offset: 1px; }
+.manhwa .mh-cal-d:focus-visible { outline: 2px solid var(--mh-pink-2); outline-offset: 2px; }
+.manhwa .mh-cal-pick { display: inline-flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 14px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--mh-line); font: 13px var(--mh-ui); color: var(--mh-soft); }
+.manhwa .mh-cal-pick b { font-weight: 600; color: var(--mh-ink); }
+.manhwa .mh-cal-edit { padding: 0; border: 0; background: none; color: var(--mh-pink); font: 13px var(--mh-ui); cursor: pointer; }
+body.vault-enchanted .manhwa .mh-cal-edit { color: var(--pal-b3264f, #b3264f); }
+.manhwa .mh-cal-edit:hover { text-decoration: underline; }
+body.vault-enchanted .manhwa .mh-cal-g > i.e { background: none; }
