@@ -68,6 +68,7 @@ export function act(key) {
     case 'edit-series': seriesForm(a[0]); break;
     case 'recap': recapForm(a[0], idx(a[1])); break;
     case 'char': charForm(a[0], idx(a[1])); break;
+    case 'mh-char': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) charForm(m, idx(a[1])); break; }
     case 'lore': loreForm(a[0], idx(a[1])); break;
     case 'den': denForm(a[0], idx(a[1])); break;
     case 'who': import('./pages/series.js?v=202612011845').then((m) => m.whoGo(a[0], a[1], a[2])); break;

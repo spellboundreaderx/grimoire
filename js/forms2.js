@@ -124,7 +124,9 @@ function relTabs(c) {
   return wrap;
 }
 export function charForm(name, i) {
-  const list = (ser(name).chars = ser(name).chars || []);
+  // name: a series' name, or a manhwa (its cast lives on the manhwa itself)
+  const owner = typeof name === 'object' && name ? name : ser(name);
+  const list = (owner.chars = owner.chars || []);
   const c = i == null ? { name: '', lead: false, powers: [], rels: {}, facts: [], gallery: [], comp: { label: '', items: [] } } : structuredClone(list[i]);
   modal(i == null ? 'A new character' : c.name, (close) => {
     const pic = coverPick(c.pic, null, saveCover);

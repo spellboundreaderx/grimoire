@@ -5,6 +5,7 @@ import { md } from '../parts.js?v=202612011845';
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
+import { wikiOf, hasWiki } from './series.js?v=202612011845';
 import { todayISO, parse, iso, dayMs, fmt, MONTHS, MON, WD, WDL, wdIdx, uniq, by, sum, lc, chaptersOut } from '../rows.js?v=202612011845';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -41,6 +42,19 @@ const LBL = { caught: 'caught up', hiatus: 'on hiatus', tbr: 'to read' };
 // the other manhwa that share a genre or trope (tap a tag on a manhwa's page)
 const alsoWith = (t, id) => all().filter((x) => x.id !== id && [...(x.m.genres || []), ...(x.m.tropes || [])].map(lc).includes(lc(t))).sort(by((x) => x.name));
 
+// the names in "story by" and "art by" (several can be split with a comma, & or /), and their other series
+const splitNames = (s) => uniq(String(s || '').split(/\s*(?:,|&|\/|\band\b)\s*/i).map((x) => x.trim()).filter(Boolean));
+const alsoBy = (n, id) => all().filter((x) => x.id !== id && [...splitNames(x.m.story), ...splitNames(x.m.art)].some((y) => lc(y) === lc(n))).sort(by((x) => x.name));
+
+// the cast: one row each (photo, name, role, a line, tags); tap a row for their full card, the same pop-up as a book series
+function castList(m) {
+  const cs = m.chars || [];
+  const ctx = { name: m.title, chars: cs, dens: [] };
+  const rows = cs.map((c, i) => { const tags = [...(c.lead ? ['Main character'] : []), ...(c.love ? ['Love interest · ' + c.love] : []), ...(c.bonded ? ['Bonded · ' + c.bonded] : [])];
+    return html`<div class="ns-char mh-cr${c.dead ? ' dead' : ''}${hasWiki(c) ? ' tap' : ''}" data-ci="${i}"><button type="button" class="mh-cr-pen" data-act="mh-char:${m.id}:${i}" aria-label="Edit ${c.name}">✎</button><span class="mh-cr-pic">${hasPic(c.pic) ? img(c.pic, html`alt=""`) : html`<i aria-hidden="true">${(c.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</i>`}</span><div class="mh-cr-tx"><b>${c.name}${c.role ? html`<span>${c.role}</span>` : none}</b>${c.desc ? html`<p>${c.desc}</p>` : none}${tags.length || (c.powers || []).length ? html`<div class="mh-cr-tags">${tags.map((t) => html`<span class="p">${t}</span>`)}${(c.powers || []).map((t) => html`<span>${t}</span>`)}</div>` : none}</div>${hasWiki(c) ? wikiOf(c, i, ctx, `Open ${c.name}'s card`) : none}</div>`; });
+  return B.callout('mh-card', { title: 'the cast', meta: 'cast', content: cs.length ? html`<div class="nightshade mh-cast"><div class="mh-cast-sub">tap anyone for their full card</div><div class="mh-cast-list">${rows}</div></div>` : html`<p class="mh-cast-none">No one here yet. Add the cast with ＋ Character at the top.</p>` });
+}
+
 // ---------------------------------------------------------------- dashboard
 export function manhwaDash() {
   const xs = all();
@@ -55,8 +69,21 @@ export function manhwaDash() {
   const readToday = DS.has(tdy);
   const seal = html`<div class="mh-sk-w"><div class="mh-sk${streak ? '' : ' none'}"><b>${streak}</b><span>${streak === 1 ? 'day' : 'days'}</span></div><div class="mh-sk-tx"><span class="mh-sk-h">${streak >= 2 ? 'on a roll ✦' : streak === 1 ? 'a streak begins ✦' : 'start a streak ✦'}</span><small>${streak === 0 ? 'log a chapter today to begin' : readToday ? `read today ✓${best > streak ? ` · best ${best}` : ' · your best yet'}` : `read today to make it ${streak + 1}${best > streak ? ` · best ${best}` : ''}`}</small></div></div>`;
   const live = xs.filter((x) => (x.shelf === 'reading' || x.shelf === 'caught') && x.wd > 0 && !['completed', 'hiatus', 'season break'].includes(x.ps)).sort((a, b) => a.dleft - b.dleft || a.name.localeCompare(b.name));
-  const soonList = html`<div class="mh-soon">${live.map((x) => { const behind = Math.max(0, (x.L || 0) - x.cur); const caught = x.shelf === 'caught' || (x.L > 0 && behind === 0);
-    return html`<div class="mh-soon-r"><div class="mh-when">${x.dleft === 0 ? 'today' : x.dleft === 1 ? 'tomorrow' : WD[x.wd - 1]}<small>${x.dleft === 0 ? 'out today' : x.dleft === 1 ? WD[x.wd - 1] : x.dleft < 7 ? `in ${x.dleft} days` : 'next week'}</small></div><span class="mh-soon-c">${cov(x)}</span><div class="mh-soon-t">${link(x)}<small>${caught ? "you're caught up" : x.L > 0 ? `${behind} ${behind === 1 ? 'chapter' : 'chapters'} to catch up first` : 'add the chapters out to see how far'}</small></div><span class="mh-badge${caught ? ' cu' : ''}">${caught ? 'caught up' : x.L > 0 ? `ch ${x.L + 1}` : 'new ch'}</span></div>`; })}</div>`;
+  const todayI = wdIdx(new Date());
+  const weekStart = addDays(tdy, -todayI);
+  const week = WDL.map((nm, i) => { const ds = addDays(weekStart, i); const on = live.filter((x) => x.wd === i + 1);
+    return html`<div class="mh-wk-d${i === todayI ? ' today' : ''}${i < todayI ? ' past' : ''}"><b>${WD[i]}</b><small>${i === todayI ? 'today' : `${parse(ds).getDate()} ${MON[parse(ds).getMonth()]}`}</small>${on.length ? on.map((x) => { const out = i <= todayI; const unread = Math.max(0, (x.L || 0) - x.cur);
+      return html`<a class="internal-link mh-wk-s" href="${L.manhwa(x.m)}"><span class="mh-wk-c">${cov(x) || html`<i>✦</i>`}</span><span class="mh-wk-t">${x.name}</span>${out ? (unread > 0 ? html`<span class="mh-wk-new">new · ${unread} unread</span>` : html`<span class="mh-wk-ok">read ✓</span>`) : none}</a>`; }) : html`<span class="mh-wk-none">nothing out</span>`}</div>`; });
+  const weekCard = html`<div class="mh-wk">${week}</div>`;
+  // the backlog: every chapter out that you haven't read (series you're reading or caught up on), and how long it'll take
+  const back = xs.filter((x) => (x.shelf === 'reading' || x.shelf === 'caught') && x.L > x.cur).map((x) => ({ x, n: x.L - x.cur })).sort((a, b) => b.n - a.n || a.x.name.localeCompare(b.x.name));
+  const backN = sum(back.map((b) => b.n));
+  const paceAll = sum(xs.filter((x) => x.shelf === 'reading' || x.shelf === 'caught').map((x) => x.pace));
+  const wks = paceAll > 0 ? backN / paceAll : 0;
+  const backTxt = backN === 0 ? "you're caught up on everything ✦" : paceAll > 0 ? `about ${wks < 1 ? `${Math.max(1, Math.round(wks * 7))} ${Math.round(wks * 7) === 1 ? 'day' : 'days'}` : `${Math.round(wks)} ${Math.round(wks) === 1 ? 'week' : 'weeks'}`} at your usual ~${Math.round(paceAll)} a week` : 'log a few sessions and an estimate will appear';
+  const outWk = live.filter((x) => x.wd - 1 <= todayI).length;
+  const mxB = Math.max(1, ...back.map((b) => b.n));
+  const backCard = html`<div class="mh-bk"><div class="mh-bk-l"><div class="mh-bk-n">${backN}<small>${backN === 1 ? 'chapter' : 'chapters'} to catch up on</small></div><div class="mh-bk-s">${backTxt}${outWk ? ` · ${outWk} ${outWk === 1 ? 'series has' : 'series have'} had a new chapter this week` : ''}</div></div>${back.length ? html`<div class="mh-bk-r">${back.slice(0, 5).map((b) => html`<a class="internal-link mh-bk-row" href="${L.manhwa(b.x.m)}"><span>${b.x.name}</span><i><u data-s="width:${Math.round((b.n / mxB) * 100)}%"></u></i><small>${b.n} ch</small></a>`)}</div>` : none}</div>`;
   const reading = xs.filter((x) => x.shelf === 'reading').sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
   const wall = B.table(['c', 'i', 't'], reading.map((x) => [cov(x), html`${x.m.fave ? html`<span class="mh-fv"></span>` : none}<div class="mh-under"><b>ch ${x.cur}${x.L > 0 ? ` / ${x.L}` : ''}</b>${x.L > 0 ? html`<i><u data-s="width:${Math.min(100, Math.round((x.cur / Math.max(x.L, 1)) * 100))}%"></u></i><span>${x.L - x.cur} chapters to go</span>` : html`<span>add latest chapter to see how far</span>`}<span class="mh-quick">${[1, 5, 10].map((n) => html`<button type="button" data-act="mh-add:${x.id}:${n}" aria-label="Add ${n} ${n === 1 ? 'chapter' : 'chapters'} to ${x.name}">+${n}</button>`)}<button type="button" class="mh-upto" data-act="mh-upto:${x.id}">up to…</button></span></div>`, link(x)]));
   const faves = xs.filter((x) => x.m.fave).sort((a, b) => (Number(b.m.rating) || 0) - (Number(a.m.rating) || 0) || a.name.localeCompare(b.name));
@@ -87,8 +114,9 @@ export function manhwaDash() {
     blocks: [
       B.table([' '], [[head]]),
       B.callout('mh-go', { title: html`<a class="internal-link" href="#/manhwa/shelf">open the collection</a>` }),
-      ...(live.length ? [B.callout('mh-card', { title: 'coming up', content: soonList })] : []),
+      ...(live.length ? [B.callout('mh-card', { title: 'this week', meta: 'week', content: weekCard })] : []),
       B.callout('mh-wall', { title: 'reading right now', content: wall }),
+      B.callout('mh-card', { title: 'the backlog', meta: 'backlog', content: backCard }),
       B.callout('mh-pair', { content: html`${B.callout('mh-list', { title: ttl('caught up', xs.filter((x) => x.shelf === 'caught').length), meta: 'caught', content: cards(xs.filter((x) => x.shelf === 'caught'), (x) => (x.wd > 0 ? `new chapter ${WDL[x.wd - 1]}` : `on ch ${x.cur}`), (x) => (x.wd > 0 ? WD[x.wd - 1] : ''), ['✓', 'nothing caught up yet']), wrap: false })}${B.callout('mh-list', { title: ttl('on hiatus', xs.filter((x) => x.shelf === 'hiatus').length), meta: 'hiatus', content: cards(xs.filter((x) => x.shelf === 'hiatus'), (x) => `paused at ch ${x.cur}`, () => '', ['☾', 'nothing paused right now']), wrap: false })}${B.callout('mh-list', { title: ttl('favourites', faves.length), meta: 'fave', content: cards(faves, (x) => `ch ${x.cur} · ${LBL[x.shelf] || x.shelf || ''}`, (x) => (x.m.rating ? `${x.m.rating}/10` : ''), ['♥', 'no favourites yet']), wrap: false })}` }),
       B.callout('mh-card', { title: 'tracker', content: B.table([' '], [[trk]]) }),
     ],
@@ -130,7 +158,10 @@ export function manhwaPage(id) {
   if (!m0) return note({ cls: 'manhwa', blocks: [B.div(html`<div class="mh-head"><div class="mh-right"><div class="mh-title">Not found</div></div></div>`)] });
   const x = M(m0); const m = m0;
   const ord = (i) => (i === 0 ? '1st' : i === 1 ? '2nd' : i === 2 ? '3rd' : `${i + 1}th`);
-  const credits = [m.story && html`story by <b>${m.story}</b>`, m.art && html`art by <b>${m.art}</b>`, m.platform].filter(Boolean);
+  // story by / art by: each name opens a drawer of their other series (like the genre and trope tags do)
+  const credBy = (role, names) => join(splitNames(names).map((n) => { const also = alsoBy(n, m.id);
+    return html`<details class="mh-tagd mh-credd" name="mh-tag"><summary class="mh-cred">${n}</summary><div class="mh-also"><div class="mh-also-h">more by ${n}</div>${also.length ? html`<div class="mh-also-row">${also.map((y) => html`<a class="internal-link mh-also-bk" href="${L.manhwa(y.m)}"><span class="mh-also-c">${hasPic(y.m.cover) ? img(y.m.cover, html`alt=""`) : html`<i>✦</i>`}</span><span class="mh-also-t">${y.name}</span><small class="mh-also-s">${LBL[y.shelf] || y.shelf}</small></a>`)}</div>` : html`<div class="mh-also-none">no other series by ${n} yet</div>`}</div></details>`; }), ' & ');
+  const credits = [m.story && html`story by ${credBy('story', m.story)}`, m.art && html`art by ${credBy('art', m.art)}`, m.platform].filter(Boolean);
   const meta = [x.R.length ? `started ${fmt.dMMMMy(x.R[x.nR - 1].start)}` : '', x.nR > 1 ? `read ${x.nR - 1} time${x.nR > 2 ? 's' : ''} before` : '', m.updateDay ? `new chapters on ${m.updateDay}s` : ''].filter(Boolean).join(' · ');
   const head = html`<div class="mh-head"><div class="mh-left"><div class="mh-pol${m.fave ? ' fave' : ''}"><span class="mh-tape"></span>${hasPic(m.cover) ? img(m.cover, html`alt=""`) : html`<span class="mh-nopic" aria-hidden="true">✦</span>`}<div class="mh-cap">${m.caption || ''}</div></div></div><div class="mh-right"><div class="mh-title">${x.name}</div>${credits.length ? html`<div class="mh-credits">${join(credits, ' · ')}</div>` : none}${m.rating != null && m.rating !== '' ? html`<div class="mh-rate"><div class="mh-stamp"><b>${m.rating}</b>/10</div><span>${m.ratingWords || ''}</span></div>` : none}<div class="mh-shelves">${[['reading', 'reading'], ['caught', 'caught up'], ['hiatus', 'on hiatus'], ['finished', 'finished'], ['dropped', 'dropped'], ['tbr', 'to read']].filter(([k]) => x.shelf === k).map(([k, t]) => html`<span class="s-${k} on">${t}</span>`)}</div>${[...(m.genres || []), ...(m.tropes || [])].length ? html`<div class="mh-tags">${[...(m.genres || []), ...(m.tropes || [])].map((t) => { const also = alsoWith(t, m.id); return html`<details class="mh-tagd" name="mh-tag"><summary class="mh-tag">${t}</summary><div class="mh-also"><div class="mh-also-h">also with ${t}</div>${also.length ? html`<div class="mh-also-row">${also.map((y) => html`<a class="internal-link mh-also-bk" href="${L.manhwa(y.m)}"><span class="mh-also-c">${hasPic(y.m.cover) ? img(y.m.cover, html`alt=""`) : html`<i>✦</i>`}</span><span class="mh-also-t">${y.name}</span></a>`)}</div>` : html`<div class="mh-also-none">no other manhwa with this one yet</div>`}</div></details>`; })}</div>` : none}${meta ? html`<div class="mh-meta">${meta}</div>` : none}<div class="mh-h2 mh-lefth">where I left off</div><div class="mh-sticky">${m.leftOff ? md(m.leftOff) : 'Write where you stopped here.'}</div></div></div>`;
   const latestE = Math.max(x.L, x.cur), behind = Math.max(0, latestE - x.cur);
@@ -150,9 +181,9 @@ export function manhwaPage(id) {
   const MOOD = { loved: 'loved it', cried: 'cried', obsessed: 'obsessed', slow: 'slow', meh: 'meh' };
   return note({
     cls: 'manhwa',
-    actions: [['Edit this series', `edit-manhwa:${m.id}`], ['Log chapters', `log-chapters:${m.id}`], ['Add an arc', `add-arc:${m.id}`]],
+    actions: [['Edit this series', `edit-manhwa:${m.id}`], ['Log chapters', `log-chapters:${m.id}`], ['Add an arc', `add-arc:${m.id}`], ['Add a character', `mh-char:${m.id}`]],
     blocks: [
-      B.div(head), B.table([' '], [[row]]),
+      B.div(head), B.table([' '], [[row]]), castList(m),
       B.callout('mh-log', { title: 'reading log', fold: '-', content: B.table([' '], [[logview]]) }),
       B.callout('mh-pair', { content: html`${B.callout('mh-arcs', { title: 'how each arc felt', wrap: false, content: arcs.length ? html`<ul>${arcs.map((a) => html`<li>${a.name} ${a.range ? html`<small>${a.range}</small>` : none} <span class="${a.mood || 'loved'}">${a.word || MOOD[a.mood] || a.mood}</span></li>`)}</ul>` : html`<p>Add an arc with ＋ Arc.</p>` })}${B.callout('mh-notes', { title: 'notes', wrap: false, content: join(String(m.notes || 'Write anything here.').split('\n').map((l) => html`<p>${l ? md(l) : html`&nbsp;`}</p>`)) })}` }),
     ],
