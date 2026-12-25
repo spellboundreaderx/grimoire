@@ -521,7 +521,7 @@ export function manhwaForm(existing) {
   const m = existing ? structuredClone(existing) : { id: uid(), shelf: 'reading', reads: [{ start: todayISO(), end: '' }], log: [], arcs: [], genres: [], tropes: [], pubStatus: 'ongoing', created: todayISO() };
   modal(existing ? 'Edit this series' : 'A new manhwa', (close) => {
     const f = {
-      title: textIn(m.title, 'Series title'), story: textIn(m.story, 'Story by'), art: textIn(m.art, 'Art by'), platform: textIn(m.platform, 'Webtoon, Tapas…'),
+      title: textIn(m.title, 'Series title'), story: tagInput(creatorsOf(m.story), allCreators(), 'Story by · Enter after each name'), art: tagInput(creatorsOf(m.art), allCreators(), 'Art by · Enter after each name'), platform: textIn(m.platform, 'Webtoon, Tapas…'),
       cover: coverPick(m.cover, null, saveCover), caption: textIn(m.caption, 'my comfort chaos'),
       shelf: chips(MH_SHELVES, m.shelf), rating: textIn(m.rating ?? '', 'out of 10', 'number', { min: 0, max: 10, step: '0.5' }), ratingWords: textIn(m.ratingWords, 'so good it hurts'),
       fave: chips([['yes', '♥ Favourite']], m.fave ? ['yes'] : [], true),
@@ -544,7 +544,7 @@ export function manhwaForm(existing) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!f.title.value.trim()) return err(form, 'Give it a title first.');
-      Object.assign(m, { title: f.title.value.trim(), story: f.story.value.trim(), art: f.art.value.trim(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
+      Object.assign(m, { title: f.title.value.trim(), story: f.story.get(), art: f.art.get(), platform: f.platform.value.trim(), cover: f.cover.get(), caption: f.caption.value.trim(),
         shelf: f.shelf.get(), rating: f.rating.value === '' ? null : Math.min(10, Math.max(0, Number(f.rating.value))), ratingWords: f.ratingWords.value.trim(), fave: f.fave.get().length > 0, faveOn: f.fave.get().length > 0 ? (m.faveOn || (m.fave ? '' : todayISO())) : '',   // faveOn: when it became a fave (for the archive's "new fave")
         pubStatus: f.pub.get(), updateDay: f.day.value, latestChapter: f.latest.value === '' ? null : Number(f.latest.value), latestAsOf: todayISO(), genres: f.genres.get(), tropes: f.tropes.get(), leftOff: f.leftOff.value, notes: f.notes.value });
       { const rs = (m.reads || []).filter((r) => r.start); const r = rs[rs.length - 1] || (m.reads = [...(m.reads || []), { start: (m.log || []).map((l) => l.date).filter(Boolean).sort()[0] || todayISO(), end: '' }], m.reads[m.reads.length - 1]); const v = f.onCh.value === '' ? 0 : Math.max(0, Math.round(Number(f.onCh.value)) || 0); if (v) r.before = v; else delete r.before; }
@@ -596,6 +596,9 @@ export function chapterForm(m, focusUpTo = false) {
   });
 }
 // change or remove one day's session in a manhwa's reading log
+// story by / art by: a list of names (older series kept one line of text; a comma there still means two people)
+export const creatorsOf = (v) => (Array.isArray(v) ? v : String(v || '').split(',')).map((x) => String(x).trim()).filter(Boolean);
+const allCreators = () => [...new Set(lib().manhwa.flatMap((x) => [...creatorsOf(x.story), ...creatorsOf(x.art)]))].sort((a, b) => a.localeCompare(b));
 export function chapterEditForm(m, date) {
   const l = (m.log || []).find((x) => x.date === date); if (!l) return;
   modal('Change a session', (close) => {
