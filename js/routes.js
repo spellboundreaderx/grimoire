@@ -26,14 +26,14 @@ export function route() {
     case 'faves': return shelfPage('fave');
     case 'trash': return shelfPage('dnf');
     case 'audiobooks': return shelfPage('audio');
-    case 'bindings': return shelfPage('bindings', a);
+    case 'bindings': return shelfPage('bindings', a, c);
     case 'book': return bookPage(a);
     case 'authors': return pinned(authorsPage(), 'authors');
     case 'author': return authorPage(a);
     case 'genres': return pinned(tagDash(false), 'tags');
     case 'tropes': return pinned(tagDash(true), 'tags');
-    case 'genre': return pinned(tagPage(false, a), 'tag');
-    case 'trope': return pinned(tagPage(true, a), 'tag');
+    case 'genre': return pinned(tagPage(false, a, c), 'tag');
+    case 'trope': return pinned(tagPage(true, a, c), 'tag');
     case 'series': return a ? seriesPage(a) : seriesDash();
     case 'upcoming': return upcomingPage();
     case 'archive': return a ? archivePage(a, c) : archiveHub();

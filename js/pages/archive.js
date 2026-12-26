@@ -29,7 +29,7 @@ export function archiveHub() {
 }
 
 // everything one year adds up to
-function yearData(Y) {
+export function yearData(Y) {
   const xs = books().map(R).filter((x) => x.st !== 'trash');
   const reads = [];
   for (const x of xs) x.rgs.forEach((g, i) => { if (g.e && g.e.startsWith(Y) && !(x.st === 'dnf' && i === x.rgs.length - 1)) reads.push({ x, g, first: i === 0 }); });
@@ -175,7 +175,8 @@ export function archivePage(Y, side = '') {
   // pies
   // each donut: the books you finished or DNF'd that year, sorted by what they are. Middle = how many books it covers
   // mid = [number, label] for the middle; by default how many different ones you read
-  const pie = (title, of, label, mid = null, max = 8) => {
+  // go = (value) => where tapping that row leads (the books of that kind read this year), or nothing
+  const pie = (title, of, label, mid = null, max = 8, go = null) => {
     const vals = (x) => uniq((of(x) || []).map((v) => String(v || '').trim()).filter(Boolean));
 
     const list = yb(D).flatMap(vals), prevList = yb(P).flatMap(vals);
@@ -184,7 +185,7 @@ export function archivePage(Y, side = '') {
     const top = [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max);
     const t = sum(top.map((e) => e[1]));
     let s = 0;
-    return html`<div class="card"><div class="ct">${title}</div><div class="sub">change vs ${PY}</div><div class="pie"><div class="dn auto" data-s="--t:${t};--c:${mid ? mid[0] : c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${mid ? mid[1] : label}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); return html`<span data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${k}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
+    return html`<div class="card"><div class="ct">${title}</div><div class="sub">change vs ${PY}</div>${go && top.length ? html`<div class="mz-hint">tap one to see those books</div>` : none}<div class="pie"><div class="dn auto" data-s="--t:${t};--c:${mid ? mid[0] : c.size}"><svg viewBox="0 0 100 100">${top.map(([, n]) => { const el = html`<circle data-s="--n:${n};--s:${s}"></circle>`; s += n; return el; })}</svg><b><small>${mid ? mid[1] : label}</small></b></div><div class="leg auto">${top.map(([k, n]) => { const d = n - (cp.get(k) || 0); const to = go && go(k); return html`<span class="${to ? 'mz-lrow' : ''}" data-tip="${k} ✦ ${n} ${n === 1 ? 'book' : 'books'}">${to ? aLink(to, k, 'mz-lk') : k}<u><i class="lg-n">${n}</i>${t ? Math.round((n / t) * 100) : 0}%<b class="${d >= 0 ? 'p' : 'm'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</b></u></span>`; })}</div></div></div>`;
   };
   // the year's books: the ones you read (finished) and the ones you DNF'd. Never ones still being read
   const yb = (d) => [...d.fins, ...d.dnf.filter((x) => !d.fins.includes(x))];
@@ -195,7 +196,7 @@ export function archivePage(Y, side = '') {
   const fl = (x) => (x.flSeq ? 'Fairyloot · Sub Sequel' : x.flSe || /special/i.test(x.flBox) ? 'Fairyloot · Special Edition' : `Fairyloot · ${x.flBox ? x.flBox + ' ' : ''}Subscription`);
   const got = (x) => x.fmts.map((f) => (/fairyloot/i.test(f) ? fl(x) : f));
   const inSe = yb(D).filter((x) => x.se).length;
-  add('genres', panel(html`<div class="cols four three">${pie('Genres', (x) => x.gs, 'genres')}${pie('Tropes', (x) => x.ts, 'tropes')}${pie('Where I got them', got, 'places')}${pie('Series and standalones', (x) => [kindOf(x)], '', [inSe, inSe === 1 ? 'in a series' : 'in a series'])}${pie('POV', (x) => [x.pov], 'POVs')}${pie('Age', (x) => [x.age], 'ages')}</div>`));
+  add('genres', panel(html`<div class="cols four three">${pie('Genres', (x) => x.gs, 'genres', null, 8, (k) => L.genreY(k, Y))}${pie('Tropes', (x) => x.ts, 'tropes', null, 8, (k) => L.tropeY(k, Y))}${pie('Where I got them', got, 'places', null, 8, (k) => L.bindingsY(/^Fairyloot · Sub Sequel$/.test(k) ? 'Fairyloot (Sub Sequel)' : /^Fairyloot · Special Edition$/.test(k) ? 'Fairyloot (Special Edition)' : /^Fairyloot · /.test(k) ? 'Fairyloot (Subscription)' : k, Y))}${pie('Series and standalones', (x) => [kindOf(x)], '', [inSe, inSe === 1 ? 'in a series' : 'in a series'])}${pie('POV', (x) => [x.pov], 'POVs', null, 8, (k) => L.tropeY(/pov$/i.test(k) ? k : `${k} POV`, Y))}${pie('Age', (x) => [x.age], 'ages', null, 8, (k) => L.genreY(k, Y))}</div>`));
 
   // weekday, stars, spice
   const wk = (d) => WDL.map((_, i) => { const L2 = d.logs.filter((l) => wdIdx(parse(l.date)) === i); return { m: sum(L2.map((l) => l.mins)), p: sum(L2.map((l) => l.pages)), n: uniq(L2.map((l) => l.date.slice(0, 10))).length }; });

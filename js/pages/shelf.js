@@ -148,7 +148,7 @@ function orderWatch(v) {
   }
 }
 
-export function shelfPage(kind = '', fmt = '') {
+export function shelfPage(kind = '', fmt = '', year = '') {
   const bindings = kind === 'bindings' || kind === 'audio';
   const cls = 'bs-page' + (kind === 'tbr' ? ' bs-open-tbr' : kind === 'fave' ? ' bs-open-fave' : kind === 'dnf' ? ' bs-open-dnf' : bindings ? ' bs-bindings' : '');
   return { html: note({
@@ -157,6 +157,8 @@ export function shelfPage(kind = '', fmt = '') {
       ? [searchCallout('The Bindings', 'shelf', 'Search title · author · format'), theShelf({ openFormat: kind === 'audio' ? /audio/i : fmt ? new RegExp('^' + fmt.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') : null, bindings: true })]
       : [searchCallout('The Bookshelf', 'shelf', 'Search title · author · series · trope'), zone(), theShelf({ dnf: kind === 'dnf', kind })],
   }), after: (v) => {
+    // from a year's archive (#/bindings/Hardcover/2026): that year is picked too
+    if (bindings && /^\d{4}$/.test(String(year))) { const y = [...v.querySelectorAll('.bs-page .bs details.bs-yr')].find((d) => d.querySelector('summary')?.firstChild?.textContent.trim() === String(year)); if (y) y.open = true; }
     if (bindings) fmtCounts(v);
     // the TBR, Faves and DNF pages open their own pill, so they follow the same rules as tapping it (with a year
     // picked, the vault's page-only rules still cut the shelf into batches and kept a "Load more" with nothing left)
