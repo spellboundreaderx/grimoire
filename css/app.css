@@ -5100,3 +5100,10 @@ html body .bs-page .gt-head:not(#_) { transition: background-color .2s; }
 .witch-archive .leg a.mz-lk::after { content: " ›"; opacity: .6; }
 .witch-archive .leg a.mz-lk::before { content: ""; position: absolute; inset: 0; }
 .witch-archive .leg a.mz-lk:focus-visible { outline: none; text-decoration: underline; }
+/* homepage cards' backs, dark themes: hovering a genre or trope deepens it the same way the shelf and genre/trope page cards do, and the
+   ↺ in the corner no longer flashes as the mouse moves across the tags (the gaps between them belong to the turn-back
+   layer, so crossing one counted as hovering the ↺) */
+html body:not(.vault-enchanted) .witch-dash .wd-fb .wd-ftags a:not(#wd-x):not(#_) { transition: background .15s, color .15s, box-shadow .15s, filter .15s; }
+html body:not(.vault-enchanted) .witch-dash .wd-fb .wd-ftags a:not(.g):not(#wd-x):not(#_):hover { color: #fff !important; background: color-mix(in srgb, var(--wd-s3, #9a7cf0) 62%, #000) !important; box-shadow: 0 0 12px -4px var(--wd-s3, #9a7cf0) !important; border-color: transparent !important; }   /* the same as every other trope pill */
+html body:not(.vault-enchanted) .witch-dash .wd-fb .wd-ftags a.g:not(#wd-x):not(#_):hover { color: #fff !important; background: color-mix(in srgb, var(--vault-paccent, #e873b5) 60%, #000) !important; box-shadow: 0 0 12px -4px var(--vault-paccent, #e873b5) !important; border-color: transparent !important; }   /* the same as every other genre pill */
+html body:not(.vault-enchanted) .witch-dash .wd-fback > summary:not(#_):hover::after { color: var(--vp-17); border-color: var(--vp-177); }
