@@ -120,7 +120,8 @@ function dash(yr, now) {
   const perDay = remaining > 0 ? Math.ceil(remaining / Math.max(1, daysToGo)) : 0;
   const bk = (n) => (n === 1 ? 'book' : 'books');
   const pace = Math.round((nRead / Math.max(1, dayNo)) * yrDays);
-  const tip = html`${remaining > 0 ? (daysToGo < 14 ? html`Read <b>${perDay}</b> a day to reach your goal.<br>` : html`Read <b>${perWeek}</b> a week to reach your goal.<br>`) : html`Goal reached ✦ every extra book is a bonus spell.<br>`}At this pace: <b>${pace}</b> ${bk(pace)} by the end of the year.`;
+  const need = daysToGo < 14 ? perDay : perWeek;
+  const tip = html`${remaining > 0 ? html`You need to read <b>${need}</b> ${bk(need)} per ${daysToGo < 14 ? 'day' : 'week'} to reach your goal.<br>` : html`Goal reached - every extra book is a bonus spell.<br>`}At this pace you will finish the year with <b>${pace}</b> ${bk(pace)}.`;
   const title = lib().settings.title || 'The reading grimoire';
   const stat = (g, v, l, tip) => html`<div class="wd-stat${tip ? ' wd-stip' : ''}"${tip ? html` tabindex="0"` : none}><span class="wd-glyph">${g}</span><span class="wd-val">${v}</span><span class="wd-lbl">${l}</span>${tip ? html`<span class="wd-tipbox wd-tipwide">${tip}</span>` : none}</div>`;
   const listen = lmins > 0 || nAud > 0 ? html`${stat('∿', hmL(lmins), 'Listened')}${stat('♫', nAud, nAud === 1 ? 'Audiobook' : 'Audiobooks')}` : none;
