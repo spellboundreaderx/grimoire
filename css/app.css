@@ -5114,3 +5114,100 @@ html body:not(.vault-enchanted) .witch-dash .wd-fback > summary:not(#_):hover::a
 .up .up-arow.got { opacity: .85; }
 .up .up-arow.got .up-st { margin-left: auto; }
 .up .up-dots:hover::after { content: none !important; }   /* the skips tooltip is now the app's normal hover bubble (data-hint), at a readable size */
+
+/* purse: the three headings always fit their column, even 'Subscriptions' */
+html body div.up-cats > div.up-cat > small:not(#_) { font-size: 12px !important; letter-spacing: .01em !important; }
+.up-cat { padding: 10px 2px 2px; }
+/* a little bigger: the purse notes, the box chips and the skips key */
+html body div.up-cats > div.up-cat > i:not(#_) { font-size: 14.5px !important; }
+html body div.up-srow2 > span > em:not(#_) { font-size: 14px !important; }
+html body div.up-pm > div.up-pcard.up-scard > div.up-skey:not(#_) { font-size: 14.5px !important; }
+html body div.up-pm div.up-srow2:not(#_) { font-size: 17px; }
+
+/* ---- the horizon: a year at a time, "still on its way", and the purse under the calendar ---- */
+.up-cal > .up-ctl { position: absolute; top: 16px; right: 16px; z-index: 12; display: flex; align-items: center; gap: 8px; }
+.up-cal > .up-ctl > .up-pick { position: static; }
+.up-cal > .up-ctl > .up-alm { top: calc(100% + 8px); right: 0; }
+html body .up-yr:not(#_) { position: relative; display: inline-flex !important; flex-wrap: nowrap; white-space: nowrap; overflow: visible; align-items: center; height: 30px; padding: 0 6px; border-radius: 14px; font-family: var(--up-display); color: var(--vp-30);
+  background: linear-gradient(135deg, var(--vp-17), var(--up-blush)); box-shadow: 0 4px 14px -6px rgba(var(--up-violet), .9), inset 0 1px 0 rgba(255,255,255,.4); }
+html body .up-yr .up-yr-a:not(#_) { all: unset; cursor: pointer; padding: 0 7px; font-size: 16px; line-height: 30px; color: inherit; }
+.up-yr .up-yr-a:hover, .up-yr .up-yr-a:focus-visible { opacity: .65; }
+.up-yr .up-yr-a.off { opacity: .3; cursor: default; }
+html body .up-yr-d:not(#_) { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; }
+html body .up-yr-d > summary:not(#_) { display: block; list-style: none; cursor: pointer; padding: 0 4px; font-size: 13px; letter-spacing: .12em; line-height: 30px; }
+.up-yr-d > summary::-webkit-details-marker { display: none; }
+.up-yr-d > summary i { font-style: normal; font-size: 9px; margin-left: 5px; }
+.up-yr-d > summary:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; border-radius: 6px; }
+.up-yr-m { position: absolute; top: calc(100% + 8px); left: 0; z-index: 14; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 210px; padding: 10px;
+  background: linear-gradient(165deg, var(--vp-20), var(--vp-21)); border: 1px solid rgba(var(--up-lav), .55); border-radius: 10px; box-shadow: 0 18px 34px -10px rgba(0,0,0,.85), 0 0 26px -6px var(--vp-73); }
+html body .up-yr-m button:not(#_) { all: unset; cursor: pointer; padding: 5px 0; text-align: center; border-radius: 5px; font-family: var(--up-display); font-size: 14px; letter-spacing: .06em; color: var(--vp-4); }
+.up-yr-m button:hover, .up-yr-m button:focus-visible { background: rgba(var(--up-violet), .28); color: #fff; }
+html body .up-yr-m button.on:not(#_) { color: var(--up-blush); background: rgba(var(--up-pink), .14); }
+/* the right-hand column: the stall, then everything still on its way */
+.up-right { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.up-right > .up-stall { height: auto !important; }
+.up-way .up-arr { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.up-way .up-arr > .up-lb { display: block; margin: 12px 0 2px; text-align: center; }
+.up-way .up-arr > .up-lb:first-child { margin-top: 4px; }
+.up-way .up-arow { display: flex; align-items: center; gap: 10px; text-align: left; }
+.up-way .up-arow .up-rn { flex: 1; min-width: 0; }
+.up-way .up-arow .up-st { margin-left: auto; }
+.up-late { margin-left: auto; padding: 2px 9px; border-radius: 99px; font-size: 13px; white-space: nowrap; color: var(--up-blush); border: 1px solid rgba(var(--up-pink), .6); background: rgba(var(--up-pink), .14); }
+.up-late + .up-here { margin-left: 0 !important; }
+/* the purse runs the full width under the calendar; each subscription box is its own little tile */
+html body .up-left .up-pm:not(#_) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.up-left .up-scard { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: center; }
+.up-left .up-scard > .up-plb, .up-left .up-scard > .up-skey, .up-left .up-scard > .up-soft { grid-column: 1 / -1; }
+html body .up-left .up-scard > .up-srow2:not(#_) { margin: 4px 0; padding: 10px 12px; border: 1px solid rgba(var(--up-lav), .35); border-radius: 12px; }
+@media (max-width: 560px) { .up-left .up-scard { grid-template-columns: minmax(0, 1fr); } .up-cal > .up-ctl { position: static; justify-content: flex-end; margin-bottom: 8px; } }
+/* the year capsule in the light (Enchanted) themes matches the Month button beside it */
+html body.vault-enchanted.vault-enchanted .up-page .up-yr:not(#_) { font-family: "Marcellus", Georgia, serif; color: #fff; background: var(--pal-8a1c44, #8a1c44); box-shadow: none; }
+body.vault-enchanted.vault-enchanted .up-page .up-yr-m { background: var(--pal-fffcfd, #fffcfd); border: 1px solid var(--pal-e3b9ca, #e3b9ca); box-shadow: 0 18px 34px -16px rgba(122, 20, 52, .4); }
+html body.vault-enchanted.vault-enchanted .up-page .up-yr-m button:not(#_) { font-family: "Marcellus", Georgia, serif; color: var(--pal-45142c, #45142c); }
+html body.vault-enchanted.vault-enchanted .up-page .up-yr-m button:not(#_):hover { background: var(--pal-fbe6ee, #fbe6ee); color: var(--pal-8a1c44, #8a1c44); }
+html body.vault-enchanted.vault-enchanted .up-page .up-yr-m button.on:not(#_) { color: #fff; background: var(--pal-8a1c44, #8a1c44); }
+/* the stall and "still on its way" float on the right; the calendar and purse sit beside them, and the
+   By author tiles start under the purse and spread across the full width once the right column ends */
+html body .up-mid:not(#_) { display: block !important; }
+html body .up-mid > .up-right:not(#_) { float: right; width: calc(40% - 9px); margin: 0 0 0 18px; padding-bottom: 14px; }
+html body .up-mid > .up-left:not(#_) { display: block !important; width: auto !important; max-width: none !important; align-content: normal !important; }
+.up-left > .up-cal, .up-left > .up-pz, .up-left > .up-ct:not(.up-auh) { display: flow-root !important; }
+.up-mid::after { content: ""; display: table; clear: both; }
+@container upc (max-width: 900px) {
+  html body .up-mid > .up-right:not(#_) { float: none; width: auto; margin: 0 0 18px; padding-bottom: 0; }
+}
+/* "show all": the first four, then the rest behind a button */
+html body .up-fold > .up-more:not(#_) { all: unset; display: block; cursor: pointer; margin: 10px auto 2px; padding: 5px 14px; width: max-content; border-radius: 99px; border: 1px dashed rgba(var(--up-pink), .6); color: var(--up-blush); font-size: 14px; }
+html body .up-fold > .up-more:not(#_):hover, html body .up-fold > .up-more:not(#_):focus-visible { background: rgba(var(--up-pink), .12); }
+html body .up-fold > .up-more[hidden]:not(#_), html body .up-fold > .up-hid:not(#_) { display: none !important; }
+/* by author tiles */
+.up-auh { display: block; margin: 18px 0 10px; }
+.up-tpills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 14px; }
+html body .up-tpills button:not(#_) { all: unset; cursor: pointer; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(var(--up-lav), .4); font-size: 14px; color: var(--up-blush); }
+.up-tpills button i { font-style: normal; font-size: 12px; opacity: .75; margin-left: 2px; }
+html body .up-tpills button:not(#_):hover, html body .up-tpills button:not(#_):focus-visible { border-color: rgb(var(--up-pink)); }
+html body .up-tpills button.on:not(#_) { background: rgba(var(--up-pink), .22); border-color: rgb(var(--up-pink)); }
+.up-tiles { display: block; text-align: justify; text-align-last: left; word-spacing: 8px; }
+html body .up-tile:not(#_) { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; width: 138px; margin: 0 0 14px; word-spacing: normal; padding: 10px 8px; box-sizing: border-box; border-radius: 10px;
+  background: var(--up-card); border: 1px solid rgba(var(--up-lav), .3); text-decoration: none !important; background-image: none; color: inherit; text-align: center; transition: transform .2s, border-color .2s; }
+html body .up-tile:not(#_):hover, html body .up-tile:not(#_):focus-visible { transform: translateY(-3px); border-color: rgb(var(--up-pink)); outline: none; }
+.up-tile.fv { border-color: rgba(var(--up-pink), .5); }
+.up-tcv { position: relative; width: 70px; height: 104px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(var(--up-pink), .55); background: linear-gradient(160deg, var(--vp-20, #3b2a7a), var(--vp-21, #7a2f63)); display: grid; place-items: center; margin-bottom: 8px; }
+.up-tcv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.up-tfav { position: absolute; top: 3px; right: 4px; font-style: normal; font-size: 12px; color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.7); }
+.up-tt { font-size: 14px; line-height: 1.15; color: var(--up-blush); min-height: 2.3em; }
+.up-tile em { font-style: normal; font-size: 12.5px; color: rgb(var(--up-pink)); }
+.up-tile small { font-style: italic; font-size: 12px; color: var(--up-soft); }
+/* light (Enchanted) themes */
+html body.vault-enchanted.vault-enchanted .up-page .up-tile:not(#_) { background: #fff; border-color: var(--pal-e8a5bd, #e8a5bd); box-shadow: 0 8px 18px -12px rgba(138, 28, 68, .45); }
+html body.vault-enchanted.vault-enchanted .up-page .up-tile.fv:not(#_) { border-color: var(--pal-c97a9a, #c97a9a); }
+body.vault-enchanted.vault-enchanted .up-page .up-tcv { border-color: var(--pal-e8a5bd, #e8a5bd); background: var(--pal-f6d3e0, #f6d3e0); }
+body.vault-enchanted.vault-enchanted .up-page .up-tt { color: var(--pal-45142c, #45142c); }
+body.vault-enchanted.vault-enchanted .up-page .up-tile em { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted.vault-enchanted .up-page .up-tile small { color: var(--pal-c97a9a, #c97a9a); }
+html body.vault-enchanted.vault-enchanted .up-page .up-tpills button:not(#_) { color: var(--pal-8a1c44, #8a1c44); border-color: var(--pal-ecc3d3, #ecc3d3); }
+html body.vault-enchanted.vault-enchanted .up-page .up-tpills button.on:not(#_) { color: #fff; background: var(--pal-8a1c44, #8a1c44); border-color: transparent; }
+html body.vault-enchanted.vault-enchanted .up-page .up-fold > .up-more:not(#_) { color: var(--pal-8a1c44, #8a1c44); border-color: var(--pal-c97a9a, #c97a9a); }
+
+html body.vault-enchanted.vault-enchanted .up-page .up-left .up-scard > .up-srow2:not(#_) { border-color: var(--pal-e8a5bd, #e8a5bd); background: var(--pal-fffcfd, #fffcfd); }
+body.vault-enchanted.vault-enchanted .up-page .up-tfav { color: var(--pal-b3264f, #b3264f); text-shadow: 0 0 3px #fff; }

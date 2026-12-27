@@ -320,7 +320,7 @@ export function subsForm() {
 export function markArrived(kind, a, b) {
   const L = lib(); const e = kind === 'set' ? (L.sets || []).find((x) => x.id === a) : getBook(a)?.editions?.[Number(b)];
   if (!e) return;
-  e.arrived = e.arrived ? '' : todayISO(); e.bought = true; commit(); toast(e.arrived ? 'It’s here ✦' : 'Not arrived yet');
+  if (e.arrived || e.came) { e.arrived = ''; e.came = false; } else e.arrived = todayISO(); e.bought = true; commit(); toast(e.arrived ? 'It’s here ✦' : 'Not arrived yet');
 }
 export function toggleSkip(boxName, month) {
   const L = lib(); L.skips = L.skips || [];

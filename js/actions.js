@@ -80,6 +80,8 @@ export function act(key) {
     case 'arrived-set': markArrived('set', a[0]); break;
     case 'edit-subs': subsForm(); break;
     case 'skip-box': toggleSkip(a[0], a[1]); break;
+    case 'up-au': search.upAu = a[0] === 'all' ? '' : a[0]; rerender(); break;
+    case 'up-year': search.upYear = Number(a[0]) || 0; document.querySelectorAll('details.up-yr-d[open]').forEach((d) => { d.open = false; }); rerender(); break;
     case 'edit-manhwa': manhwaForm(lib().manhwa.find((x) => x.id === a[0])); break;
     case 'mh-add': { // quick taps under a polaroid: add 1, 5 or 10 to today's session
       const m = lib().manhwa.find((x) => x.id === a[0]); const n = Math.round(Number(a[1])); if (!m || ![1, 5, 10].includes(n)) break;
