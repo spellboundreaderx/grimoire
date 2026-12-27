@@ -113,14 +113,14 @@ function dash(yr, now) {
   const pct = goal > 0 ? Math.min(100, Math.round((nRead / goal) * 100)) : 0;
   const behind = goal > 0 ? Math.max(0, Math.round((goal * dayNo) / yrDays) - nRead) : 0;
   const remaining = goal - nRead;
-  // what it takes from here: today still counts, and with under two weeks left a "per week" number is misleading (41
-  // books in 4 days came out as "72 a week"), so it says how many in how many days instead
+  // what it takes from here (today still counts): a week's worth, or a day's once there are under two weeks left
+  // (41 books in the last 5 days is "9 a day", where "a week" gave a meaningless 72)
   const daysToGo = daysLeft + 1;
   const perWeek = remaining > 0 ? Math.ceil((remaining / Math.max(1, daysToGo)) * 7) : 0;
   const perDay = remaining > 0 ? Math.ceil(remaining / Math.max(1, daysToGo)) : 0;
   const bk = (n) => (n === 1 ? 'book' : 'books');
   const pace = Math.round((nRead / Math.max(1, dayNo)) * yrDays);
-  const tip = html`${remaining > 0 ? (daysToGo < 14 ? html`To reach your goal: <b>${remaining}</b> more ${bk(remaining)} ${daysToGo === 1 ? 'today' : html`by the end of the year: <b>${daysToGo}</b> days, counting today`}${perDay > 1 ? html`, about <b>${perDay}</b> a day` : none}.<br>` : html`You need to read <b>${perWeek}</b> ${bk(perWeek)} a week to reach your goal.<br>`) : html`Goal reached - every extra book is a bonus spell.<br>`}At this pace you will finish the year with <b>${pace}</b>${pace === 1 ? ' book' : ' books'}.`;
+  const tip = html`${remaining > 0 ? (daysToGo < 14 ? html`Read <b>${perDay}</b> a day to reach your goal.<br>` : html`Read <b>${perWeek}</b> a week to reach your goal.<br>`) : html`Goal reached ✦ every extra book is a bonus spell.<br>`}At this pace: <b>${pace}</b> ${bk(pace)} by the end of the year.`;
   const title = lib().settings.title || 'The reading grimoire';
   const stat = (g, v, l, tip) => html`<div class="wd-stat${tip ? ' wd-stip' : ''}"${tip ? html` tabindex="0"` : none}><span class="wd-glyph">${g}</span><span class="wd-val">${v}</span><span class="wd-lbl">${l}</span>${tip ? html`<span class="wd-tipbox wd-tipwide">${tip}</span>` : none}</div>`;
   const listen = lmins > 0 || nAud > 0 ? html`${stat('∿', hmL(lmins), 'Listened')}${stat('♫', nAud, nAud === 1 ? 'Audiobook' : 'Audiobooks')}` : none;
