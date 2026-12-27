@@ -56,6 +56,10 @@ function setEntries() {
     return { ...bk, eds: e.fk || e.del ? [e] : [] };
   }).filter((b) => b.eds.length);
 }
+// a bought sale's status: Bought until it arrives, then "Here" with the day
+const gotSt = (x) => (x.got ? html`<span class="up-st sb" data-hint="Arrived ${fmt.dMMM(x.got)}">✓ Here</span>` : html`<span class="up-st sb">Bought</span>`);
+// the quick "it's here" button: which sale it is
+const arrAct = (x) => (String(x.act).startsWith('edit-set:') ? `arrived-set:${String(x.act).slice(9)}` : `arrived-ed:${String(x.act).slice(13)}`);
 function edRow(bk, e, i, act) {
   {
     const sc = e.shop === 'Waterstones' ? 'w' : 'f';
@@ -67,7 +71,7 @@ function edRow(bk, e, i, act) {
     const { ds, de } = deliveryRange(e.delivery || '');
     const cv = e.cover || bk.c;
     return {
-      bk, i, s, sc, b: !!e.bought, del: e.delivery || '', fc: cv, pr, pd: pdRaw || pr, prs: priceS(pr), fk, ft: t.slice(0, 5), ds, de,
+      bk, i, s, sc, b: !!e.bought || !!e.arrived, got: e.arrived || '', del: e.delivery || '', fc: cv, pr, pd: pdRaw || pr, prs: priceS(pr), fk, ft: t.slice(0, 5), ds, de,
       act,
       tyh: ty === 'set' ? html`<span class="up-ty set">Series set${Number(e.count) > 0 ? ` · ${e.count} books` : ''}</span>` : ty.includes('sequel') ? html`<span class="up-ty seq">Sub sequel</span>` : ty.includes('general') ? html`<span class="up-ty gen">General sale</span>` : none,
       kind: sc === 'w' ? 'Waterstones' : ty.includes('sequel') ? 'sub sequel' : 'general',
@@ -92,11 +96,20 @@ export function upcomingPage() {
   const skipsAll = lib().skips || [];
   const now = new Date();
   const curMi = now.getFullYear() * 12 + now.getMonth() + 1;
+  // skips: each box has N a year (4 for Fairyloot). A skip year starts with a skip and lasts 12 months; when it ends,
+  // the next one only starts with your next skip. The start can be set by hand (Subscription boxes), with any skips
+  // used before you tracked them here
   const skips = uniq(subs.map((s) => s.box)).map((bx) => {
+    const sb = subs.find((s) => s.box === bx) || {};
+    const N = sb.skipsPerYear == null || sb.skipsPerYear === '' ? 4 : Math.max(0, Number(sb.skipsPerYear) || 0);
     const ks = skipsAll.filter((k) => k.box === bx).map((k) => mIdx(k.month + '-01')).sort((a, b) => a - b);
-    const w = (ks[0] ?? curMi) + 12 * Math.floor((curMi - (ks[0] ?? curMi)) / 12);
+    const set = /^\d{4}-\d{2}$/.test(sb.skipStart || '') ? mIdx(sb.skipStart + '-01') : null;
+    let w = set ?? (ks.length ? ks[0] : null);
+    while (w != null && w + 12 <= curMi) { const nx = ks.find((k) => k >= w + 12); w = nx ?? null; }
+    if (w == null) return { box: bx, n: N, left: N, reset: '' };
+    const used = ks.filter((k) => k >= w && k < w + 12).length + (w === set ? Math.max(0, Number(sb.skipsBefore) || 0) : 0);
     const r = w + 12;
-    return { box: bx, left: 4 - ks.filter((k) => k >= w && k < w + 12).length, reset: ks.length ? `${MON[(r - 1) % 12]} ${Math.floor((r - 1) / 12)}` : '' };
+    return { box: bx, n: N, left: Math.max(0, N - used), reset: `${MON[(r - 1) % 12]} ${Math.floor((r - 1) / 12)}` };
   });
   const mos = Array.from({ length: 12 }, (_, i) => {
     const md = new Date(now.getFullYear(), now.getMonth() + i, 1);
@@ -107,7 +120,7 @@ export function upcomingPage() {
       ...subs.map((s) => ({ d: Number(s.day) || 1, t: `${s.box} box`, bx: s.box, k: '', p: Number(s.price) || 0, st: skipsAll.some((k) => k.box === s.box && k.month === ym) ? 'skip' : i === 0 && (Number(s.day) || 1) <= now.getDate() ? 'paid' : 'come' })),
       ...fls.filter((e) => e.fk.startsWith(ym)).map((e) => ({ set: !!e.bk.set, d: Number(e.fk.slice(8, 10)), t: e.bk.n, bx: '', k: e.kind, p: e.b ? e.pd : e.pr, st: e.b ? 'paid' : e.fk < tdy ? 'missed' : 'come' })),
     ].sort(by((x) => String(x.d).padStart(2, '0') + '|' + x.t));
-    return { i, ym, mi, lab: `${MONTHS[md.getMonth()]} ${md.getFullYear()}`, sh: `${MON[md.getMonth()]} ${String(md.getFullYear()).slice(2)}`, mname: MONTHS[md.getMonth()], lead: wdIdx(md), dim, ln, arr: eda.filter((x) => x.b && x.ds > 0 && x.ds <= mi && x.de >= mi) };
+    return { i, ym, mi, lab: `${MONTHS[md.getMonth()]} ${md.getFullYear()}`, sh: `${MON[md.getMonth()]} ${String(md.getFullYear()).slice(2)}`, mname: MONTHS[md.getMonth()], lead: wdIdx(md), dim, ln, arr: eda.filter((x) => x.b && !x.got && x.ds > 0 && x.ds <= mi && x.de >= mi), got: eda.filter((x) => x.got && mIdx(x.got) === mi) };
   });
 
   const picker = html`<details class="up-pick"><summary>✦ Month ▾</summary></details><div class="up-alm">${mos.map((mo) => html`<details class="up-mo m${mo.i}" name="up-month"><summary>${mo.sh}${ups.some((x) => x.rk.startsWith(mo.ym)) || fls.some((x) => x.fk.startsWith(mo.ym)) ? html` <i>✦</i>` : none}<b class="up-mbar">${mo.arr.some((x) => x.sc === 'f') ? html`<em class="f"></em>` : none}${mo.arr.some((x) => x.sc === 'w') ? html`<em class="w"></em>` : none}</b></summary></details>`)}</div>`;
@@ -117,7 +130,7 @@ export function upcomingPage() {
     if (!r.length && !f.length) return html`<span class="up-d${k === tdy ? ' today' : ''}">${d}</span>`;
     const dt = parse(k);
     return html`<details class="up-d up-ev${k === tdy ? ' today' : ''}${r.length ? ' rel' : ''}${f.length ? ' fl' : ''}" name="up-pop"><summary>${d}${r.length ? html`<span class="up-th">${hasPic(r[0].c) ? img(r[0].c) : none}</span>` : none}${f.some((x) => x.sc === 'f') ? html`<i class="up-dt"></i>` : none}${f.some((x) => x.sc === 'w') ? html`<i class="up-dt w"></i>` : none}</summary><div class="up-pop"><div class="up-pop-h">${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()]} ${ord(d)} ${mo.lab}<small>click outside to close</small></div>${r.map((x) => html`<div class="up-pb"><div class="up-pc">${hasPic(x.c) ? img(x.c) : html`<span class="up-nocv">✦</span>`}</div><div class="up-pi"><span class="up-ptag rel">Release day</span>${x.ph}${x.pt}${x.pbot}</div></div>`)}${f.map((x) => html`<div class="up-pb"><div class="up-pc ${x.sc}">${hasPic(x.fc) ? img(x.fc) : html`<span class="up-nocv">✦</span>`}</div><div class="up-pi"><span class="up-ptag ${x.sc}">${x.s} sale${x.ft ? ` · ${x.ft}` : ''}${x.prs ? ` · ${x.prs}` : ''}</span>${x.bk.ph}<span class="up-pline">${x.b ? `✓ Bought${x.del ? ` · ships ${x.del}` : ''}` : k < tdy ? 'Missed' : ''}</span>${x.tyh}${x.bk.pt}${x.bk.pbot}<a href="#" class="up-edit" data-act="${x.act}">Edit this sale ✎</a></div></div>`)}</div></details>`;
-  })}</div>${mo.arr.length ? html`<div class="up-arr"><span class="up-lb">Could arrive this month</span>${mo.arr.map((x) => html`<div class="up-arow">${x.rc}<span class="up-rn">${x.bk.ln}<span class="up-shop ${x.sc}">${x.s}</span><small>${x.del}</small></span></div>`)}</div>` : none}</div>`);
+  })}</div>${mo.arr.length || mo.got.length ? html`<div class="up-arr">${mo.arr.length ? html`<span class="up-lb">Could arrive this month</span>${mo.arr.map((x) => html`<div class="up-arow">${x.rc}<span class="up-rn">${x.bk.ln}<span class="up-shop ${x.sc}">${x.s}</span><small>${x.del}</small></span><button type="button" class="up-here" data-act="${arrAct(x)}">✓ It’s here</button></div>`)}` : none}${mo.got.length ? html`<span class="up-lb">Arrived</span>${mo.got.map((x) => html`<div class="up-arow got">${x.rc}<span class="up-rn">${x.bk.ln}<span class="up-shop ${x.sc}">${x.s}</span><small>came ${fmt.dMMM(x.got)}</small></span><span class="up-st sb">✓ Here</span></div>`)}` : none}</div>` : none}</div>`);
 
   const coming = fls.filter((x) => x.fk >= tdy && !x.b);
   const preb = fls.filter((x) => x.fk >= tdy && x.b);
@@ -134,7 +147,7 @@ export function upcomingPage() {
 
   const nx = coming[0];
   const nextHtml = nx ? (() => { const nxd = days(nx.fk); return html`<div class="up-next">${hasPic(nx.fc) ? img(nx.fc, html`class="up-ncv ${nx.sc}"`) : none}<span class="up-lb">Next sale opens ${nxd <= 0 ? 'today' : 'in'}</span>${nxd <= 0 ? none : html`<span class="up-big">${nxd}${nxd === 1 ? ' day' : ' days'}</span>`}<span class="up-nn">${nx.bk.ln}</span>${nx.wsh}${nx.tyh}<span class="up-nmeta"><span>${fmt.dMMM(nx.fk)}${nx.ft ? ` · ${nx.ft}` : ''}</span>${nx.prs ? html`<span class="pr">${nx.prs}</span>` : none}${nx.bk.age ? html`<span>${nx.bk.age}</span>` : none}</span><a href="#" class="up-edit" data-act="${nx.act}">Edit this sale ✎</a></div>`; })() : html`<div class="up-next up-none"><span class="up-soft">No sales on the way yet ✦</span></div>`;
-  const rowsHtml = [...coming.slice(1).map((x) => ({ x, m: '', st: html`<span class="up-st sc">${fmt.dMMM(x.fk)}</span>` })), ...preb.map((x) => ({ x, m: '', st: html`<span class="up-st sb">Bought</span>` })), ...past.map((x) => ({ x, m: x.b ? '' : ' missed', st: x.b ? html`<span class="up-st sb">Bought</span>` : html`<span class="up-st sx">Missed</span>` }))]
+  const rowsHtml = [...coming.slice(1).map((x) => ({ x, m: '', st: html`<span class="up-st sc">${fmt.dMMM(x.fk)}</span>` })), ...preb.map((x) => ({ x, m: '', st: gotSt(x) })), ...past.map((x) => ({ x, m: x.b ? '' : ' missed', st: x.b ? gotSt(x) : html`<span class="up-st sx">Missed</span>` }))]
     .map((r) => html`<div class="up-row${r.m}" data-act="${r.x.act}">${r.x.rc}<span class="up-rn">${r.x.bk.ln}${r.x.wsh}${r.x.tyh}</span>${r.x.prs ? html`<span class="up-price ${r.x.sc}">${r.x.prs}</span>` : none}${r.st}</div>`);
 
   const m0 = mos[0].ln.filter((x) => x.k !== '');
@@ -150,7 +163,7 @@ export function upcomingPage() {
     const counted = (L2, noun) => { const ns = L2.filter((x) => x.set).length, nb = L2.length - ns; const w = (n, s) => `${n} ${n === 1 ? s : s + 's'}`; return [nb ? w(nb, noun) : '', ns ? w(ns, 'set') : ''].filter(Boolean).join(' · '); };
     const cat = (cls, name, L2, noun) => html`<div class="up-cat ${cls}"><small>${name}</small><b>${L2.length ? money(tot(L2)) : '—'}</b><i>${L2.length ? `${money(tot(L2.filter((x) => x.st === 'paid')))} spent · ${counted(L2, noun)}` : 'none this month'}</i></div>`;
     const boxes = sel((x) => x.k === '');
-    return html`<div class="up-pm g${mo.i}"><div class="up-pcard"><div class="up-plb">✦ ${mo.mname} purse ✦</div><div class="up-pbig"><span><b>${money(tot(sel(live)))}</b><small>estimate</small></span><span class="sp"><b>${money(tot(paid))}</b><small>spent</small></span></div><div class="up-cats">${cat('s', 'Subscriptions', S, 'box')}${cat('g', 'General', G, 'book')}${cat('q', 'Sub sequels', Q, 'book')}</div>${paid.length ? html`<details class="up-bdp"><summary>✦ Breakdown</summary><div class="up-pop"><div class="up-pop-h">${mo.lab} · spent<small>click outside to close</small></div><div class="up-bdl"><div class="up-th2">Paid</div>${paid.map((x) => html`<div class="up-tr ${x.st}"><span><em>${ord(x.d)}</em>${x.t}${x.k ? html` <small>${x.k}</small>` : none}</span><b>${money(x.p)}</b></div>`)}<div class="up-bdt"><span>Total</span><b>${money(tot(paid))}</b></div></div></div></details>` : none}</div><div class="up-pcard up-scard"><div class="up-plb">✦ Subscriptions ✦</div>${boxes.length ? html`${boxes.map((x) => { const k = skips.find((s) => s.box === x.bx) || { left: 4, reset: '' }; return html`<div class="up-srow2" data-act="skip-box:${enc(x.bx)}:${mo.ym}"><span>${x.bx} <em class="${x.st}">${ord(x.d)} · ${x.st === 'paid' ? 'paid' : x.st === 'skip' ? 'skipped' : 'due'}</em></span><span class="up-dots" data-tip="${k.left} of 4 skips left${k.reset ? ` · resets ${k.reset}` : ''}">${[1, 2, 3, 4].map((n) => (n <= 4 - k.left ? html`<i class="u"></i>` : html`<i></i>`))}</span></div>`; })}<div class="up-skey">○ skip left · ● skip used</div>` : html`<span class="up-soft">No boxes listed for this month</span>`}</div></div>`;
+    return html`<div class="up-pm g${mo.i}"><div class="up-pcard"><div class="up-plb">✦ ${mo.mname} purse ✦</div><div class="up-pbig"><span><b>${money(tot(sel(live)))}</b><small>estimate</small></span><span class="sp"><b>${money(tot(paid))}</b><small>spent</small></span></div><div class="up-cats">${cat('s', 'Subscriptions', S, 'box')}${cat('g', 'General', G, 'book')}${cat('q', 'Sub sequels', Q, 'book')}</div>${paid.length ? html`<details class="up-bdp"><summary>✦ Breakdown</summary><div class="up-pop"><div class="up-pop-h">${mo.lab} · spent<small>click outside to close</small></div><div class="up-bdl"><div class="up-th2">Paid</div>${paid.map((x) => html`<div class="up-tr ${x.st}"><span><em>${ord(x.d)}</em>${x.t}${x.k ? html` <small>${x.k}</small>` : none}</span><b>${money(x.p)}</b></div>`)}<div class="up-bdt"><span>Total</span><b>${money(tot(paid))}</b></div></div></div></details>` : none}</div><div class="up-pcard up-scard"><div class="up-plb">✦ Subscriptions ✦</div>${boxes.length ? html`${boxes.map((x) => { const k = skips.find((s) => s.box === x.bx) || { n: 4, left: 4, reset: '' }; return html`<div class="up-srow2" data-act="skip-box:${enc(x.bx)}:${mo.ym}"><span>${x.bx} <em class="${x.st}">${ord(x.d)} · ${x.st === 'paid' ? 'paid' : x.st === 'skip' ? 'skipped' : 'due'}</em></span><span class="up-dots" data-hint="${k.left} of ${k.n} skips left${k.reset ? ` · they come back in ${k.reset}` : ''}">${Array.from({ length: k.n }, (_, j) => (j < k.n - k.left ? html`<i class="u"></i>` : html`<i></i>`))}</span></div>`; })}<div class="up-skey">○ skip left · ● skip used</div>` : html`<span class="up-soft">No boxes listed for this month</span>`}</div></div>`;
   })}</div>`;
 
   const page = html`<div class="up"><div class="up-ttl">The horizon</div><div class="up-moons">☾ ✦ ☽</div><div class="up-sub"><b>${fut.length}</b> ${fut.length === 1 ? 'book' : 'books'} on the horizon · <b>${coming.length}</b> ${hasWS ? 'edition' : 'Fairyloot'} ${coming.length === 1 ? 'sale' : 'sales'} coming</div>${parade}<div class="up-mid"><div class="up-left"><div class="up-cal">${picker}${grids}<div class="up-key"><span>▯ Release</span><span><i></i> Fairyloot sale</span>${hasWS ? html`<span><i class="w"></i> Waterstones sale</span>` : none}<span>click a day for details</span></div></div>${purseSec}</div><div class="up-stall"><div class="up-ct">${hasWS ? 'The edition stall' : 'The Fairyloot stall'}</div>${purse}${nextHtml}${rowsHtml}</div></div></div>`;

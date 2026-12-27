@@ -4,7 +4,7 @@ import { h, uid, toast } from './util.js?v=202612011845';
 import { lib, commit, saveCover, book as getBook } from './store.js?v=202612011845';
 import { modal, field, textIn, area, chips, coverPick, confirmBox, tagInput, picStrip, fmtBar, picDot } from './ui.js?v=202612011845';
 import { pickBook } from './forms.js?v=202612011845';
-import { seriesNames } from './rows.js?v=202612011845';
+import { seriesNames, todayISO } from './rows.js?v=202612011845';
 import { ICONS, REL, seriesBooks } from './pages/series.js?v=202612011845';
 
 const err = (form, msg) => { let e = form.querySelector('.v-err'); if (!e) { e = h('div', { class: 'v-err', role: 'alert' }); form.prepend(e); } e.textContent = msg; };
@@ -238,11 +238,12 @@ export function editionForm(bookId, i) {
     const sale = textIn(e0.sale, '', 'datetime-local'), del2 = textIn(e0.delivery, 'May-July 2027');
     const price = textIn(e0.price ?? '', '£', 'number', { min: 0, step: '0.01' }), paid = textIn(e0.paid ?? '', 'If different', 'number', { min: 0, step: '0.01' });
     const bought = chips([['yes', '✓ Bought it']], e0.bought ? ['yes'] : [], true);
+    const got = textIn(e0.arrived || '', '', 'date');   // the day it actually came
     const cv = textIn(e0.cover?.url || '', 'Link to the edition cover (optional)', 'url');
-    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('Shop', shop), field('Kind', type), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid)), field('', bought), field('Edition cover', cv),
+    const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p' }, b.title), field('Shop', shop), field('Kind', type), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid), field('It arrived', got, 'Leave empty until it comes')), field('', bought), field('Edition cover', cv),
       actions(i == null ? null : async () => { if (await confirmBox('Delete this sale?')) { b.editions.splice(Number(i), 1); commit(); close(); } }, 'Save ✦'));
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!sale.value && !del2.value.trim()) return err(form, 'Add when the sale opens or when it ships.');
-      const n = { ...e0, shop: shop.get(), type: type.get(), sale: sale.value, delivery: del2.value.trim(), price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0, cover: cv.value ? { url: cv.value } : null };
+      const n = { ...e0, shop: shop.get(), type: type.get(), sale: sale.value, delivery: del2.value.trim(), price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0 || !!got.value, arrived: got.value || '', cover: cv.value ? { url: cv.value } : null };
       if (i == null) b.editions.push(n); else b.editions[Number(i)] = n; commit(); close(); toast('Saved ✦'); });
     return form;
   }, { wide: true });
@@ -273,11 +274,12 @@ export function setForm(id) {
     const sale = textIn(e0.sale, '', 'datetime-local'), del2 = textIn(e0.delivery, 'March-May 2027');
     const price = textIn(e0.price ?? '', '£', 'number', { min: 0, step: '0.01' }), paid = textIn(e0.paid ?? '', 'If different', 'number', { min: 0, step: '0.01' });
     const bought = chips([['yes', '✓ Bought it']], e0.bought ? ['yes'] : [], true);
+    const got = textIn(e0.arrived || '', '', 'date');   // the day it actually came
     const cv = textIn(e0.cover?.url || '', 'Link to the set\'s cover picture (optional)', 'url');
     const form = h('form', { class: 'v-form', novalidate: true },
       h('datalist', { id: 'v-setnames' }, names.map((n) => h('option', { value: n }))),
       field('Name of the set', name), h('div', { class: 'v-grid2' }, field('Author', au), field('Books in the set', cnt)),
-      field('Shop', shop), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid)), field('', bought), field('Set cover', cv),
+      field('Shop', shop), h('div', { class: 'v-grid2' }, field('Sale opens', sale), field('Ships', del2), field('Price', price), field('Paid', paid), field('It arrived', got, 'Leave empty until it comes')), field('', bought), field('Set cover', cv),
       actions(at < 0 ? null : async () => { if (await confirmBox('Delete this sale?')) { L.sets.splice(at, 1); commit(); close(); } }, 'Save ✦'));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -285,7 +287,7 @@ export function setForm(id) {
       if (!sale.value && !del2.value.trim()) return err(form, 'Add when the sale opens or when it ships.');
       const url = cv.value.trim();
       const n = { ...e0, name: name.value.trim(), author: au.value.trim(), count: cnt.value === '' ? null : Math.max(1, Math.round(Number(cnt.value)) || 1), shop: shop.get(), sale: sale.value, delivery: del2.value.trim(),
-        price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0, cover: /^https:\/\//i.test(url) ? { url } : null };
+        price: price.value === '' ? null : Number(price.value), paid: paid.value === '' ? null : Number(paid.value), bought: bought.get().length > 0 || !!got.value, arrived: got.value || '', cover: /^https:\/\//i.test(url) ? { url } : null };
       if (at < 0) L.sets.push(n); else L.sets[at] = n; commit(); close(); toast('Saved ✦');
     });
     return form;
@@ -301,13 +303,24 @@ export function subsForm() {
       const n = textIn(s.box, 'Fairyloot'); n.oninput = () => (s.box = n.value);
       const d = textIn(s.day ?? '', 'Day of the month', 'number', { min: 1, max: 31 }); d.oninput = () => (s.day = Number(d.value) || 1);
       const p = textIn(s.price ?? '', '£', 'number', { min: 0, step: '0.01' }); p.oninput = () => (s.price = Number(p.value) || 0);
-      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Box', n), field('Paid on day', d), field('Price', p)), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.splice(j, 1); draw(); } }, 'Remove this box'));
-    }), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.push({ box: '', day: 1, price: 0 }); draw(); } }, '+ Add a box'));
+      // skips: how many a year, and when this skip year began (its first skip). A skip year lasts 12 months from its
+      // first skip; the next one starts with the first skip after that. Skips used before you tracked them count too
+      const k = textIn(s.skipsPerYear ?? 4, '4', 'number', { min: 0, max: 12 }); k.oninput = () => (s.skipsPerYear = k.value === '' ? 4 : Math.max(0, Math.round(Number(k.value)) || 0));
+      const st = textIn(s.skipStart ? `${s.skipStart}-01` : '', '', 'date'); Object.defineProperty(s, '_st', { value: st, enumerable: false, configurable: true });
+      const kb = textIn(s.skipsBefore ?? '', '0', 'number', { min: 0, max: 12 }); kb.oninput = () => (s.skipsBefore = Math.max(0, Math.round(Number(kb.value)) || 0));
+      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Box', n), field('Paid on day', d), field('Price', p), field('Skips a year', k), field('First skip of this skip year', st, 'Any day in the month you first skipped; your skips come back 12 months later'), field('Skips used before the app', kb, 'Skips from this skip year you didn’t tap in here')), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.splice(j, 1); draw(); } }, 'Remove this box'));
+    }), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.push({ box: '', day: 1, price: 0, skipsPerYear: 4 }); draw(); } }, '+ Add a box'));
     draw();
     const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p small' }, 'These show in the purse every month. Tap a box in a month on the horizon page to skip that month.'), box, actions(null, 'Save ✦'));
-    form.addEventListener('submit', (e) => { e.preventDefault(); L.subs = subs.filter((s) => s.box.trim()); commit(); close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); subs.forEach((s) => { if (s._st) s.skipStart = s._st.value ? s._st.value.slice(0, 7) : ''; }); L.subs = subs.filter((s) => s.box.trim()).map((s) => ({ ...s })); commit(); close(); });
     return form;
   }, { wide: true });
+}
+// mark a bought sale as arrived today (from the horizon's "could arrive" list)
+export function markArrived(kind, a, b) {
+  const L = lib(); const e = kind === 'set' ? (L.sets || []).find((x) => x.id === a) : getBook(a)?.editions?.[Number(b)];
+  if (!e) return;
+  e.arrived = e.arrived ? '' : todayISO(); e.bought = true; commit(); toast(e.arrived ? 'It’s here ✦' : 'Not arrived yet');
 }
 export function toggleSkip(boxName, month) {
   const L = lib(); L.skips = L.skips || [];
