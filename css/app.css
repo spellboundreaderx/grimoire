@@ -5211,3 +5211,7 @@ html body.vault-enchanted.vault-enchanted .up-page .up-fold > .up-more:not(#_) {
 
 html body.vault-enchanted.vault-enchanted .up-page .up-left .up-scard > .up-srow2:not(#_) { border-color: var(--pal-e8a5bd, #e8a5bd); background: var(--pal-fffcfd, #fffcfd); }
 body.vault-enchanted.vault-enchanted .up-page .up-tfav { color: var(--pal-b3264f, #b3264f); text-shadow: 0 0 3px #fff; }
+
+/* the tile text sits centred (the row of tiles is justified, the text inside them isn't) */
+html body .up-tile:not(#_), html body .up-tile:not(#_) > * { text-align: center; text-align-last: center; }
+.up-tt { width: 100%; }

@@ -209,7 +209,8 @@ export function upcomingPage() {
 
   const coming = fls.filter((x) => x.fk >= tdy && !x.b);
   const preb = fls.filter((x) => x.fk >= tdy && x.b);
-  const past = fls.filter((x) => x.fk < tdy && (tms - parse(x.fk).getTime()) / dayMs <= 120).reverse();
+  // the stall only keeps sales still to come, and ones you bought this month
+  const past = fls.filter((x) => x.fk < tdy && x.b && x.fk.slice(0, 7) === tdy.slice(0, 7)).reverse();
   const days = (k) => Math.round((parse(k).getTime() - tms) / dayMs);
 
   // the parade: soonest release or sale, then the next four
