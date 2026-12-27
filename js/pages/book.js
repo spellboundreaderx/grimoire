@@ -20,7 +20,9 @@ function fmtPill(f, x) {
     const kind = x.flSeq ? (x.flBox ? `Sub Sequel · ${x.flBox}` : 'Sub Sequel') : x.flSe ? 'Special Edition' : x.flBox || 'Subscription';
     // the Bindings file a Fairyloot book under its ribbon, so the link opens that pill (not whatever the format was typed as)
     const filed = x.flSeq ? 'Fairyloot (Sub Sequel)' : x.flSe ? 'Fairyloot (Special Edition)' : 'Fairyloot (Subscription)';
-    return html`<a class="internal-link bc-fmt" href="#/bindings/${encodeURIComponent(filed)}">Fairyloot<small>${kind}</small></a>`;
+    // a subscription book with a Box month says which box it came in when you hover the pill
+    const bm = x.flSub && /^\d{4}-\d{2}$/.test(x.b.boxMonth || '') ? `${x.flBox ? `${x.flBox} box` : 'Box'} · ${MONTHS[Number(x.b.boxMonth.slice(5, 7)) - 1]} ${x.b.boxMonth.slice(0, 4)}` : '';
+    return html`<a class="internal-link bc-fmt" href="#/bindings/${encodeURIComponent(filed)}"${bm ? html` data-hint="${bm}"` : none}>Fairyloot<small>${kind}</small></a>`;
   }
   return html`<a class="internal-link bc-fmt" href="#/bindings/${encodeURIComponent(f.trim())}">${f}</a>`;
 }

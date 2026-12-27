@@ -5,7 +5,7 @@ import { note, B, L } from '../note.js?v=202612011845';
 import { lib } from '../store.js?v=202612011845';
 import { R, books, allLogs, todayISO, parse, iso, dayMs, MONTHS, MON, WD, WDL, wdIdx, daysInYear, uniq, by, sum, avg, r1, num, lc, authorInfo, fmt } from '../rows.js?v=202612011845';
 import { tipLines } from '../rows.js?v=202612011845';
-import { aLink, auLinks, fillPct } from '../parts.js?v=202612011845';
+import { aLink, auLinks, fillPct, stars as starRow } from '../parts.js?v=202612011845';
 import { heatCells } from './dashboard.js?v=202612011845';
 import { moodColour, DNF_WHY } from '../extras.js?v=202612011845';
 import { book as getBook } from '../store.js?v=202612011845';
@@ -29,6 +29,62 @@ export function archiveHub() {
 }
 
 // everything one year adds up to
+// the year's book boxes: what the subscriptions, sub sequels and general sales cost, each box's books
+// month by month (from the Box month on a Fairyloot subscription book), and how they rated
+function boxesPanel(Y) {
+  const y = String(Y), now = new Date(), curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const subs = lib().subs || [], skips = lib().skips || [];
+  const all = books().map(R).filter((x) => x.st !== 'trash');
+  const avgR = (L2) => { const r = L2.filter((x) => x.rt > 0); return r.length ? avg(r.map((x) => x.rt)) : 0; };
+  const isRead = (x) => x.st === 'finished';
+  // which subscription a box book belongs to: the one whose name holds its Fairyloot box ("Romantasy" → "Fairyloot — Romantasy")
+  const subOf = (bx) => { const k = lc(bx).trim(); if (!k) return subs.length === 1 ? subs[0].box : 'Fairyloot'; const s = subs.find((q) => lc(q.box) === k) || subs.find((q) => lc(q.box).includes(k)); return s ? s.box : `Fairyloot — ${bx}`; };
+  const boxBooks = all.filter((x) => x.flSub && /^\d{4}-\d{2}$/.test(x.b.boxMonth || '') && x.b.boxMonth.startsWith(y));
+  const groups = uniq([...boxBooks.map((x) => subOf(x.flBox)), ...skips.filter((k) => (k.month || '').startsWith(y)).map((k) => k.box)]);
+  // money: boxes paid (from the first month there's any sign of that box), and editions bought with a sale that year
+  let subMoney = 0, subCount = 0;
+  for (const s of subs) {
+    const mine = all.filter((x) => x.flSub && x.b.boxMonth && subOf(x.flBox) === s.box).map((x) => x.b.boxMonth);
+    const marks = [...mine, ...skips.filter((k) => k.box === s.box).map((k) => k.month), s.skipStart || ''].filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
+    const from = marks[0] || `${now.getFullYear()}-01`;
+    for (let m = 1; m <= 12; m++) {
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      if (ym < from || ym > curYm || skips.some((k) => k.box === s.box && k.month === ym)) continue;
+      if (ym === curYm && (Number(s.day) || 1) > now.getDate()) continue;
+      subMoney += Number(s.price) || 0; subCount++;
+    }
+  }
+  const money = (v) => `£${(Math.round(v * 100) / 100).toFixed(2)}`;
+  const priceOf = (e) => Number(String(e.paid ?? '').replace(/[^0-9.]/g, '')) || Number(String(e.price ?? '').replace(/[^0-9.]/g, '')) || 0;
+  const eds = [...all.flatMap((x) => (x.b.editions || []).map((e) => ({ e, x }))), ...(lib().sets || []).map((e) => ({ e: { ...e, type: 'set' }, x: null }))]
+    .filter(({ e }) => (e.bought || e.arrived || e.came) && String(e.sale || '').startsWith(y));
+  const seq = eds.filter(({ e }) => lc(e.type).includes('sequel')), gen = eds.filter(({ e }) => !lc(e.type).includes('sequel'));
+  const seqMoney = sum(seq.map(({ e }) => priceOf(e))), genMoney = sum(gen.map(({ e }) => priceOf(e)));
+  if (!groups.length && !eds.length && !subCount) return none;
+  const seqB = uniq(seq.map(({ x }) => x).filter(Boolean)), genB = uniq(gen.map(({ x }) => x).filter(Boolean));
+  const big = (v, l) => html`<div><b>${v}</b><small>${l}</small></div>`;
+  const tile = (l, v, s2) => html`<div class="tile"><div class="l">${l}</div><div class="rv">${v}</div><div class="l">${s2}</div></div>`;
+  const rated = groups.map((g) => ({ g, a: avgR(boxBooks.filter((x) => subOf(x.flBox) === g)) })).filter((q) => q.a > 0).sort((a, b) => b.a - a.a);
+  const everything = uniq([...boxBooks, ...seqB, ...genB]);
+  const rd = (L2) => `${L2.filter(isRead).length} read`;
+  const av = (L2) => (avgR(L2) ? ` · ★${r1(avgR(L2))}` : '');
+  const recs = html`<div class="rec five">${tile('Highest rated box', rated.length ? rated[0].g : '—', rated.length ? `★${r1(rated[0].a)} average` : 'no ratings yet')}${tile('Sub sequels bought', String(seq.length), seqB.length ? `${rd(seqB)}${av(seqB)}` : '')}${tile('General sales', String(gen.length), genB.length ? `${rd(genB)}${av(genB)}` : '')}${tile('Box books', avgR(boxBooks) ? `★${r1(avgR(boxBooks))}` : '—', `${boxBooks.filter(isRead).length} of ${boxBooks.length} read`)}${tile('Everything', avgR(everything) ? `★${r1(avgR(everything))}` : '—', 'boxes, sequels and sales')}</div>`;
+  const rows = groups.map((g) => {
+    const mine = boxBooks.filter((x) => subOf(x.flBox) === g);
+    const sk = skips.filter((k) => k.box === g && (k.month || '').startsWith(y)).length;
+    const a = avgR(mine);
+    const cells = MON.map((mn, i) => {
+      const ym = `${y}-${String(i + 1).padStart(2, '0')}`;
+      const bk = mine.filter((x) => x.b.boxMonth === ym);
+      if (!bk.length && skips.some((k) => k.box === g && k.month === ym)) return html`<div class="wb-m"><span class="wb-c sk">skipped</span><b>${mn}</b></div>`;
+      if (!bk.length) return html`<div class="wb-m"><span class="wb-c none"></span><b>${mn}</b></div>`;
+      return html`${bk.map((x) => html`<a class="internal-link wb-m" href="${L.book(x.b)}"><span class="wb-c${isRead(x) ? ' rd' : ''}">${hasPic(x.cover) ? img(x.cover, html`alt=""`) : html`<i class="wb-nocv">✦</i>`}${isRead(x) ? html`<em>✓</em>` : none}</span><b>${mn}</b><small>${x.name}</small>${isRead(x) && x.rt ? html`<span class="wb-st" data-hint="${x.rt} ★">${starRow(x.rt, 'bs-stars wb-stars')}</span>` : html`<i class="wb-ur">${isRead(x) ? 'read' : 'unread'}</i>`}</a>`)}`;
+    });
+    return html`<div class="wb-sub"><div class="wb-sh"><span class="wb-n">${g}</span><div class="wb-nums"><span><b>${mine.length}</b>${mine.length === 1 ? 'box' : 'boxes'}</span><span><b>${sk}</b>skipped</span><span><b>${mine.filter(isRead).length}/${mine.length}</b>read</span><span><b>${a ? `★${r1(a)}` : '—'}</b>average</span></div></div><div class="wb-strip">${cells}</div></div>`;
+  });
+  return html`<div class="card wa-boxes"><div class="ct">✦ The Book Boxes ✦</div><div class="sub">what ${y} cost, and what came through the door</div><div class="wb-big">${big(money(subMoney + seqMoney + genMoney), 'spent in all')}${big(money(subMoney), `subscriptions · ${subCount} ${subCount === 1 ? 'box' : 'boxes'}`)}${big(money(seqMoney), `sub sequels · ${seq.length}`)}${big(money(genMoney), `general sales · ${gen.length}`)}</div>${recs}${rows}${groups.length ? none : html`<div class="sub wb-hint">Add a Box month to your Fairyloot subscription books to see each box here</div>`}</div>`;
+}
+
 export function yearData(Y) {
   const xs = books().map(R).filter((x) => x.st !== 'trash');
   const reads = [];
@@ -285,9 +341,10 @@ export function archivePage(Y, side = '') {
 <div class="wa-lis-leg"><span><i class="wa-lis-r"></i>read · ${hmL(readM)}</span><span><i class="wa-lis-l"></i>listened · ${hmL(lisM)}</span></div>
 <div class="tiles six">${tile('i-books', '♫', String(audFin.length), audFin.length === 1 ? 'Audiobook finished' : 'Audiobooks finished', audFin.length ? audFin.map((x) => x.name).join('\n') : null, sub(partFin.length ? `+${partFin.length} part-listened` : 'finished by ear'))}${tile('i-pages', '⧖', spdT, 'Usual speed', null, sub(saved > 0 ? `saved you ${hmL(saved)}` : 'at normal speed'))}${tile('i-fave', '❥', topN ? topN[0] : '—', 'Most heard narrator', topN ? `${hmL(topN[1].m)} listened` : 'add narrators on your books', sub(topN ? `${topN[1].b.size} ${topN[1].b.size === 1 ? 'book' : 'books'}` : ''))}${tile('i-busy', '✶', lisM ? WDN[wi] : '—', 'Listened most on', null, sub(lisM ? hmL(wk[wi]) : ''))}${tile('i-mara', '✺', longest ? hmL(longest[1]) : '—', 'Longest listen', null, sub(longest ? fmt.dMMM(longest[0]) : ''))}${tile('i-quick', '✵', quick ? `${quick.n} ${quick.n === 1 ? 'day' : 'days'}` : '—', 'Quickest listen', null, sub(quick ? quick.x.name : 'finish an audiobook'))}</div></div>`));
   }
+  { const bx = boxesPanel(Y); if (bx !== none) add('boxes', panel(bx)); }
   const ORDER = ['arcana', 'listen', 'shelf', 'ends', 'moon', 'rhythm', 'months', 'weekday', 'stars', 'moods', 'crown', 'hall', 'devoured', 'genres', 'series'];
   // J1: a bar that sticks to the top as you scroll, one stop per part of the year's story
-  const GROUPS = [['glance', 'Overview', ['arcana', 'listen']], ['shelf', 'Shelf', ['shelf', 'ends']], ['when', 'Calendar', ['moon', 'rhythm', 'months', 'weekday']], ['stars', 'Star chart', ['stars']], ['moods', 'Moods', ['moods']], ['records', 'Records', ['crown', 'hall', 'devoured']], ['what', 'Genres', ['genres', 'series']]]
+  const GROUPS = [['glance', 'Overview', ['arcana', 'listen']], ['shelf', 'Shelf', ['shelf', 'ends']], ['when', 'Calendar', ['moon', 'rhythm', 'months', 'weekday']], ['stars', 'Star chart', ['stars']], ['moods', 'Moods', ['moods']], ['records', 'Records', ['crown', 'hall', 'devoured']], ['boxes', 'Boxes', ['boxes']], ['what', 'Genres', ['genres', 'series']]]
     .filter(([, , ks]) => ks.some((k) => parts.some((x) => x[0] === k)));
   return { html: note({ cls: 'witch-archive', blocks: jumpBlocks(Y, false, GROUPS, parts) }), after: mixStacks };
 }

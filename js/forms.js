@@ -55,7 +55,8 @@ export function bookForm(existing, preset = {}) {
         const fm = (b.formats || []).join(' ').toLowerCase();
         return fm.includes('sequel') ? 'sequel' : fm.includes('special') || fm.includes('non-sub') ? 'general' : 'sub';
       })()),
-      flBox: textIn(b.flBox || '', 'Young Adult, Adult…', 'text', { list: 'v-flbox-dl' }),
+      flBox: textIn(b.flBox || '', 'Romantasy, Adult…', 'text', { list: 'v-flbox-dl' }),
+      boxMonth: textIn(/^\d{4}-\d{2}$/.test(b.boxMonth || '') ? `${b.boxMonth}-01` : '', '', 'date'),
       bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
       moods: chips(uniq([...moodList(), ...(b.moods || [])]).map((m) => [m, m]), b.moods || [], true, 3),
       dnfWhy: chips(DNF_WHY.map((m) => [m, m]), b.dnfWhy || ''),
@@ -108,7 +109,7 @@ export function bookForm(existing, preset = {}) {
     f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
     // the extra details live in tabs, one short page at a time
     // the Fairyloot ribbon and box only show once a format says Fairyloot (even while you're still typing it)
-    const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill')];
+    const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), field('Box month', f.boxMonth, 'Any day in the month the box came · for subscription books, shown when you hover the format pill')];
     const fmtIn = f.formats.querySelector('input'), fmtBox = f.formats.querySelector('.v-tagbox');
     const isFL = () => /fairyloot/i.test([...fmtBox.querySelectorAll('.bs-tag')].map((t) => t.firstChild?.textContent || '').join(' ') + ' ' + fmtIn.value);
     const showFL = () => { const on = isFL(); for (const r of flRows) r.hidden = !on; };
@@ -140,6 +141,7 @@ export function bookForm(existing, preset = {}) {
     f.status.addEventListener('change', showFor);
 
     const form = h('form', { class: 'v-form', novalidate: true },
+      h('datalist', { id: 'v-flbox-dl' }, uniq([...(lib().subs || []).map((q) => String(q.box || '').replace(/^\s*fairyloot\s*[—–-]\s*/i, '').trim()), ...lib().books.map((x) => (x.flBox || '').trim())].filter(Boolean)).map((x) => h('option', { value: x }))),
       h('datalist', { id: 'v-series-dl' }, Object.keys(lib().series).concat(uniq(lib().books.map((x) => x.series))).map((x) => h('option', { value: x }))),
       h('div', { class: 'v-top' }, f.cover, h('div', { class: 'v-topside' },
         field('Title', f.title), field('Author', f.authors),
@@ -181,7 +183,7 @@ export function bookForm(existing, preset = {}) {
         rating: f.rating.get(), spice: f.spice.get(), fave: f.fave.get().length > 0,
         genres: f.genres.get(), tropes: f.tropes.get(), formats: f.formats.get().map((x) => FORMAT_SUGGEST.find((y) => y.toLowerCase() === x.toLowerCase()) || x), cover: f.cover.get(),
         tagline: f.tagline.value.trim(), age: f.age.value.trim(), pov: f.pov.value.trim(),
-        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: isFL() ? f.flType.get() : (b.flType || ''), flBox: isFL() ? f.flBox.value.trim() : (b.flBox || ''), audioLength: f.alen.get(), narrator: f.narrator.value.trim().slice(0, 120), speed: Math.min(4, Math.max(0, Number(f.speed.value) || 0)) || '', breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
+        summary: f.summary.value, review: f.review.value, editions: eds.filter((x) => x.sale || x.delivery), flType: isFL() ? f.flType.get() : (b.flType || ''), flBox: isFL() ? f.flBox.value.trim() : (b.flBox || ''), boxMonth: isFL() ? (f.flType.get() === 'sub' && f.boxMonth.value ? f.boxMonth.value.slice(0, 7) : '') : (b.boxMonth || ''), audioLength: f.alen.get(), narrator: f.narrator.value.trim().slice(0, 120), speed: Math.min(4, Math.max(0, Number(f.speed.value) || 0)) || '', breakdown: Object.fromEntries(BDK.map(([k], i) => [k, f.bd[i].get()])),
         moods: f.moods.get().slice(0, 3), dnfWhy: st === 'dnf' ? f.dnfWhy.get() : (b.dnfWhy || ''), dnfPage: st === 'dnf' && f.dnfPage.value !== '' ? Number(f.dnfPage.value) : (st === 'dnf' ? null : b.dnfPage ?? null),
       });
       const sn = b.series;

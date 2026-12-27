@@ -5215,3 +5215,46 @@ body.vault-enchanted.vault-enchanted .up-page .up-tfav { color: var(--pal-b3264f
 /* the tile text sits centred (the row of tiles is justified, the text inside them isn't) */
 html body .up-tile:not(#_), html body .up-tile:not(#_) > * { text-align: center; text-align-last: center; }
 .up-tt { width: 100%; }
+
+/* ---- the yearly archive: The Book Boxes ---- */
+.witch-archive .wa-boxes .wb-big { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 18px; }
+.witch-archive .wa-boxes .wb-big > div { text-align: center; padding: 12px 6px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); background: rgba(20, 10, 40, .45); }
+.witch-archive .wa-boxes .wb-big b { display: block; font: 28px var(--f-display, serif); color: color-mix(in srgb, var(--acc) 70%, #fff); }
+.witch-archive .wa-boxes .wb-big small { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--lav)); }
+.witch-archive .wa-boxes .wb-sub { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--acc) 32%, transparent); background: rgba(20, 10, 40, .4); }
+.witch-archive .wa-boxes .wb-sh { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.witch-archive .wa-boxes .wb-n { font: 15px var(--f-display, serif); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+.witch-archive .wa-boxes .wb-nums { display: flex; gap: 26px; text-align: center; }
+.witch-archive .wa-boxes .wb-nums b { display: block; font: 22px var(--f-display, serif); font-weight: 400; line-height: 1.1; color: color-mix(in srgb, var(--acc) 70%, #fff); }
+.witch-archive .wa-boxes .wb-nums span { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--lav)); }
+.witch-archive .wa-boxes .wb-strip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+html body .witch-archive .wa-boxes .wb-m:not(#_) { display: block; min-width: 0; text-align: center; text-decoration: none; background: none; color: inherit; }
+.witch-archive .wa-boxes .wb-m > b { display: block; margin-top: 4px; font: 11px var(--f-display, serif); font-weight: 400; letter-spacing: .1em; color: rgb(var(--lav)); }
+.witch-archive .wa-boxes .wb-m > small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.15; color: #f3e6fb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.witch-archive .wa-boxes .wb-c { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--acc) 60%, transparent); background: linear-gradient(160deg, #3b2a7a, #7a2f63); opacity: .6; }
+.witch-archive .wa-boxes .wb-c.rd { opacity: 1; }
+.witch-archive .wa-boxes .wb-c img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.witch-archive .wa-boxes .wb-c em { position: absolute; top: 3px; right: 4px; font-style: normal; font-size: 11px; color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, .8); }
+.witch-archive .wa-boxes .wb-nocv { font-style: normal; color: rgba(255, 255, 255, .6); }
+.witch-archive .wa-boxes .wb-c.sk, .witch-archive .wa-boxes .wb-c.none { opacity: 1; background: none; border: 1px dashed color-mix(in srgb, var(--acc) 40%, transparent); font-size: 11px; font-style: italic; color: rgb(var(--lav)); }
+.witch-archive .wa-boxes .wb-c.none { opacity: .45; }
+.witch-archive .wa-boxes .wb-st { display: block; font-style: normal; font-size: 11px; letter-spacing: -1px; color: color-mix(in srgb, var(--acc) 70%, #fff); }
+.witch-archive .wa-boxes .wb-ur { display: block; font-size: 11px; color: rgb(var(--lav)); opacity: .75; }
+.witch-archive .wa-boxes .wb-hint { margin-top: 14px; }
+.witch-archive .wa-boxes .rec.five { margin: 4px 0; }
+@media (max-width: 900px) { .witch-archive .wa-boxes .wb-big { grid-template-columns: repeat(2, minmax(0, 1fr)); } .witch-archive .wa-boxes .wb-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* light (Enchanted) themes */
+body.vault-enchanted .witch-archive .wa-boxes .wb-big > div, body.vault-enchanted .witch-archive .wa-boxes .wb-sub { background: #fff; border-color: var(--pal-e8a5bd, #e8a5bd); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-big b, body.vault-enchanted .witch-archive .wa-boxes .wb-nums b, body.vault-enchanted .witch-archive .wa-boxes .wb-st { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-big small, body.vault-enchanted .witch-archive .wa-boxes .wb-nums span, body.vault-enchanted .witch-archive .wa-boxes .wb-m > b, body.vault-enchanted .witch-archive .wa-boxes .wb-ur { color: var(--pal-c97a9a, #c97a9a); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-n { color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-m > small { color: var(--pal-45142c, #45142c); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-c { background: var(--pal-f6d3e0, #f6d3e0); border-color: var(--pal-e8a5bd, #e8a5bd); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-c.sk, body.vault-enchanted .witch-archive .wa-boxes .wb-c.none { background: none; color: var(--pal-c97a9a, #c97a9a); }
+body.vault-enchanted .witch-archive .wa-boxes .wb-c em { color: var(--pal-8a1c44, #8a1c44); text-shadow: 0 0 3px #fff; }
+/* the box books' stars fill to the exact rating (a half, or 4.3) */
+.witch-archive .wa-boxes .wb-st { display: flex; justify-content: center; margin-top: 2px; }
+html body .witch-archive .wa-boxes .wb-stars:not(#_) { display: block; width: calc(1em * 35 / 6); height: 1em; font-size: 11px; margin: 0 auto;
+  background: linear-gradient(90deg, var(--star-rose, #f28cc0) var(--r, 0%), rgba(255, 255, 255, .18) var(--r, 0%)) !important; -webkit-mask-image: var(--star); mask-image: var(--star); -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; }
+html body .witch-archive .wa-boxes .wb-stars:not(#_)::before, html body .witch-archive .wa-boxes .wb-stars:not(#_)::after { content: none !important; }
+html body.vault-enchanted .witch-archive .wa-boxes .wb-stars:not(#_) { background: linear-gradient(90deg, var(--pal-b3264f, #b3264f) var(--r, 0%), var(--pal-efd6e0, #efd6e0) var(--r, 0%)) !important; }
