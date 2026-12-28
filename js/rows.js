@@ -1,6 +1,6 @@
 // What each of your Dataview queries works out from a book's properties,
 // worked out once here so every page reads the same values.
-import { lib } from './store.js?v=202612011845';
+import { lib, commit } from './store.js?v=202612011845';
 
 // ---------------------------------------------------------------- dates
 export const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -154,10 +154,17 @@ export function readOf(R, date) {
 
 // chapters out: the number you last set, plus one for every update day that has come round since (for an ongoing
 // series you're reading or caught up on), so a weekly series moves on by itself on its day
+let asOfSave = false;
 export function chaptersOut(m, today = todayISO()) {
   const Lt = Number(m.latestChapter) || 0;
-  const wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].findIndex((d) => lc(m.updateDay).startsWith(d)) + 1;
-  if (!m.latestAsOf && Lt > 0) m.latestAsOf = today;   // older series: start counting from the first time it's seen
+  const wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].findIndex((d) => lc(m.updateDay).trim().startsWith(d)) + 1;
+  // older series with no "as of" date: count from the last day you read it (or today if you never have), and keep that
+  // date, so it isn't reset to "today" every time the app opens and new chapters never get added
+  if (!m.latestAsOf && Lt > 0) {
+    const last = (m.log || []).map((l) => l.date || '').filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < today).sort().pop();
+    m.latestAsOf = last || today;
+    if (!asOfSave) { asOfSave = true; setTimeout(() => { asOfSave = false; commit(); }, 0); }
+  }
   const asOf = m.latestAsOf || '';
   if (!Lt || !wd || !asOf || asOf >= today || lc(m.pubStatus || 'ongoing') !== 'ongoing' || ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf)) return Lt;
   const n = Math.round((parse(today) - parse(asOf)) / dayMs);   // days after asOf, up to and including today

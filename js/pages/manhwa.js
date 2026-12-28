@@ -23,7 +23,7 @@ export function M(m) {
   const fixed = ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf);
   const shelf = fixed ? m.shelf : Lt > 0 && cur >= Lt ? 'caught' : 'reading';
   const ps = lc(m.pubStatus || 'ongoing');
-  const wd = DAYS.findIndex((d) => lc(m.updateDay).startsWith(d)) + 1;
+  const wd = DAYS.findIndex((d) => lc(m.updateDay).trim().startsWith(d)) + 1;
   const today = new Date();
   const dleft = wd ? (wd - (wdIdx(today) + 1) + 7) % 7 : 0;
   const d28 = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 28));
