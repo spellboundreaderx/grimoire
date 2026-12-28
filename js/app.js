@@ -213,6 +213,8 @@ window.addEventListener('hashchange', () => {
   // (the book page's "Brew more like this" sets it just before it opens the shelf, so that one's kept)
   const SHELF = ['shelf', 'tbr', 'faves', 'trash'];
   if (SHELF.includes(pageOf(lastHash)) && !SHELF.includes(pageOf(location.hash))) delete search.kin;
+  // the authors page always opens sorted by its default (favourites first), whatever you sorted it by last time
+  if (pageOf(lastHash) === 'authors' && pageOf(location.hash) !== 'authors') delete search.authorSort;
   lastHash = null; render();
 });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
