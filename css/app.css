@@ -5258,3 +5258,5 @@ html body .witch-archive .wa-boxes .wb-stars:not(#_) { display: block; width: ca
   background: linear-gradient(90deg, var(--star-rose, #f28cc0) var(--r, 0%), rgba(255, 255, 255, .18) var(--r, 0%)) !important; -webkit-mask-image: var(--star); mask-image: var(--star); -webkit-mask-size: auto 100%; mask-size: auto 100%; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; }
 html body .witch-archive .wa-boxes .wb-stars:not(#_)::before, html body .witch-archive .wa-boxes .wb-stars:not(#_)::after { content: none !important; }
 html body.vault-enchanted .witch-archive .wa-boxes .wb-stars:not(#_) { background: linear-gradient(90deg, var(--pal-b3264f, #b3264f) var(--r, 0%), var(--pal-efd6e0, #efd6e0) var(--r, 0%)) !important; }
+/* the label in the middle of an archive pie stays inside the hole, wrapping to two lines if it's long ("in a series") */
+html body .witch-archive .dn b small:not(#_) { display: block; max-width: 48%; margin-left: auto; margin-right: auto; white-space: normal; text-align: center; line-height: 1.2; letter-spacing: .1em; }
