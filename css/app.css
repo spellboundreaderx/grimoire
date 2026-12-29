@@ -5260,3 +5260,18 @@ html body .witch-archive .wa-boxes .wb-stars:not(#_)::before, html body .witch-a
 html body.vault-enchanted .witch-archive .wa-boxes .wb-stars:not(#_) { background: linear-gradient(90deg, var(--pal-b3264f, #b3264f) var(--r, 0%), var(--pal-efd6e0, #efd6e0) var(--r, 0%)) !important; }
 /* the label in the middle of an archive pie stays inside the hole, wrapping to two lines if it's long ("in a series") */
 html body .witch-archive .dn b small:not(#_) { display: block; max-width: 48%; margin-left: auto; margin-right: auto; white-space: normal; text-align: center; line-height: 1.2; letter-spacing: .1em; }
+/* the week strip: cover + name open the series, the status chip underneath is its own button */
+.manhwa .mh-wk-s { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.manhwa a.mh-wk-a { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none !important; color: var(--mh-ink) !important; }
+.manhwa a.mh-wk-a:hover .mh-wk-t { color: var(--mh-pink) !important; }
+html body .manhwa button.mh-wk-new:not(#_), html body .manhwa button.mh-wk-ok:not(#_) { cursor: pointer; line-height: 1.5; box-shadow: none; transition: transform .15s, filter .15s; }
+html body .manhwa button.mh-wk-ok:not(#_) { background: transparent; }
+html body .manhwa button.mh-wk-new:not(#_):hover, html body .manhwa button.mh-wk-ok:not(#_):hover { transform: translateY(-1px); filter: brightness(1.15); }
+/* next in the stars: from 3 releases they sit two to a row and the prophecy side narrows; past 6, a link to the Horizon */
+html body .witch-dash .wd-duo.wd-duo-wide:not(#_) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.witch-dash .wd-duo.wd-duo-wide::before { left: 33.333%; }
+.witch-dash .wd-nxl.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html body .witch-dash a.wd-nxm.internal-link:not(#_) { display: block; width: max-content; margin: 12px auto 0; padding: 5px 16px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--acc) 60%, transparent); font-size: 14px; text-decoration: none; color: inherit; background: none; transition: background .2s; }
+html body .witch-dash a.wd-nxm.internal-link:not(#_):hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+@container wdc (max-width: 700px) { html body .witch-dash .wd-duo.wd-duo-wide:not(#_) { grid-template-columns: minmax(0, 1fr); } }
+@container wdc (max-width: 1000px) { .witch-dash .wd-nxl.two { grid-template-columns: minmax(0, 1fr); } }

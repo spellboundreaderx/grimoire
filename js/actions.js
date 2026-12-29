@@ -7,6 +7,7 @@ import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
 import { shutBell } from './pages/dashboard.js?v=202612011845';
 import { rerender } from './uistate.js?v=202612011845';
+import { chaptersOut } from './rows.js?v=202612011845';
 
 const idx = (v) => (v === '' || v == null ? null : Number(v));
 function pickManhwa(then) {
@@ -87,6 +88,12 @@ export function act(key) {
       const m = lib().manhwa.find((x) => x.id === a[0]); const n = Math.round(Number(a[1])); if (!m || ![1, 5, 10].includes(n)) break;
       addChapters(m, n); commit();
       toast(`${m.title} · now on ch ${chapterNow(m)} ✦`, () => { const l = m.log.find((x) => x.date === todayISO()); if (l) { l.chapters -= n; if (l.chapters <= 0) m.log = m.log.filter((x) => x !== l); } commit(); });
+      break;
+    }
+    case 'mh-out': { // the week strip: a new chapter is out that the count hasn't picked up yet
+      const m = lib().manhwa.find((x) => x.id === a[0]); if (!m) break;
+      const was = [m.latestChapter, m.latestAsOf]; m.latestChapter = chaptersOut(m) + 1; m.latestAsOf = todayISO(); commit();
+      toast(`${m.title} · ch ${m.latestChapter} is out ✦`, () => { [m.latestChapter, m.latestAsOf] = was; commit(); });
       break;
     }
     case 'mh-upto': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterForm(m, true); break; }

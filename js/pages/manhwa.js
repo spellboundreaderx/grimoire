@@ -73,7 +73,9 @@ export function manhwaDash() {
   const weekStart = addDays(tdy, -todayI);
   const week = WDL.map((nm, i) => { const ds = addDays(weekStart, i); const on = live.filter((x) => x.wd === i + 1);
     return html`<div class="mh-wk-d${i === todayI ? ' today' : ''}${i < todayI ? ' past' : ''}"><b>${WD[i]}</b><small>${i === todayI ? 'today' : `${parse(ds).getDate()} ${MON[parse(ds).getMonth()]}`}</small>${on.length ? on.map((x) => { const out = i <= todayI; const unread = Math.max(0, (x.L || 0) - x.cur);
-      return html`<a class="internal-link mh-wk-s" href="${L.manhwa(x.m)}"><span class="mh-wk-c">${cov(x) || html`<i>✦</i>`}</span><span class="mh-wk-t">${x.name}</span>${out ? (unread > 0 ? html`<span class="mh-wk-new">new · ${unread} unread</span>` : html`<span class="mh-wk-ok">read ✓</span>`) : none}</a>`; }) : html`<span class="mh-wk-none">nothing out</span>`}</div>`; });
+      // the cover and name open the series; the chip is its own button: "new" logs a chapter read today,
+      // "read ✓" adds a chapter out that the app hasn't counted yet
+      return html`<div class="mh-wk-s"><a class="internal-link mh-wk-a" href="${L.manhwa(x.m)}"><span class="mh-wk-c">${cov(x) || html`<i>✦</i>`}</span><span class="mh-wk-t">${x.name}</span></a>${out ? (unread > 0 ? html`<button type="button" class="mh-wk-new" data-act="mh-add:${x.m.id}:1" data-hint="Read it? Tap to log 1 chapter today">new · ${unread} unread</button>` : html`<button type="button" class="mh-wk-ok" data-act="mh-out:${x.m.id}" data-hint="New chapter out that isn’t showing? Tap to add it">read ✓</button>`) : none}</div>`; }) : html`<span class="mh-wk-none">nothing out</span>`}</div>`; });
   const weekCard = html`<div class="mh-wk">${week}</div>`;
   // the backlog: every chapter out that you haven't read (series you're reading or caught up on), and how long it'll take
   const back = xs.filter((x) => (x.shelf === 'reading' || x.shelf === 'caught') && x.L > x.cur).map((x) => ({ x, n: x.L - x.cur })).sort((a, b) => b.n - a.n || a.x.name.localeCompare(b.x.name));
