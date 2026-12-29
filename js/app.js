@@ -202,6 +202,7 @@ function gate(msg) {
 }
 
 onChange((kind) => {
+  if (kind === 'renew-paused') { toast('Google needs you to sign in again. Your changes are kept: tap the note at the bottom to reconnect when you’re ready.'); return; }
   if (kind === 'lib') render();
   else if (kind === 'status') { if (state.status === 'loading') view.replaceChildren(h('div', { class: 'v-gate' }, h('div', { class: 'v-loading' }, '☾ opening your grimoire…'))); else showSave(); }
 });
@@ -213,8 +214,10 @@ window.addEventListener('hashchange', () => {
   // (the book page's "Brew more like this" sets it just before it opens the shelf, so that one's kept)
   const SHELF = ['shelf', 'tbr', 'faves', 'trash'];
   if (SHELF.includes(pageOf(lastHash)) && !SHELF.includes(pageOf(location.hash))) delete search.kin;
-  // the authors page always opens sorted by its default (favourites first), whatever you sorted it by last time
-  if (pageOf(lastHash) === 'authors' && pageOf(location.hash) !== 'authors') delete search.authorSort;
+  // every page opens on its defaults: leaving a page forgets the pills, sorting and filters you picked there
+  // (the authors' sort, the Horizon's By author pills and year, and any added later). The kindred finder is the
+  // one exception: it's handled above, because the book page sets it just before opening the shelf.
+  if (pageOf(lastHash) !== pageOf(location.hash)) for (const k of Object.keys(search)) if (k !== 'kin') delete search[k];
   lastHash = null; render();
 });
 window.addEventListener('beforeunload', (e) => { if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; } });

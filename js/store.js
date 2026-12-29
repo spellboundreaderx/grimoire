@@ -126,9 +126,17 @@ export function renew() {
   renewing = true;
   return requestToken('').finally(() => { renewing = false; });
 }
-document.addEventListener('pointerdown', () => {
+// If that renewal doesn't finish by itself (Google asks you to pick an account or sign in, or the window is closed),
+// stop trying on every tap: wait half an hour, and until then the save note says "tap to reconnect" once the pass runs out.
+let autoPause = 0, pauseTold = false;
+document.addEventListener('pointerdown', (e) => {
   if (demo || !state.email && !token || renewing || Date.now() < tokenExp - 15 * 60000 || !window.google?.accounts?.oauth2) return;
-  renew().catch(() => {});
+  if (Date.now() < autoPause || (e.target && e.target.closest && e.target.closest('.v-save, [data-reconnect]'))) return;
+  renew().then(() => { autoPause = 0; pauseTold = false; }).catch(() => {
+    autoPause = Date.now() + 30 * 60000;
+    if (Date.now() >= tokenExp) setStatus('expired');
+    if (!pauseTold) { pauseTold = true; emit('renew-paused'); }
+  });
 }, true);
 export function signOut() {
   if (token && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(token, () => {});
