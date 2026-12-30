@@ -1,16 +1,27 @@
-// Tap a picture on a series page, book page or mood board to see it big.
+// Tap a picture on a series page, book page, mood board or the Horizon to see it big.
 // ‹ › (or arrow keys / swiping) move between the pictures in the same section.
 import { h } from './util.js?v=202612011845';
 import { act } from './actions.js?v=202612011845';
 
-const ZONE = '.nightshade, .hh-pic';
+const ZONE = '.nightshade, .hh-pic, .up';
 const GROUP = '.ns-char, .hh-pic, .wd-board, .el-div, .el-p, .el-pre, .el-table, .markdown-preview-sizer';
 
 function zoomable(im) {
-  return im && im.closest(ZONE) && !im.closest('a[href]:not([href="#"])') && (im.currentSrc || im.src) && !im.closest('.v-zoom');
+  if (!im || !im.closest(ZONE) || !(im.currentSrc || im.src) || im.closest('.v-zoom')) return false;
+  // on the Horizon every cover enlarges, even one inside a link (the tile's title still opens the book),
+  // except the tiny ones on the calendar's days: tapping a day opens that day
+  if (im.closest('.up')) return !(im.closest('.up-days') && !im.closest('.up-pb'));
+  return !im.closest('a[href]:not([href="#"])');
 }
 function captionFor(im) {
   if (im.alt) return im.alt.trim();
+  // a cover on the Horizon: the book's title
+  const up = im.closest('.up-tile, .up-row, .up-arow, .up-pb, .up-stall');
+  if (up) {
+    const t = up.querySelector('.up-tt, .up-rn a, .up-rn, .up-pt, .up-nt, .up-nn');
+    const own = t && [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim();
+    return own || t?.querySelector('a')?.textContent?.trim() || t?.textContent?.trim() || '';
+  }
   // a picture in a relationship or companion chip: the person's name (without the little note after it)
   const chip = im.closest('.ns-rel > span, .ns-wiki-comp > span');
   if (chip) return [...chip.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim();
@@ -78,7 +89,8 @@ export function initZoom(view) {
     e.preventDefault(); e.stopImmediatePropagation();
     const group = im.closest(GROUP) || view;
     let imgs = [...group.querySelectorAll('img')].filter(zoomable);
-    if (group.matches('.ns-char')) {
+    if (im.closest('.up')) imgs = [im];   // the Horizon: just the cover you tapped, no stepping through the others
+    else if (group.matches('.ns-char')) {
       // a character card: only that character's own pictures (its portrait and gallery), each once. The little
       // faces in its relationships are other characters, so tapping one of those shows just that picture
       const CHIP = '.ns-rel > span, .ns-wiki-comp > span';

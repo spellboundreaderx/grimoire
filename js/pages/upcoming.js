@@ -5,7 +5,7 @@ import { note, B, L, enc } from '../note.js?v=202612011845';
 import { lib, commit } from '../store.js?v=202612011845';
 import { R, books, todayISO, parse, dayMs, MONTHS, MON, wdIdx, uniq, by, lc, authorInfo, fmt } from '../rows.js?v=202612011845';
 import { aLink, auLinks } from '../parts.js?v=202612011845';
-import { search } from '../uistate.js?v=202612011845';
+import { search, rerender } from '../uistate.js?v=202612011845';
 
 const MS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 3, summer: 6, autumn: 9, fall: 9, winter: 12, early: 1, mid: 5, late: 9 };
 const ME = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, spring: 5, summer: 8, autumn: 11, fall: 11, winter: 2, early: 4, mid: 8, late: 12 };
@@ -28,6 +28,37 @@ function deliveryRange(del) {
 
 // once, when "it arrived" first came in: books bought before it whose delivery window had already ended are counted
 // as come (with no date), so only the ones you add from now on, or tap back, wait in "Still on its way"
+// the Month pill: ‹ › step a month at a time (into the next or last year at the ends), the name opens the list,
+// and on a computer the ← → keys step too
+const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const openMonth = () => { const d = document.querySelector('.up-cal details.up-mo[open]'); const m = d && /\bm(\d+)\b/.exec(d.className); return m ? Number(m[1]) : -1; };
+const showMonthName = () => { const n = document.querySelector('.up-pick .up-mname'); if (!n) return; const i = openMonth(); if (i >= 0) n.textContent = MON_FULL[i]; };
+function stepMonth(dir) {
+  const cal = document.querySelector('.up-cal'); if (!cal) return;
+  let i = openMonth(); if (i < 0) i = Number.isInteger(search.upMonth) ? search.upMonth : 0;
+  const t = i + dir;
+  if (t >= 0 && t < 12) { const d = cal.querySelector(`details.up-mo.m${t}`); if (d) d.open = true; showMonthName(); return; }
+  const go = cal.querySelector(`.up-yr-a[data-act^="up-year:"][aria-label^="${dir < 0 ? 'Back' : 'On'}"]`);
+  if (!go) return;   // no year further that way
+  search.upYear = Number(go.dataset.act.split(':')[1]); search.upMonth = t < 0 ? 11 : 0; rerender();
+  requestAnimationFrame(() => { const d = document.querySelector(`.up-cal details.up-mo.m${search.upMonth}`); if (d) d.open = true; showMonthName(); });
+}
+let stepWired = false;
+function wireMonthStep() {
+  requestAnimationFrame(showMonthName);
+  if (stepWired) return; stepWired = true;
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.up-pick .up-mstep'); if (!b) return; e.preventDefault(); e.stopPropagation(); stepMonth(Number(b.dataset.step)); }, true);
+  document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('.up-cal details.up-mo') && e.target.open) { search.upMonth = openMonth(); showMonthName(); } }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!document.querySelector('.up-cal') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key, onStep = e.target.closest && e.target.closest('.up-mstep');
+    if (onStep && (k === 'Enter' || k === ' ')) { e.preventDefault(); stepMonth(Number(onStep.dataset.step)); return; }
+    if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .v-modal, .v-form, dialog')) return;
+    if (document.querySelector('body > .v-back, dialog[open]')) return;
+    e.preventDefault(); stepMonth(k === 'ArrowLeft' ? -1 : 1);
+  });
+}
 // the year list closes when you tap anywhere else, or press Escape
 let yrWired = false;
 function wireYearMenu() {
@@ -147,7 +178,7 @@ function edRow(bk, e, i, act) {
 }
 
 export function upcomingPage() {
-  settleOldArrivals(); wireYearMenu(); wireAlign();
+  settleOldArrivals(); wireYearMenu(); wireAlign(); wireMonthStep();
   const tdy = todayISO();
   const tms = Date.now();
   const all = [...books().map(R).filter((x) => x.st !== 'trash').map(bookEntry).map((bk) => ({ ...bk, eds: editions(bk) })).filter((bk) => bk.up || bk.eds.length), ...setEntries()];
@@ -182,7 +213,7 @@ export function upcomingPage() {
   const thisY = now.getFullYear();
   const years = uniq([thisY, thisY + 1, ...eda.flatMap((x) => [yOf(x.fk), x.ds ? Math.floor((x.ds - 1) / 12) : 0, x.de ? Math.floor((x.de - 1) / 12) : 0, yOf(x.got)]), ...ups.map((x) => yOf(x.rk))].filter((y) => y >= 2000 && y <= thisY + 5)).sort((a, b) => a - b);
   const Y = years.includes(search.upYear) ? search.upYear : thisY;
-  const openM = Y === thisY ? now.getMonth() : 0;
+  const openM = Number.isInteger(search.upMonth) && search.upMonth >= 0 && search.upMonth < 12 ? search.upMonth : Y === thisY ? now.getMonth() : 0;
   const mos = Array.from({ length: 12 }, (_, i) => {
     const md = new Date(Y, i, 1);
     const ym = `${md.getFullYear()}-${String(md.getMonth() + 1).padStart(2, '0')}`;
@@ -198,7 +229,7 @@ export function upcomingPage() {
   const yi = years.indexOf(Y), yPrev = years[yi - 1], yNext = years[yi + 1];
   const yStep = (y, t, lab) => (y ? html`<button type="button" class="up-yr-a" data-act="up-year:${y}" aria-label="${lab} ${y}">${t}</button>` : html`<span class="up-yr-a off" aria-hidden="true">${t}</span>`);
   const yearCap = html`<span class="up-yr">${yStep(yPrev, '‹', 'Back to')}<details class="up-yr-d"><summary aria-label="Pick a year">${Y}<i aria-hidden="true">▾</i></summary><div class="up-yr-m">${years.map((y) => html`<button type="button" class="${y === Y ? 'on' : ''}" data-act="up-year:${y}"${y === Y ? html` aria-current="true"` : none}>${y}</button>`)}</div></details>${yStep(yNext, '›', 'On to')}</span>`;
-  const picker = html`<div class="up-ctl">${yearCap}<details class="up-pick"><summary>✦ Month ▾</summary></details><div class="up-alm">${mos.map((mo) => html`<details class="up-mo m${mo.i}" name="up-month"${mo.i === openM ? html` open` : none}><summary>${mo.mname.slice(0, 3)}${ups.some((x) => x.rk.startsWith(mo.ym)) || fls.some((x) => x.fk.startsWith(mo.ym)) ? html` <i>✦</i>` : none}<b class="up-mbar">${mo.arr.some((x) => x.sc === 'f') ? html`<em class="f"></em>` : none}${mo.arr.some((x) => x.sc === 'w') ? html`<em class="w"></em>` : none}</b></summary></details>`)}</div></div>`;
+  const picker = html`<div class="up-ctl">${yearCap}<details class="up-pick"><summary><span class="up-mstep" data-step="-1" role="button" tabindex="0" aria-label="Previous month">‹</span><span class="up-mlab"><span class="up-mstar">✦ </span><span class="up-mname">${MON_FULL[openM]}</span> <i aria-hidden="true">▾</i></span><span class="up-mstep" data-step="1" role="button" tabindex="0" aria-label="Next month">›</span></summary></details><div class="up-alm">${mos.map((mo) => html`<details class="up-mo m${mo.i}" name="up-month"${mo.i === openM ? html` open` : none}><summary>${mo.mname.slice(0, 3)}${ups.some((x) => x.rk.startsWith(mo.ym)) || fls.some((x) => x.fk.startsWith(mo.ym)) ? html` <i>✦</i>` : none}<b class="up-mbar">${mo.arr.some((x) => x.sc === 'f') ? html`<em class="f"></em>` : none}${mo.arr.some((x) => x.sc === 'w') ? html`<em class="w"></em>` : none}</b></summary></details>`)}</div></div>`;
   const grids = mos.map((mo) => html`<div class="up-grid g${mo.i}"><div class="up-mt">${mo.lab}</div><div class="up-wk"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="up-days">${Array.from({ length: mo.lead }, () => html`<span class="up-d up-blank"></span>`)}${Array.from({ length: mo.dim }, (_, j) => {
     const d = j + 1; const k = `${mo.ym}-${String(d).padStart(2, '0')}`;
     const r = ups.filter((x) => x.rk === k), f = fls.filter((x) => x.fk === k);

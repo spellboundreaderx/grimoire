@@ -5275,3 +5275,16 @@ html body .witch-dash a.wd-nxm.internal-link:not(#_) { display: block; width: ma
 html body .witch-dash a.wd-nxm.internal-link:not(#_):hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
 @container wdc (max-width: 700px) { html body .witch-dash .wd-duo.wd-duo-wide:not(#_) { grid-template-columns: minmax(0, 1fr); } }
 @container wdc (max-width: 1000px) { .witch-dash .wd-nxl.two { grid-template-columns: minmax(0, 1fr); } }
+
+/* the Month pill on the Horizon: "‹ ✦ December ▾ ›" — the arrows step a month, the name opens the list */
+html body .up-pick > summary:not(#_) { display: inline-flex; align-items: center; gap: 0; width: auto; min-width: 0; padding: 0 4px; white-space: nowrap; }
+.up-pick .up-mstep { display: inline-grid; place-items: center; min-width: 26px; height: 30px; padding: 0 6px; font-size: 16px; line-height: 1; cursor: pointer; border-radius: 12px; }
+.up-pick .up-mstep:hover, .up-pick .up-mstep:focus-visible { opacity: .65; outline: none; }
+.up-pick .up-mlab { padding: 0 4px; }
+.up-pick .up-mlab i { font-style: normal; font-size: 9px; margin-left: 2px; }
+html body.vault-enchanted.vault-enchanted .up-page .up-pick > summary:not(#_) { font-size: 13px; }
+html body.vault-enchanted.vault-enchanted .up-page .up-pick > summary:not(#_)::after { content: none; }
+html body .up-pick > summary > span.up-mlab:not(#_), html body .up-pick .up-mlab > span.up-mname:not(#_) { display: inline; }
+html body .up-pick .up-mlab > span.up-mstar:not(#_) { display: inline; }
+/* the light (Enchanted) themes' Month button has no star, like it never did */
+html body.vault-enchanted.vault-enchanted .up-page .up-pick .up-mlab > span.up-mstar:not(#_) { display: none; }
