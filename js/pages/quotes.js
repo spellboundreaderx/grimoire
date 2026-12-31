@@ -21,7 +21,7 @@ const vaultBlocks = (starred = false) => [
   B.div(html`<div class="qv"><div class="qd-ttl">The Quote Vault</div><div class="qd-moons">☾ ✦ ☽</div><div class="qd-sub">every quote lives here once; the dashboards show them</div></div>`),
   html`<div class="el-ul"><ul class="has-list-bullet">${lib().quotes.filter((q) => q.text && (!starred || (q.tags || []).some(Boolean))).map(quoteLi)}</ul></div>`,
 ];
-const ACTS = [['✦ Switch view ✦'], ['The night sky', 'go:#/quotes'], ['Sealed lines', 'go:#/quotes/seals'], ['The quote vault', 'go:#/quotes/vault']];
+const ACTS = [['✦ Switch view ✦'], ['The night sky', 'go:#/quotes'], ['Sealed lines', 'go:#/quotes/seals'], ['The quote vault', 'go:#/quotes/vault'], ['✦ Your homepage ✦'], ['Homepage quotes…', 'home-quotes']];
 
 export function quoteVault() {
   return note({ cls: 'qd-vault', actions: ACTS, blocks: vaultBlocks() });

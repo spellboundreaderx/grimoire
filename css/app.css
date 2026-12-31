@@ -5288,3 +5288,14 @@ html body .up-pick > summary > span.up-mlab:not(#_), html body .up-pick .up-mlab
 html body .up-pick .up-mlab > span.up-mstar:not(#_) { display: inline; }
 /* the light (Enchanted) themes' Month button has no star, like it never did */
 html body.vault-enchanted.vault-enchanted .up-page .up-pick .up-mlab > span.up-mstar:not(#_) { display: none; }
+
+/* the homepage quotes list (from the quote pages' menu): search, filter pills, one line per quote, the list scrolls */
+.v-qpills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+html body .v-qpills .v-qpill:not(#_) { all: unset; cursor: pointer; padding: 3px 12px; border-radius: 99px; font-size: 13px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+html body .v-qpills .v-qpill.on:not(#_) { background: color-mix(in srgb, var(--acc, #e8a5bd) 25%, transparent); border-color: var(--acc, #e8a5bd); }
+.v-qlist-home { max-height: min(56vh, 520px); overflow-y: auto; padding-right: 4px; }
+.v-qhome { display: flex; align-items: center; gap: 6px; }
+html body .v-qhome > .v-qrow:not(#_) { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.v-qhome .v-qtx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-qhome .v-qbk { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-style: italic; opacity: .7; }
+html body .v-qhome > .v-qoff:not(#_) { flex: none; width: 28px; text-align: center; font-size: 14px; text-decoration: none; }

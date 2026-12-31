@@ -103,7 +103,7 @@ export function bookPage(id) {
 
   const sr = html`<div class="summary-review-section"><div class="summary-box"><p class="box-title">✧Summary✧</p><div class="box-content">${brs(b.summary)}</div></div><div class="review-box"><p class="box-title">✧Review✧</p><div class="box-content">${brs(b.review)}</div></div></div>`;
 
-  const qs = lib().quotes.filter((q) => q.bookId === b.id).sort((a, c) => (parseInt(a.page, 10) || 0) - (parseInt(c.page, 10) || 0));
+  const qs = lib().quotes.filter((q) => q.bookId === b.id && !q.homeOnly).sort((a, c) => (parseInt(a.page, 10) || 0) - (parseInt(c.page, 10) || 0));
   const qcard = (q) => html`<div class="q-card"><div class="q-quote" data-act="edit-quote:${q.id}" data-hint="Tap to edit this quote">${pl(q.text)}</div><div class="q-info">${q.page ? html`<span class="q-page">— Page ${q.page}</span>` : none}<span class="q-heart" data-act="fave-quote:${q.id}" data-hint="Favourite">${q.fave ? html`<a>💘</a>` : '♡'}</span>${q.speaker ? html`<div class="q-speaker">${q.speaker}</div>` : none}${(q.tags || []).length ? html`<div class="q-tags">${q.tags.map((t) => html`<span class="q-tag"><a href="#/quotes" class="internal-link">${TAGS[t] || t}</a></span>`)}</div>` : none}</div>${q.comment ? html`<details class="q-comment"><summary>Comment</summary><div class="q-comment-content">${brs(q.comment)}</div></details>` : none}</div>`;
   const quotes = qs.length ? [B.div(html`<br><div class="quote-title-wrapper"><div class="quote-title-back"></div><div class="quote-title-front">𓂃🖊 Quotes </div></div>`), B.div(html`<div class="quote-masonry">${qs.map(qcard)}</div>`)] : [];
   const pics = b.board || [];

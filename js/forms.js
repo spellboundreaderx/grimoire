@@ -372,8 +372,8 @@ export function startRereadForm(b) {
 
 // ---------------------------------------------------------------- quote
 export const QUOTE_TAGS = ['badass', 'cute', 'faves', 'heartbreaking', 'holy-shit', 'lol', 'relateable', 'book-boyfriend', 'yearning', 'devoted', 'possessive', 'tension', 'ominous', 'foreshadowing', 'profound'];
-export function quoteForm(existing, bookId) {
-  const q = existing ? structuredClone(existing) : { id: uid(), text: '', bookId: bookId || '', tags: [], created: todayISO() };
+export function quoteForm(existing, bookId, preset) {
+  const q = existing ? structuredClone(existing) : { id: uid(), text: '', bookId: bookId || '', tags: [], created: todayISO(), ...(preset || {}) };
   modal(existing ? 'Edit this quote' : 'Keep a quote', (close) => {
     const text = area(q.text, 'The quote itself. Press Enter for a new paragraph.', 6);
     // any title: pick one from your shelf, or type a book that isn't on it
@@ -392,7 +392,7 @@ export function quoteForm(existing, bookId) {
     const comment = area(q.comment, 'Your thoughts (optional)', 2);
     const author = textIn(q.author, 'Author (only if it isn\'t from a book on your shelf)', 'text', { list: listId + '-a', autocomplete: 'off' });
     const auList = h('datalist', { id: listId + '-a' }, uniq(lib().books.flatMap((b) => b.authors || []).concat(lib().quotes.map((x) => x.author).filter(Boolean))).sort().map((a) => h('option', { value: a })));
-    const flags = chips([['fave', '💘 A favourite'], ['oracle', '☾ Show it in the oracle on the dashboard']], [q.fave ? 'fave' : '', q.oracle ? 'oracle' : ''].filter(Boolean), true);
+    const flags = chips([['fave', '💘 A favourite'], ['oracle', '☾ Show it on the homepage'], ['homeOnly', '⌂ Only on the homepage (not on the book page)']], [q.fave ? 'fave' : '', q.oracle ? 'oracle' : '', q.homeOnly ? 'homeOnly' : ''].filter(Boolean), true);
     const form = h('form', { class: 'v-form', novalidate: true },
       field('Quote', text), h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Book'), bk, bkList, bkNote), h('div', { class: 'v-grid2' }, field('Page', page), field('Speaker', speaker)),
       field('Tags', tags), field('Comment', comment), h('label', { class: 'v-field' }, h('span', { class: 'v-lb' }, 'Author'), author, auList), field('', flags),
@@ -403,7 +403,7 @@ export function quoteForm(existing, bookId) {
       e.preventDefault();
       if (!text.value.trim()) return err(form, 'Write the quote first.');
       const hit = match();
-      Object.assign(q, { text: text.value.trim(), bookId: hit ? hit.id : '', book: hit ? '' : bk.value.trim(), page: page.value.trim(), speaker: speaker.value.trim(), tags: tags.get().map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')), comment: comment.value.trim(), author: author.value.trim(), fave: flags.get().includes('fave'), oracle: flags.get().includes('oracle') });
+      Object.assign(q, { text: text.value.trim(), bookId: hit ? hit.id : '', book: hit ? '' : bk.value.trim(), page: page.value.trim(), speaker: speaker.value.trim(), tags: tags.get().map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')), comment: comment.value.trim(), author: author.value.trim(), fave: flags.get().includes('fave'), oracle: flags.get().includes('oracle') || flags.get().includes('homeOnly'), homeOnly: flags.get().includes('homeOnly') });
       const L = lib(); const i = L.quotes.findIndex((x) => x.id === q.id); if (i >= 0) L.quotes[i] = q; else L.quotes.push(q);
       commit(); close(); toast('Sealed ☾');
     });
@@ -642,7 +642,7 @@ export function goalForm(year) {
 
 export function pickQuote(bookId) {
   const b = getBook(bookId); if (!b) return;
-  const qs = lib().quotes.filter((q) => q.bookId === bookId)
+  const qs = lib().quotes.filter((q) => q.bookId === bookId && !q.homeOnly)
     .sort((x, y) => (parseFloat(x.page) || 1e9) - (parseFloat(y.page) || 1e9));
   modal(`Edit a quote · ${qs.length}`, (close) => {
     const find = textIn('', 'Search words, page, speaker or tag…', 'search');
@@ -665,6 +665,44 @@ export function pickQuote(bookId) {
     let tm; find.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 120); });
     draw(); setTimeout(() => find.focus(), 50);
     return h('div', { class: 'v-form' }, find, count, list);
+  }, { wide: true });
+}
+
+// the quotes on your homepage (the oracle): see them all, tap one to edit it, or take it off the homepage
+export function homeQuotes() {
+  modal('Your homepage quotes', (close) => {
+    // a long list stays easy to use: search it, filter it, and each quote is one line until you tap it
+    const find = textIn('', 'Search words, book, author or speaker…', 'search');
+    let only = 'all';
+    const pills = h('div', { class: 'v-qpills' });
+    const count = h('p', { class: 'v-hint v-qcount' });
+    const list = h('div', { class: 'v-qlist v-qlist-home', role: 'list' });
+    const draw = () => {
+      const all = lib().quotes.filter((q) => q.text && q.oracle);
+      const t = find.value.trim().toLowerCase();
+      const hits = all.filter((q) => (only === 'all' || (only === 'home') === !!q.homeOnly) && (!t || [q.text, q.speaker, q.author, q.book, getBook(q.bookId)?.title, ...(getBook(q.bookId)?.authors || [])].join(' ').toLowerCase().includes(t)));
+      pills.replaceChildren(...[['all', `All ${all.length}`], ['home', `⌂ Homepage only ${all.filter((q) => q.homeOnly).length}`], ['both', `Also on book pages ${all.filter((q) => !q.homeOnly).length}`]].map(([k, lab]) => {
+        const p = h('button', { type: 'button', class: 'v-qpill' + (only === k ? ' on' : ''), 'aria-pressed': only === k ? 'true' : 'false' }, lab);
+        p.addEventListener('click', () => { only = k; draw(); });
+        return p;
+      }));
+      list.replaceChildren(...hits.map((q) => {
+        const b = q.bookId ? getBook(q.bookId) : null;
+        const open = h('button', { type: 'button', class: 'v-qrow', role: 'listitem', title: 'Tap to edit' },
+          h('span', { class: 'v-qtx' }, plain(q.text || '')), h('span', { class: 'v-qbk' }, [b ? b.title : q.book || '', q.homeOnly ? '⌂' : ''].filter(Boolean).join(' ')));
+        open.addEventListener('click', () => { close(); quoteForm(q); });
+        const off = h('button', { type: 'button', class: 'v-link v-qoff', 'aria-label': 'Take it off the homepage', title: 'Take it off the homepage' }, '✕');
+        off.addEventListener('click', () => { q.oracle = false; const wasHome = q.homeOnly; q.homeOnly = false; commit(); toast('Taken off the homepage ☾', () => { q.oracle = true; q.homeOnly = wasHome; commit(); draw(); }); draw(); });
+        return h('div', { class: 'v-qhome' }, open, off);
+      }));
+      count.textContent = !all.length ? 'No quotes on your homepage yet.' : t || only !== 'all' ? `${hits.length} of ${all.length} · tap one to edit, ✕ takes it off the homepage` : `${all.length} on your homepage · tap one to edit, ✕ takes it off the homepage`;
+      if (all.length && !hits.length) list.append(h('p', { class: 'v-p' }, 'No quotes match that.'));
+    };
+    let tm; find.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 120); });
+    draw();
+    const add = h('button', { type: 'button', class: 'v-go' }, '＋ Add a homepage quote');
+    add.addEventListener('click', () => { close(); quoteForm(null, '', { oracle: true }); });
+    return h('div', { class: 'v-form' }, find, pills, count, list, h('div', { class: 'v-actions' }, add));
   }, { wide: true });
 }
 

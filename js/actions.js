@@ -1,7 +1,7 @@
 // What the app's own buttons do (add, edit, log, settings…).
 import { lib, commit, book as getBook } from './store.js?v=202612011845';
 import { toast, todayISO } from './util.js?v=202612011845';
-import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, chapterEditForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote } from './forms.js?v=202612011845';
+import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, chapterEditForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote, homeQuotes } from './forms.js?v=202612011845';
 import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, saleStart, setForm, subsForm, toggleSkip, markArrived, heartForm } from './forms2.js?v=202612011845';
 import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
@@ -61,6 +61,7 @@ export function act(key) {
     case 'edit-log': editLogForm(a[0], a[1]); break;
     case 'quote-book': quoteForm(null, a[0]); break;
     case 'pick-quote': pickQuote(a[0]); break;
+    case 'home-quotes': homeQuotes(); break;
     case 'edit-quote': { const q = lib().quotes.find((x) => x.id === a[0]); if (q) quoteForm(q); break; }
     case 'fave-quote': { const q = lib().quotes.find((x) => x.id === a[0]); if (q) { q.fave = !q.fave; commit(); } break; }
     case 'pic-book': pictureForm(a[0]); break;
