@@ -113,17 +113,19 @@ export function bookForm(existing, preset = {}) {
     // the extra details live in tabs, one short page at a time
     // the Fairyloot ribbon and box only show once a format says Fairyloot (even while you're still typing it)
     const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), field('Box month', f.boxMonth, 'The month the box came · for subscription books, shown when you hover the format pill')];
-    const sellFor = field('Sold it for', f.soldFor);
-    const showSell = () => { sellFor.hidden = f.sell.get() !== 'sold'; };
-    f.sell.addEventListener('click', () => setTimeout(showSell)); showSell();
+    // selling this copy: only for Fairyloot books (they're the ones on the Book Boxes)
+    const sellField = field('Selling this copy?', f.sell, 'Shows on the Book Boxes in the Archive'), sellFor = field('Sold it for', f.soldFor);
+    let showSell = () => {};
     const fmtIn = f.formats.querySelector('input'), fmtBox = f.formats.querySelector('.v-tagbox');
     const isFL = () => /fairyloot/i.test([...fmtBox.querySelectorAll('.bs-tag')].map((t) => t.firstChild?.textContent || '').join(' ') + ' ' + fmtIn.value);
-    const showFL = () => { const on = isFL(); for (const r of flRows) r.hidden = !on; };
+    const showFL = () => { const on = isFL(); for (const r of flRows) r.hidden = !on; showSell(); };
+    showSell = () => { const on = isFL(); sellField.hidden = !on; sellFor.hidden = !on || f.sell.get() !== 'sold'; };
+    f.sell.addEventListener('click', () => setTimeout(showSell));
     new MutationObserver(showFL).observe(fmtBox, { childList: true });
     fmtIn.addEventListener('input', showFL);
     showFL();
     const TABS = [
-      ['copy', 'Your copy', [field('Format', f.formats), ...flRows, field('Selling this copy?', f.sell, 'Shows on the Book Boxes in the Archive'), sellFor, h('p', { class: 'v-hint v-audh' }, '∿ Only if you listen to it, all or part of the way'), field('Audiobook length', f.alen.el, 'Lets you log where you\'re up to in hours and minutes'), h('div', { class: 'v-grid2' }, field('Narrated by', f.narrator), field('Usual speed', f.speed, '1.25 for 1.25×')), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
+      ['copy', 'Your copy', [field('Format', f.formats), ...flRows, sellField, sellFor, h('p', { class: 'v-hint v-audh' }, '∿ Only if you listen to it, all or part of the way'), field('Audiobook length', f.alen.el, 'Lets you log where you\'re up to in hours and minutes'), h('div', { class: 'v-grid2' }, field('Narrated by', f.narrator), field('Usual speed', f.speed, '1.25 for 1.25×')), h('datalist', { id: 'v-flbox-dl' }, uniq(['Adult', 'Young Adult', ...lib().books.map((x) => x.flBox)]).map((x) => h('option', { value: x })))]],
       ['story', 'The story', [field('Tagline', f.tagline), h('div', { class: 'v-grid2' }, field('Age', f.age), field('POV', f.pov))]],
       ['words', 'In your words', [field('Summary', f.summary), field('Your review', f.review)]],
       ['bd', 'Breakdown', [h('div', { class: 'v-grid2 v-center' }, BDK.map(([, l], i) => field(l, f.bd[i])))]],
