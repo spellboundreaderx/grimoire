@@ -5303,8 +5303,23 @@ html body .v-qhome > .v-qoff:not(#_) { flex: none; width: 28px; text-align: cent
 /* Book Boxes: tap an empty month to mark it skipped */
 html body .witch-archive .wa-boxes .wb-tap:not(#_) { width: 100%; padding: 0; border: 0; font: inherit; cursor: pointer; }
 html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.none, html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible .wb-c.none { opacity: .9; border-style: solid; }
-html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.none::after, html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible .wb-c.none::after { content: 'skipped?'; }
+html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.none::after, html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible .wb-c.none::after { content: 'mark?'; }
 html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.sk { border-style: solid; }
 html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible { outline: none; }
 /* a month-only picker: just the twelve months */
 html body .v-cal.v-calmo:not(#_) .v-calhead span.v-caltitle { cursor: default; }
+
+/* Book Boxes: a sold month, and easier-to-read labels and titles (two lines before they're cut) */
+html body .witch-archive .wa-boxes .wb-c.sd:not(#_) { opacity: 1; display: grid; place-content: center; gap: 3px; background: color-mix(in srgb, var(--acc) 10%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); font-size: 16px; font-style: italic; color: #f3e6fb; }
+html body .witch-archive .wa-boxes .wb-c.sd:not(#_) .wb-sdp { font-style: normal; font-size: 15px; color: color-mix(in srgb, var(--acc) 60%, #fff); }
+html body .witch-archive .wa-boxes .wb-c.sk:not(#_) { font-size: 16px; color: #f3e6fb; }
+html body .witch-archive .wa-boxes .wb-m:not(#_) > b { font-size: 13px; color: #e9d8f7; }
+html body .witch-archive .wa-boxes .wb-m:not(#_) > small { font-size: 13px; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+html body .witch-archive .wa-boxes .wb-ur:not(#_) { font-size: 16.5px; line-height: 1.15; letter-spacing: .02em; opacity: 1; color: #e2d0f4; margin-top: 2px; }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c.sd:not(#_) { background: var(--pal-fbe6ee, #fbe6ee); border-color: var(--pal-e8a5bd, #e8a5bd); color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c.sd:not(#_) .wb-sdp { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c.sk:not(#_) { color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-m:not(#_) > b { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-m:not(#_) > small { color: var(--pal-45142c, #45142c); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-ur:not(#_) { color: var(--pal-8a1c44, #8a1c44); }
+html body .witch-archive .wa-boxes .wb-strip:not(#_) { align-items: start; }

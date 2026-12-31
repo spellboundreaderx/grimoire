@@ -2,7 +2,7 @@
 import { lib, commit, book as getBook } from './store.js?v=202612011845';
 import { toast, todayISO } from './util.js?v=202612011845';
 import { bookForm, logForm, editLogForm, quoteForm, manhwaForm, chapterForm, chapterEditForm, addChapters, chapterNow, arcForm, goalForm, authorForm, seriesForm, pictureForm, pickBook, pickQuote, homeQuotes } from './forms.js?v=202612011845';
-import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, saleStart, setForm, subsForm, toggleSkip, markArrived, heartForm } from './forms2.js?v=202612011845';
+import { recapForm, charForm, loreForm, denForm, seriesQuoteForm, editionForm, saleStart, setForm, subsForm, toggleSkip, markArrived, heartForm, boxMonthForm } from './forms2.js?v=202612011845';
 import { search } from './uistate.js?v=202612011845';
 import { monthBooks } from './pages/crowning.js?v=202612011845';
 import { shutBell } from './pages/dashboard.js?v=202612011845';
@@ -82,6 +82,7 @@ export function act(key) {
     case 'arrived-set': markArrived('set', a[0]); break;
     case 'edit-subs': subsForm(); break;
     case 'skip-box': toggleSkip(a[0], a[1]); break;
+    case 'box-month': boxMonthForm(a[0], a[1]); break;
     case 'up-au': search.upAu = a[0] === 'all' ? '' : a[0]; rerender(); break;
     case 'up-year': search.upYear = Number(a[0]) || 0; document.querySelectorAll('details.up-yr-d[open]').forEach((d) => { d.open = false; }); rerender(); break;
     case 'edit-manhwa': manhwaForm(lib().manhwa.find((x) => x.id === a[0])); break;

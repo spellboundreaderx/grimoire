@@ -33,7 +33,7 @@ export function archiveHub() {
 // month by month (from the Box month on a Fairyloot subscription book), and how they rated
 function boxesPanel(Y) {
   const y = String(Y), now = new Date(), curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const subs = lib().subs || [], skips = lib().skips || [];
+  const subs = lib().subs || [], skips = lib().skips || [], sold = lib().boxSold || [];
   const all = books().map(R).filter((x) => x.st !== 'trash');
   const avgR = (L2) => { const r = L2.filter((x) => x.rt > 0); return r.length ? avg(r.map((x) => x.rt)) : 0; };
   const isRead = (x) => x.st === 'finished';
@@ -41,13 +41,13 @@ function boxesPanel(Y) {
   const subOf = (bx) => { const k = lc(bx).trim(); if (!k) return subs.length === 1 ? subs[0].box : 'Fairyloot'; const s = subs.find((q) => lc(q.box) === k) || subs.find((q) => lc(q.box).includes(k)); return s ? s.box : `Fairyloot — ${bx}`; };
   const boxBooks = all.filter((x) => x.flSub && /^\d{4}-\d{2}$/.test(x.b.boxMonth || '') && x.b.boxMonth.startsWith(y));
   // your subscriptions show in this year and every year since, so you can tap in months you skipped before the app
-  const firstY = Math.min(now.getFullYear(), ...[...all.filter((x) => x.flSub && /^\d{4}/.test(x.b.boxMonth || '')).map((x) => x.b.boxMonth), ...skips.map((k) => k.month || '')].filter((m) => /^\d{4}/.test(m)).map((m) => Number(m.slice(0, 4))));
-  const groups = uniq([...boxBooks.map((x) => subOf(x.flBox)), ...skips.filter((k) => (k.month || '').startsWith(y)).map((k) => k.box), ...(Y >= firstY && Y <= now.getFullYear() ? subs.map((s) => s.box).filter(Boolean) : [])]);
+  const firstY = Math.min(now.getFullYear(), ...[...all.filter((x) => x.flSub && /^\d{4}/.test(x.b.boxMonth || '')).map((x) => x.b.boxMonth), ...skips.map((k) => k.month || ''), ...sold.map((k) => k.month || '')].filter((m) => /^\d{4}/.test(m)).map((m) => Number(m.slice(0, 4))));
+  const groups = uniq([...boxBooks.map((x) => subOf(x.flBox)), ...skips.filter((k) => (k.month || '').startsWith(y)).map((k) => k.box), ...sold.filter((k) => (k.month || '').startsWith(y)).map((k) => k.box), ...(Y >= firstY && Y <= now.getFullYear() ? subs.map((s) => s.box).filter(Boolean) : [])]);
   // money: boxes paid (from the first month there's any sign of that box), and editions bought with a sale that year
   let subMoney = 0, subCount = 0;
   for (const s of subs) {
     const mine = all.filter((x) => x.flSub && x.b.boxMonth && subOf(x.flBox) === s.box).map((x) => x.b.boxMonth);
-    const marks = [...mine, ...skips.filter((k) => k.box === s.box).map((k) => k.month), s.skipStart || ''].filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
+    const marks = [...mine, ...skips.filter((k) => k.box === s.box).map((k) => k.month), ...sold.filter((k) => k.box === s.box).map((k) => k.month), s.skipStart || ''].filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
     const from = marks[0] || `${now.getFullYear()}-01`;
     for (let m = 1; m <= 12; m++) {
       const ym = `${y}-${String(m).padStart(2, '0')}`;
@@ -74,17 +74,20 @@ function boxesPanel(Y) {
   const rows = groups.map((g) => {
     const mine = boxBooks.filter((x) => subOf(x.flBox) === g);
     const sk = skips.filter((k) => k.box === g && (k.month || '').startsWith(y)).length;
+    const soldY = sold.filter((k) => k.box === g && (k.month || '').startsWith(y)), nBox = mine.length + soldY.length;
     const a = avgR(mine);
     const cells = MON.map((mn, i) => {
       const ym = `${y}-${String(i + 1).padStart(2, '0')}`;
       const bk = mine.filter((x) => x.b.boxMonth === ym);
-      // tap an empty month to mark it skipped (or a skipped one to undo it)
-      const tap = `skip-box:${encodeURIComponent(g)}:${ym}`;
-      if (!bk.length && skips.some((k) => k.box === g && k.month === ym)) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to undo this skip"><span class="wb-c sk">skipped</span><b>${mn}</b></button>`;
-      if (!bk.length) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Skipped this month? Tap to mark it"><span class="wb-c none"></span><b>${mn}</b></button>`;
+      // tap an empty month: skipped it, or it came and you sold the book
+      const tap = `box-month:${encodeURIComponent(g)}:${ym}`;
+      const sd = sold.find((k) => k.box === g && k.month === ym);
+      if (!bk.length && sd) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to change this month"><span class="wb-c sd"><span>sold</span>${sd.sold !== '' && sd.sold != null ? html`<span class="wb-sdp">${money(Number(sd.sold) || 0)}</span>` : none}</span><b>${mn}</b>${sd.title ? html`<small>${sd.title}</small>` : none}<i class="wb-ur">sold on</i></button>`;
+      if (!bk.length && skips.some((k) => k.box === g && k.month === ym)) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to change this month"><span class="wb-c sk">skipped</span><b>${mn}</b></button>`;
+      if (!bk.length) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Skipped it, or sold the book? Tap to mark it"><span class="wb-c none"></span><b>${mn}</b></button>`;
       return html`${bk.map((x) => html`<a class="internal-link wb-m" href="${L.book(x.b)}"><span class="wb-c${isRead(x) ? ' rd' : ''}">${hasPic(x.cover) ? img(x.cover, html`alt=""`) : html`<i class="wb-nocv">✦</i>`}${isRead(x) ? html`<em>✓</em>` : none}</span><b>${mn}</b><small>${x.name}</small>${isRead(x) && x.rt ? html`<span class="wb-st" data-hint="${x.rt} ★">${starRow(x.rt, 'bs-stars wb-stars')}</span>` : html`<i class="wb-ur">${isRead(x) ? 'read' : 'unread'}</i>`}</a>`)}`;
     });
-    return html`<div class="wb-sub"><div class="wb-sh"><span class="wb-n">${g}</span><div class="wb-nums"><span><b>${mine.length}</b>${mine.length === 1 ? 'box' : 'boxes'}</span><span><b>${sk}</b>skipped</span><span><b>${mine.filter(isRead).length}/${mine.length}</b>read</span><span><b>${a ? `★${r1(a)}` : '—'}</b>average</span></div></div><div class="wb-strip">${cells}</div></div>`;
+    return html`<div class="wb-sub"><div class="wb-sh"><span class="wb-n">${g}</span><div class="wb-nums"><span><b>${nBox}</b>${nBox === 1 ? 'box' : 'boxes'}</span><span><b>${sk}</b>skipped</span><span><b>${mine.filter(isRead).length}/${mine.length}</b>read</span><span><b>${a ? `★${r1(a)}` : '—'}</b>average</span></div></div><div class="wb-strip">${cells}</div></div>`;
   });
   return html`<div class="card wa-boxes"><div class="ct">✦ The Book Boxes ✦</div><div class="sub">what ${y} cost, and what came through the door</div><div class="wb-big">${big(money(subMoney + seqMoney + genMoney), 'spent in all')}${big(money(subMoney), `subscriptions · ${subCount} ${subCount === 1 ? 'box' : 'boxes'}`)}${big(money(seqMoney), `sub sequels · ${seq.length}`)}${big(money(genMoney), `general sales · ${gen.length}`)}</div>${recs}${rows}${groups.length ? none : html`<div class="sub wb-hint">Add a Box month to your Fairyloot subscription books to see each box here</div>`}</div>`;
 }
