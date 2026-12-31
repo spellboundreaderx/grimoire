@@ -5333,5 +5333,5 @@ body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c:not(#_) .wb-
 body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c.sd.tosell:not(#_) { background: #fff; }
 
 /* Book Boxes: also bought (sub sequels and general sales), same twelve columns as the months */
-html body .witch-archive .wa-boxes .wb-also .wb-k:not(#_) { display: block; margin-top: 1px; font: 11px var(--f-display, serif); letter-spacing: .08em; font-style: normal; color: color-mix(in srgb, var(--acc) 70%, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .witch-archive .wa-boxes .wb-also .wb-k:not(#_) { display: block; margin-top: 1px; font: 11px/1.25 var(--f-display, serif); letter-spacing: .05em; font-style: normal; color: color-mix(in srgb, var(--acc) 70%, #fff); }
 body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-also .wb-k:not(#_) { color: var(--pal-b3264f, #b3264f); }
