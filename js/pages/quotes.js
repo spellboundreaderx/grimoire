@@ -1,5 +1,4 @@
-// The Quote Vault (qd-vault) and its two dashboards: the Night Sky (qd-page qd-sky)
-// and Sealed Lines (qd-page qd-seals), built like your quote notes.
+// The Night Sky (qd-page qd-sky): every quote, built like your quote notes.
 import { md } from '../parts.js?v=202612011845';
 import { html, join, none } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
@@ -21,13 +20,10 @@ const vaultBlocks = (starred = false) => [
   B.div(html`<div class="qv"><div class="qd-ttl">The Quote Vault</div><div class="qd-moons">☾ ✦ ☽</div><div class="qd-sub">every quote lives here once; the dashboards show them</div></div>`),
   html`<div class="el-ul"><ul class="has-list-bullet">${lib().quotes.filter((q) => q.text && (!starred || (q.tags || []).some(Boolean))).map(quoteLi)}</ul></div>`,
 ];
-const ACTS = [['✦ Switch view ✦'], ['The night sky', 'go:#/quotes'], ['Sealed lines', 'go:#/quotes/seals'], ['The quote vault', 'go:#/quotes/vault'], ['✦ Your homepage ✦'], ['Homepage quotes…', 'home-quotes']];
+const ACTS = [];
 
-export function quoteVault() {
-  return note({ cls: 'qd-vault', actions: ACTS, blocks: vaultBlocks() });
-}
-
-export function quoteDash(kind = 'sky') {
+export function quoteDash() {
+  const kind = 'sky';
   const term = lc((search.quotes || '').trim());
   const hits = term ? lib().quotes.filter((q) => { const b = bookOf(q); return lc([q.text, b?.title, q.book, q.author, ...(b?.authors || []), ...(q.tags || []).map((t) => '#' + t), q.comment].join(' ')).includes(term); }) : [];
   const results = term ? B.list(hits.map((q) => html`<span class="qd-hq">${lines(q.text)}</span><span class="qd-hs">${subLine(q)}</span><span class="qd-hcm">${md(q.comment || '')}</span>`)) : B.list([]);

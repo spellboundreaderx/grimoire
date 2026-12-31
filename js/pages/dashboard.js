@@ -21,7 +21,7 @@ export function dashboard() {
   const tdy = todayISO();
   return note({
     cls: 'witch-dash',
-    actions: [['Set this year\'s goal', 'goal']],
+    actions: [['Set this year\'s goal', 'goal'], ['Homepage quotes…', 'home-quotes']],
     home: false,
     blocks: [bell(tdy), outNow(tdy), B.table([' '], [[dash(yr, now)]]), oracle(now), rhythm(yr, now, tdy), moon(yr, tdy), openGrimoires(tdy), theShelf(yr), prophecy(yr, now, tdy)],
   });

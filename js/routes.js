@@ -7,7 +7,7 @@ import { tagDash, tagPage } from './pages/tags.js?v=202612011845';
 import { seriesDash, seriesPage } from './pages/series.js?v=202612011845';
 import { upcomingPage } from './pages/upcoming.js?v=202612011845';
 import { archiveHub, archivePage, manhwaTagPage } from './pages/archive.js?v=202612011845';
-import { quoteDash, quoteVault } from './pages/quotes.js?v=202612011845';
+import { quoteDash } from './pages/quotes.js?v=202612011845';
 import { manhwaDash, manhwaShelf, manhwaPage } from './pages/manhwa.js?v=202612011845';
 import { settingsPage } from './pages/settings.js?v=202612011845';
 import { crowningPage } from './pages/crowning.js?v=202612011845';
@@ -37,7 +37,7 @@ export function route() {
     case 'series': return a ? seriesPage(a) : seriesDash();
     case 'upcoming': return upcomingPage();
     case 'archive': return a ? archivePage(a, c) : archiveHub();
-    case 'quotes': return a === 'vault' ? pinned(quoteVault(), 'vault') : a === 'seals' ? quoteDash('seals') : pinned(quoteDash('sky'), 'quotes');
+    case 'quotes': return pinned(quoteDash(), 'quotes');   // old Sealed Lines / Quote Vault links land on the Night Sky
     case 'manhwa': return a === 'shelf' ? manhwaShelf(c) : (a === 'genre' || a === 'trope') && c ? manhwaTagPage(a, c, d) : a ? manhwaPage(a) : manhwaDash();
     case 'settings': return settingsPage();
     case 'crowning': return crowningPage(a);
