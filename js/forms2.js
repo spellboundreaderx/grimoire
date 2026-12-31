@@ -306,9 +306,9 @@ export function subsForm() {
       // skips: how many a year, and when this skip year began (its first skip). A skip year lasts 12 months from its
       // first skip; the next one starts with the first skip after that. Skips used before you tracked them count too
       const k = textIn(s.skipsPerYear ?? 4, '4', 'number', { min: 0, max: 12 }); k.oninput = () => (s.skipsPerYear = k.value === '' ? 4 : Math.max(0, Math.round(Number(k.value)) || 0));
-      const st = textIn(s.skipStart ? `${s.skipStart}-01` : '', '', 'date'); Object.defineProperty(s, '_st', { value: st, enumerable: false, configurable: true });
+      const st = textIn(s.skipStart || '', '', 'month'); Object.defineProperty(s, '_st', { value: st, enumerable: false, configurable: true });
       const kb = textIn(s.skipsBefore ?? '', '0', 'number', { min: 0, max: 12 }); kb.oninput = () => (s.skipsBefore = Math.max(0, Math.round(Number(kb.value)) || 0));
-      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Box', n), field('Paid on day', d), field('Price', p), field('Skips a year', k), field('First skip of this skip year', st, 'Any day in the month you first skipped; your skips come back 12 months later'), field('Skips used before the app', kb, 'Skips from this skip year you didn’t tap in here')), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.splice(j, 1); draw(); } }, 'Remove this box'));
+      return h('div', { class: 'v-ed' }, h('div', { class: 'v-grid2' }, field('Box', n), field('Paid on day', d), field('Price', p), field('Skips a year', k), field('First skip of this skip year', st, 'The month you first skipped; your skips come back 12 months later'), field('Skips used before the app', kb, 'Skips from this skip year you didn’t tap in here')), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.splice(j, 1); draw(); } }, 'Remove this box'));
     }), h('button', { type: 'button', class: 'v-link', onclick: () => { subs.push({ box: '', day: 1, price: 0, skipsPerYear: 4 }); draw(); } }, '+ Add a box'));
     draw();
     const form = h('form', { class: 'v-form', novalidate: true }, h('p', { class: 'v-p small' }, 'These show in the purse every month. Tap a box in a month on the horizon page to skip that month.'), box, actions(null, 'Save ✦'));

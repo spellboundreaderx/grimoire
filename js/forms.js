@@ -56,7 +56,7 @@ export function bookForm(existing, preset = {}) {
         return fm.includes('sequel') ? 'sequel' : fm.includes('special') || fm.includes('non-sub') ? 'general' : 'sub';
       })()),
       flBox: textIn(b.flBox || '', 'Romantasy, Adult…', 'text', { list: 'v-flbox-dl' }),
-      boxMonth: textIn(/^\d{4}-\d{2}$/.test(b.boxMonth || '') ? `${b.boxMonth}-01` : '', '', 'date'),
+      boxMonth: textIn(/^\d{4}-\d{2}$/.test(b.boxMonth || '') ? b.boxMonth : '', '', 'month'),
       bd: BDK.map(([k]) => starPick(b.breakdown?.[k] || 0, 'stars')),
       moods: chips(uniq([...moodList(), ...(b.moods || [])]).map((m) => [m, m]), b.moods || [], true, 3),
       dnfWhy: chips(DNF_WHY.map((m) => [m, m]), b.dnfWhy || ''),
@@ -109,7 +109,7 @@ export function bookForm(existing, preset = {}) {
     f.series.addEventListener('input', syncSeries); f.series.addEventListener('change', syncSeries);
     // the extra details live in tabs, one short page at a time
     // the Fairyloot ribbon and box only show once a format says Fairyloot (even while you're still typing it)
-    const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), field('Box month', f.boxMonth, 'Any day in the month the box came · for subscription books, shown when you hover the format pill')];
+    const flRows = [field('Fairyloot ribbon', f.flType, 'Which ribbon its card wears'), field('Fairyloot box', f.flBox, 'Which subscription box it came in. Shows on the format pill'), field('Box month', f.boxMonth, 'The month the box came · for subscription books, shown when you hover the format pill')];
     const fmtIn = f.formats.querySelector('input'), fmtBox = f.formats.querySelector('.v-tagbox');
     const isFL = () => /fairyloot/i.test([...fmtBox.querySelectorAll('.bs-tag')].map((t) => t.firstChild?.textContent || '').join(' ') + ' ' + fmtIn.value);
     const showFL = () => { const on = isFL(); for (const r of flRows) r.hidden = !on; };

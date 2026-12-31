@@ -123,9 +123,9 @@ export function modal(title, build, { wide = false, icon = '☾' } = {}) {
     inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off'); dl?.remove();
     suggest(inp, () => items);
   });
-  card.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(datePicker);
+  card.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="month"]').forEach(datePicker);
   // dates added later (an earlier read, a new edition…) get the themed calendar too
-  new MutationObserver(() => card.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(datePicker)).observe(card, { childList: true, subtree: true });
+  new MutationObserver(() => card.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="month"]').forEach(datePicker)).observe(card, { childList: true, subtree: true });
   document.body.appendChild(wrap);
   document.addEventListener('keydown', key);
   setTimeout(() => (card.querySelector('input,select,textarea,button:not(.v-x)') || card).focus(), 30);
@@ -182,15 +182,17 @@ export function datePicker(input) {
   const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   // a date-and-time box (when a sale opens) gets the same calendar plus a time row
   const withTime = input.type === 'datetime-local';
+  // a month box (Box month, first skip) only picks a month and a year: its value is YYYY-MM
+  const monthOnly = input.type === 'month';
   const dOf = (v) => String(v || '').slice(0, 10), tOf = (v) => (String(v || '').split('T')[1] || '').slice(0, 5);
   // with a time it reads "24 Jan 2027 · 10:00" so it fits narrow boxes
   const short = (d) => d ? `${Number(d.slice(8, 10))} ${MONTHS_L[Number(d.slice(5, 7)) - 1].slice(0, 3)} ${d.slice(0, 4)}` : '';
   input.type = 'hidden';
   const btn = h('button', { type: 'button', class: 'v-in v-datebtn', 'aria-haspopup': 'dialog' });
-  const cal = h('div', { class: 'v-cal', role: 'dialog', 'aria-label': 'Choose a date', hidden: true });
+  const cal = h('div', { class: 'v-cal' + (monthOnly ? ' v-calmo' : ''), role: 'dialog', 'aria-label': monthOnly ? 'Choose a month' : 'Choose a date', hidden: true });
   const wrap = h('div', { class: 'v-date' }, btn, cal);
   input.after(wrap);
-  const label = () => { const v = proto.get.call(input); btn.textContent = v ? (withTime ? short(dOf(v)) : nice(dOf(v))) + (withTime && tOf(v) ? ` · ${tOf(v)}` : '') : withTime ? 'Pick a date and time' : 'Pick a date'; btn.classList.toggle('empty', !v); };
+  const label = () => { const v = proto.get.call(input); btn.textContent = monthOnly ? (/^\d{4}-\d{2}/.test(v) ? `${MONTHS_L[Number(v.slice(5, 7)) - 1]} ${v.slice(0, 4)}` : 'Pick a month') : v ? (withTime ? short(dOf(v)) : nice(dOf(v))) + (withTime && tOf(v) ? ` · ${tOf(v)}` : '') : withTime ? 'Pick a date and time' : 'Pick a date'; btn.classList.toggle('empty', !v); };
   Object.defineProperty(input, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); label(); } });
   label();
   let vy, vm, mode = 'days';
@@ -222,14 +224,17 @@ export function datePicker(input) {
     if (mode === 'months') {
       const head = h('div', { class: 'v-calhead' },
         nav('‹', 'Previous year', () => { vy--; draw(); }),
-        h('button', { type: 'button', class: 'v-caltitle', onclick: () => { mode = 'days'; draw(); } }, String(vy)),
+        monthOnly ? h('span', { class: 'v-caltitle' }, String(vy)) : h('button', { type: 'button', class: 'v-caltitle', onclick: () => { mode = 'days'; draw(); } }, String(vy)),
         nav('›', 'Next year', () => { vy++; draw(); }));
       const grid = h('div', { class: 'v-calmonths' }, MONTHS_L.map((m, i) => {
         const b = h('button', { type: 'button', class: 'v-calm' + (sel && sel.slice(0, 7) === `${vy}-${pad2(i + 1)}` ? ' on' : '') }, m.slice(0, 3));
-        b.addEventListener('click', () => { vm = i; mode = 'days'; draw(); });
+        b.addEventListener('click', () => { if (monthOnly) { set(`${vy}-${pad2(i + 1)}`); return; } vm = i; mode = 'days'; draw(); });
         return b;
       }));
-      cal.replaceChildren(head, grid);
+      const mfoot = monthOnly ? [h('div', { class: 'v-calfoot' },
+        h('button', { type: 'button', class: 'v-callink', onclick: () => set('') }, 'Clear'),
+        h('button', { type: 'button', class: 'v-callink', onclick: () => set(todayIso().slice(0, 7)) }, 'This month'))] : [];
+      cal.replaceChildren(head, grid, ...mfoot);
       return;
     }
     const first = new Date(vy, vm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate();
@@ -256,10 +261,10 @@ export function datePicker(input) {
     if (!cal.hidden) { closeCal(); return; }
     closeCal();
     const v = dOf(proto.get.call(input)) || todayIso();
-    vy = Number(v.slice(0, 4)); vm = Number(v.slice(5, 7)) - 1; mode = 'days';
+    vy = Number(v.slice(0, 4)); vm = Number(v.slice(5, 7)) - 1; mode = monthOnly ? 'months' : 'days';
     draw(); cal.hidden = false; wrap.classList.add('open');
     openCal = () => { cal.hidden = true; wrap.classList.remove('open'); };
-    (cal.querySelector('.v-cald.on') || cal.querySelector('.v-cald.today') || cal.querySelector('.v-cald'))?.focus();
+    (cal.querySelector('.v-cald.on, .v-calm.on') || cal.querySelector('.v-cald.today') || cal.querySelector('.v-cald, .v-calm'))?.focus();
   });
 }
 

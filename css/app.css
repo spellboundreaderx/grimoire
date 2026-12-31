@@ -5299,3 +5299,12 @@ html body .v-qhome > .v-qrow:not(#_) { flex: 1; min-width: 0; display: flex; ali
 .v-qhome .v-qtx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-qhome .v-qbk { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-style: italic; opacity: .7; }
 html body .v-qhome > .v-qoff:not(#_) { flex: none; width: 28px; text-align: center; font-size: 14px; text-decoration: none; }
+
+/* Book Boxes: tap an empty month to mark it skipped */
+html body .witch-archive .wa-boxes .wb-tap:not(#_) { width: 100%; padding: 0; border: 0; font: inherit; cursor: pointer; }
+html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.none, html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible .wb-c.none { opacity: .9; border-style: solid; }
+html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.none::after, html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible .wb-c.none::after { content: 'skipped?'; }
+html body .witch-archive .wa-boxes .wb-tap:not(#_):hover .wb-c.sk { border-style: solid; }
+html body .witch-archive .wa-boxes .wb-tap:not(#_):focus-visible { outline: none; }
+/* a month-only picker: just the twelve months */
+html body .v-cal.v-calmo:not(#_) .v-calhead span.v-caltitle { cursor: default; }
