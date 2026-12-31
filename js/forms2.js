@@ -399,11 +399,12 @@ export function boxMonthForm(boxName, month) {
   const so = L.boxSold.find((k) => k.box === boxName && k.month === month);
   const name = `${MONTHS_B[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
   modal(`${boxName} · ${name}`, (close) => {
-    const pick = chips([['skip', 'I skipped it'], ['sold', 'It came · I sold the book'], ['', 'Nothing to mark']], so ? 'sold' : sk ? 'skip' : 'skip');
+    const pick = chips([['skip', 'I skipped it'], ['selling', 'It came · selling it'], ['sold', 'It came · I sold it'], ['', 'Nothing to mark']], so ? (so.state === 'selling' ? 'selling' : 'sold') : 'skip');
     const t = textIn(so?.title || '', 'Which book was it? (optional)', 'text', { maxlength: 160 });
     const p = textIn(so?.sold ?? '', '£ (optional)', 'number', { min: 0, step: '0.01' });
-    const soldBox = h('div', { class: 'v-grid2' }, field('The book', t, 'Just for this month · it won’t go on your shelves'), field('Sold it for', p));
-    const show = () => { soldBox.hidden = pick.get() !== 'sold'; };
+    const pf = field('Sold it for', p);
+    const soldBox = h('div', { class: 'v-grid2' }, field('The book', t, 'Just for this month · it won’t go on your shelves'), pf);
+    const show = () => { const v = pick.get(); soldBox.hidden = v !== 'sold' && v !== 'selling'; pf.hidden = v !== 'sold'; };
     pick.addEventListener('click', () => setTimeout(show));
     show();
     const form = h('form', { class: 'v-form', novalidate: true }, pick, soldBox, h('div', { class: 'v-row v-center' }, h('button', { type: 'button', class: 'v-btn ghost', onclick: () => close() }, 'Cancel'), h('button', { type: 'submit', class: 'v-btn' }, 'Save ✦')));
@@ -413,8 +414,8 @@ export function boxMonthForm(boxName, month) {
       L.skips = L.skips.filter((k) => !(k.box === boxName && k.month === month));
       L.boxSold = L.boxSold.filter((k) => !(k.box === boxName && k.month === month));
       if (v === 'skip') L.skips.push({ box: boxName, month });
-      if (v === 'sold') L.boxSold.push({ box: boxName, month, title: t.value.trim().slice(0, 160), sold: p.value === '' ? '' : Math.max(0, Number(p.value) || 0) });
-      commit(); close(); toast(v === 'skip' ? 'Skipped that month ☾' : v === 'sold' ? 'Marked as sold ✦' : 'Cleared that month');
+      if (v === 'sold' || v === 'selling') L.boxSold.push({ box: boxName, month, state: v, title: t.value.trim().slice(0, 160), sold: v === 'sold' && p.value !== '' ? Math.max(0, Number(p.value) || 0) : '' });
+      commit(); close(); toast(v === 'skip' ? 'Skipped that month ☾' : v === 'sold' ? 'Marked as sold ✦' : v === 'selling' ? 'Marked to sell ✦' : 'Cleared that month');
     });
     return form;
   });

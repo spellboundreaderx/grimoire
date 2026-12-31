@@ -5323,3 +5323,15 @@ body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-m:not(#_) > b 
 body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-m:not(#_) > small { color: var(--pal-45142c, #45142c); }
 body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-ur:not(#_) { color: var(--pal-8a1c44, #8a1c44); }
 html body .witch-archive .wa-boxes .wb-strip:not(#_) { align-items: start; }
+
+/* Book Boxes: planning to sell / sold */
+html body .witch-archive .wa-boxes .wb-c.sd.tosell:not(#_) { border-style: dashed; background: color-mix(in srgb, var(--acc) 6%, transparent); }
+html body .witch-archive .wa-boxes .wb-c:not(#_) .wb-sell { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 2px 3px; font: italic 14px/1.1 "IM Fell English", Georgia, serif; color: #fff; background: linear-gradient(180deg, transparent, rgba(20, 8, 32, .88) 35%); text-align: center; }
+html body .witch-archive .wa-boxes .wb-c:not(#_) .wb-sell.done { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--acc) 55%, rgba(20, 8, 32, .9)) 35%); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c:not(#_) .wb-sell { color: #fff; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pal-8a1c44, #8a1c44) 85%, transparent) 35%); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c:not(#_) .wb-sell.done { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pal-b3264f, #b3264f) 85%, transparent) 35%); }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-c.sd.tosell:not(#_) { background: #fff; }
+
+/* Book Boxes: also bought (sub sequels and general sales), same twelve columns as the months */
+html body .witch-archive .wa-boxes .wb-also .wb-k:not(#_) { display: block; margin-top: 1px; font: 11px var(--f-display, serif); letter-spacing: .08em; font-style: normal; color: color-mix(in srgb, var(--acc) 70%, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.vault-enchanted.vault-enchanted .witch-archive .wa-boxes .wb-also .wb-k:not(#_) { color: var(--pal-b3264f, #b3264f); }

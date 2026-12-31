@@ -75,6 +75,7 @@ function boxesPanel(Y) {
     const mine = boxBooks.filter((x) => subOf(x.flBox) === g);
     const sk = skips.filter((k) => k.box === g && (k.month || '').startsWith(y)).length;
     const soldY = sold.filter((k) => k.box === g && (k.month || '').startsWith(y)), nBox = mine.length + soldY.length;
+    const toSell = mine.filter((x) => x.b.sell === 'selling').length + soldY.filter((k) => k.state === 'selling').length;
     const a = avgR(mine);
     const cells = MON.map((mn, i) => {
       const ym = `${y}-${String(i + 1).padStart(2, '0')}`;
@@ -82,14 +83,24 @@ function boxesPanel(Y) {
       // tap an empty month: skipped it, or it came and you sold the book
       const tap = `box-month:${encodeURIComponent(g)}:${ym}`;
       const sd = sold.find((k) => k.box === g && k.month === ym);
-      if (!bk.length && sd) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to change this month"><span class="wb-c sd"><span>sold</span>${sd.sold !== '' && sd.sold != null ? html`<span class="wb-sdp">${money(Number(sd.sold) || 0)}</span>` : none}</span><b>${mn}</b>${sd.title ? html`<small>${sd.title}</small>` : none}<i class="wb-ur">sold on</i></button>`;
+      if (!bk.length && sd) { const selling = sd.state === 'selling'; return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to change this month"><span class="wb-c sd${selling ? ' tosell' : ''}"><span>${selling ? 'to sell' : 'sold'}</span>${!selling && sd.sold !== '' && sd.sold != null ? html`<span class="wb-sdp">${money(Number(sd.sold) || 0)}</span>` : none}</span><b>${mn}</b>${sd.title ? html`<small>${sd.title}</small>` : none}<i class="wb-ur">${selling ? 'selling it' : 'sold on'}</i></button>`; }
       if (!bk.length && skips.some((k) => k.box === g && k.month === ym)) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Tap to change this month"><span class="wb-c sk">skipped</span><b>${mn}</b></button>`;
       if (!bk.length) return html`<button type="button" class="wb-m wb-tap" data-act="${tap}" data-hint="Skipped it, or sold the book? Tap to mark it"><span class="wb-c none"></span><b>${mn}</b></button>`;
-      return html`${bk.map((x) => html`<a class="internal-link wb-m" href="${L.book(x.b)}"><span class="wb-c${isRead(x) ? ' rd' : ''}">${hasPic(x.cover) ? img(x.cover, html`alt=""`) : html`<i class="wb-nocv">✦</i>`}${isRead(x) ? html`<em>✓</em>` : none}</span><b>${mn}</b><small>${x.name}</small>${isRead(x) && x.rt ? html`<span class="wb-st" data-hint="${x.rt} ★">${starRow(x.rt, 'bs-stars wb-stars')}</span>` : html`<i class="wb-ur">${isRead(x) ? 'read' : 'unread'}</i>`}</a>`)}`;
+      return html`${bk.map((x) => html`<a class="internal-link wb-m" href="${L.book(x.b)}"><span class="wb-c${isRead(x) ? ' rd' : ''}">${hasPic(x.cover) ? img(x.cover, html`alt=""`) : html`<i class="wb-nocv">✦</i>`}${isRead(x) ? html`<em>✓</em>` : none}${x.b.sell === 'selling' || x.b.sell === 'sold' ? html`<span class="wb-sell${x.b.sell === 'sold' ? ' done' : ''}">${x.b.sell === 'sold' ? (x.b.soldFor !== '' && x.b.soldFor != null ? `sold · ${money(Number(x.b.soldFor) || 0)}` : 'sold') : 'to sell'}</span>` : none}</span><b>${mn}</b><small>${x.name}</small>${isRead(x) && x.rt ? html`<span class="wb-st" data-hint="${x.rt} ★">${starRow(x.rt, 'bs-stars wb-stars')}</span>` : html`<i class="wb-ur">${isRead(x) ? 'read' : 'unread'}</i>`}</a>`)}`;
     });
-    return html`<div class="wb-sub"><div class="wb-sh"><span class="wb-n">${g}</span><div class="wb-nums"><span><b>${nBox}</b>${nBox === 1 ? 'box' : 'boxes'}</span><span><b>${sk}</b>skipped</span><span><b>${mine.filter(isRead).length}/${mine.length}</b>read</span><span><b>${a ? `★${r1(a)}` : '—'}</b>average</span></div></div><div class="wb-strip">${cells}</div></div>`;
+    return html`<div class="wb-sub"><div class="wb-sh"><span class="wb-n">${g}</span><div class="wb-nums"><span><b>${nBox}</b>${nBox === 1 ? 'box' : 'boxes'}</span><span><b>${sk}</b>skipped</span>${toSell ? html`<span><b>${toSell}</b>to sell</span>` : none}<span><b>${mine.filter(isRead).length}/${mine.length}</b>read</span><span><b>${a ? `★${r1(a)}` : '—'}</b>average</span></div></div><div class="wb-strip">${cells}</div></div>`;
   });
-  return html`<div class="card wa-boxes"><div class="ct">✦ The Book Boxes ✦</div><div class="sub">what ${y} cost, and what came through the door</div><div class="wb-big">${big(money(subMoney + seqMoney + genMoney), 'spent in all')}${big(money(subMoney), `subscriptions · ${subCount} ${subCount === 1 ? 'box' : 'boxes'}`)}${big(money(seqMoney), `sub sequels · ${seq.length}`)}${big(money(genMoney), `general sales · ${gen.length}`)}</div>${recs}${rows}${groups.length ? none : html`<div class="sub wb-hint">Add a Box month to your Fairyloot subscription books to see each box here</div>`}</div>`;
+  // also bought: sub sequels and general sales bought this year, as a small shelf in the order you bought them
+  const alsoL = [...seq.map((q) => ({ ...q, k: 'Sub sequel' })), ...gen.map((q) => ({ ...q, k: q.e.type === 'set' ? 'Set' : 'Special ed.' }))].sort((a, b) => String(a.e.sale).localeCompare(String(b.e.sale)));
+  const also = alsoL.length ? html`<div class="wb-sub wb-also"><div class="wb-sh"><span class="wb-n">Also bought in ${y}</span></div><div class="wb-strip">${alsoL.map(({ e, x, k }) => {
+    const cv = hasPic(e.cover) ? e.cover : x && hasPic(x.cover) ? x.cover : null;
+    const nm = x ? x.name : e.name || 'A set';
+    const mo = /^\d{4}-\d{2}/.test(String(e.sale)) ? MON[Number(String(e.sale).slice(5, 7)) - 1] : '';
+    const sellB = x && (x.b.sell === 'selling' || x.b.sell === 'sold') ? html`<span class="wb-sell${x.b.sell === 'sold' ? ' done' : ''}">${x.b.sell === 'sold' ? 'sold' : 'to sell'}</span>` : none;
+    const inner = html`<span class="wb-c${x && isRead(x) ? ' rd' : ''}${x ? '' : ' rd'}">${cv ? img(cv, html`alt=""`) : html`<i class="wb-nocv">✦</i>`}${x && isRead(x) ? html`<em>✓</em>` : none}${sellB}</span><b>${mo || '—'}</b><small>${nm}</small><i class="wb-k">${k === 'Special ed.' ? 'edition' : lc(k)}</i>${x ? (isRead(x) && x.rt ? html`<span class="wb-st" data-hint="${x.rt} ★">${starRow(x.rt, 'bs-stars wb-stars')}</span>` : html`<i class="wb-ur">${isRead(x) ? 'read' : 'unread'}</i>`) : html`<i class="wb-ur">${priceOf(e) ? money(priceOf(e)) : ''}</i>`}`;
+    return x ? html`<a class="internal-link wb-m" href="${L.book(x.b)}">${inner}</a>` : html`<div class="wb-m">${inner}</div>`;
+  })}</div></div>` : none;
+  return html`<div class="card wa-boxes"><div class="ct">✦ The Book Boxes ✦</div><div class="sub">what ${y} cost, and what came through the door</div><div class="wb-big">${big(money(subMoney + seqMoney + genMoney), 'spent in all')}${big(money(subMoney), `subscriptions · ${subCount} ${subCount === 1 ? 'box' : 'boxes'}`)}${big(money(seqMoney), `sub sequels · ${seq.length}`)}${big(money(genMoney), `general sales · ${gen.length}`)}</div>${recs}${rows}${also}${groups.length ? none : html`<div class="sub wb-hint">Add a Box month to your Fairyloot subscription books to see each box here</div>`}</div>`;
 }
 
 export function yearData(Y) {
