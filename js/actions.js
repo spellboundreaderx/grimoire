@@ -94,8 +94,10 @@ export function act(key) {
     }
     case 'mh-out': { // the week strip: a new chapter is out that the count hasn't picked up yet
       const m = lib().manhwa.find((x) => x.id === a[0]); if (!m) break;
-      const was = [m.latestChapter, m.latestAsOf]; m.latestChapter = chaptersOut(m) + 1; m.latestAsOf = todayISO(); commit();
-      toast(`${m.title} · ch ${m.latestChapter} is out ✦`, () => { [m.latestChapter, m.latestAsOf] = was; commit(); });
+      // "read ✓": a new chapter came out that the app hadn't counted, and you've read it, so it's counted as out AND read today
+      // (you stay caught up). Undo puts both back.
+      const was = [m.latestChapter, m.latestAsOf]; m.latestChapter = chaptersOut(m) + 1; m.latestAsOf = todayISO(); addChapters(m, 1); commit();
+      toast(`${m.title} · read ch ${m.latestChapter} ✦`, () => { [m.latestChapter, m.latestAsOf] = was; const l = m.log.find((x) => x.date === todayISO()); if (l) { l.chapters -= 1; if (l.chapters <= 0) m.log = m.log.filter((x) => x !== l); } commit(); });
       break;
     }
     case 'mh-upto': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterForm(m, true); break; }

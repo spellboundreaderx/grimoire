@@ -75,7 +75,7 @@ export function manhwaDash() {
     return html`<div class="mh-wk-d${i === todayI ? ' today' : ''}${i < todayI ? ' past' : ''}"><b>${WD[i]}</b><small>${i === todayI ? 'today' : `${parse(ds).getDate()} ${MON[parse(ds).getMonth()]}`}</small>${on.length ? on.map((x) => { const out = i <= todayI; const unread = Math.max(0, (x.L || 0) - x.cur);
       // the cover and name open the series; the chip is its own button: "new" logs a chapter read today,
       // "read ✓" adds a chapter out that the app hasn't counted yet
-      return html`<div class="mh-wk-s"><a class="internal-link mh-wk-a" href="${L.manhwa(x.m)}"><span class="mh-wk-c">${cov(x) || html`<i>✦</i>`}</span><span class="mh-wk-t">${x.name}</span></a>${out ? (unread > 0 ? html`<button type="button" class="mh-wk-new" data-act="mh-add:${x.m.id}:1" data-hint="Read it? Tap to log 1 chapter today">new · ${unread} unread</button>` : html`<button type="button" class="mh-wk-ok" data-act="mh-out:${x.m.id}" data-hint="New chapter out that isn’t showing? Tap to add it">read ✓</button>`) : none}</div>`; }) : html`<span class="mh-wk-none">nothing out</span>`}</div>`; });
+      return html`<div class="mh-wk-s"><a class="internal-link mh-wk-a" href="${L.manhwa(x.m)}"><span class="mh-wk-c">${cov(x) || html`<i>✦</i>`}</span><span class="mh-wk-t">${x.name}</span></a>${out ? (unread > 0 ? html`<button type="button" class="mh-wk-new" data-act="mh-add:${x.m.id}:1" data-hint="Read it? Tap to log 1 chapter today">new · ${unread} unread</button>` : html`<button type="button" class="mh-wk-ok" data-act="mh-out:${x.m.id}" data-hint="Read a new chapter the app hasn’t counted yet? Tap to log it">read ✓</button>`) : none}</div>`; }) : html`<span class="mh-wk-none">nothing out</span>`}</div>`; });
   const weekCard = html`<div class="mh-wk">${week}</div>`;
   // the backlog: every chapter out that you haven't read (series you're reading or caught up on), and how long it'll take
   const back = xs.filter((x) => (x.shelf === 'reading' || x.shelf === 'caught') && x.L > x.cur).map((x) => ({ x, n: x.L - x.cur })).sort((a, b) => b.n - a.n || a.x.name.localeCompare(b.x.name));
@@ -99,7 +99,6 @@ export function manhwaDash() {
   const sow = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - wdIdx(now)));
   const som = iso(new Date(now.getFullYear(), now.getMonth(), 1)), soy = `${now.getFullYear()}-01-01`;
   const tot = (f) => sum(LG.filter(f).map((l) => l.chapters));
-  const days14 = Array.from({ length: 14 }, (_, k) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (13 - k)); const ds = iso(d); const es = LG.filter((l) => l.date === ds); const n = sum(es.map((l) => l.chapters)); return { lab: `${fmt.cccdLLL(ds)}`, n, names: uniq(es.map((l) => l.name)).join(' ✦ ') }; });
   const Y = String(now.getFullYear());
   const DR = xs.flatMap((x) => x.R);
   const LY = LG.filter((l) => l.date >= soy);
@@ -108,9 +107,29 @@ export function manhwaDash() {
   const MS2 = MONTHS.map((_, i) => sum(LY.filter((l) => Number(l.date.slice(5, 7)) === i + 1).map((l) => l.chapters)));
   const maxM = Math.max(0, ...MS2), bestM = MS2.indexOf(maxM);
   const stat3 = html`<div class="mh-stats mh-stats3"><div><b>${tot((l) => l.date >= sow)}</b><span>chapters this week</span></div><div><b>${tot((l) => l.date >= som)}</b><span>chapters this month</span></div><div><b>${tot((l) => l.date >= soy)}</b><span>chapters this year</span></div></div>`;
-  const trk = html`<div class="mh-trk"><div class="mh-lab mh-dayslab">last 14 days · hover a day to see what you read</div><div class="mh-days">${days14.map((d) => html`<i class="${d.n === 0 ? '' : d.n <= 5 ? 'l1' : d.n <= 15 ? 'l2' : 'l3'}" data-tip="${d.n === 0 ? `${d.lab}\nnothing read` : `${d.lab}\n${d.n} ${d.n === 1 ? 'chapter' : 'chapters'}\n${d.names}`}"></i>`)}</div><div class="mh-year"><div><span>series this year</span><b>${DR.filter((r) => r.start.startsWith(Y)).length} started · ${DR.filter((r) => (r.end || '').startsWith(Y)).length} finished</b></div><div><span>busiest day this year</span><b>${maxW === 0 ? '–' : WDL[bestW]}</b></div><div><span>busiest month this year</span><b>${maxM === 0 ? '–' : `${MONTHS[bestM]} · ${maxM} ch`}</b></div><div><span>chapters all time</span><b>${tot(() => true)}</b></div></div></div>`;
+  // the tracker as a month calendar: every month since your first log, one at a time (‹ ›); tap a day to see what you read
+  const byDay = new Map(); for (const l of LG) { const e = byDay.get(l.date) || []; e.push(l); byDay.set(l.date, e); }
+  const curYm = iso(now).slice(0, 7);
+  const firstYm = LG.length ? LG.reduce((a, l) => (l.date < a ? l.date : a), LG[0].date).slice(0, 7) : curYm;
+  const yms = []; for (let ym = firstYm < curYm ? firstYm : curYm; ym <= curYm; ) { yms.push(ym); const [y2, mo2] = ym.split('-').map(Number); ym = mo2 === 12 ? `${y2 + 1}-01` : `${y2}-${String(mo2 + 1).padStart(2, '0')}`; }
+  const dlv = (n) => (n <= 5 ? 'l1' : n <= 15 ? 'l2' : 'l3');
+  const dmonth = (ym) => {
+    const [y2, mo2] = ym.split('-').map(Number); const lead = wdIdx(new Date(y2, mo2 - 1, 1)); const nd = new Date(y2, mo2, 0).getDate();
+    const ins = LG.filter((l) => l.date.startsWith(ym)); const dn = uniq(ins.map((l) => l.date));
+    const per = dn.map((d) => [d, sum(byDay.get(d).map((l) => l.chapters))]); const big = per.reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
+    const cells = [...Array.from({ length: lead }, () => html`<i class="e"></i>`), ...Array.from({ length: nd }, (_, k) => {
+      const ds = `${ym}-${String(k + 1).padStart(2, '0')}`; const es = byDay.get(ds); const t = ds === tdy ? ' t' : '';
+      if (!es) return html`<i class="${t.trim()}"><span class="mh-dc-k">${k + 1}</span></i>`;
+      const n = sum(es.map((l) => l.chapters));
+      const rows = uniq(es.map((l) => l.name)).map((nm) => `${nm} · ${sum(es.filter((l) => l.name === nm).map((l) => l.chapters))} ch`).join('\n');
+      return html`<button type="button" class="mh-dc-d ${dlv(n)}${t}" data-d="${ds}" data-n="${n}" data-r="${rows}" aria-label="${fmt.dMMM(ds)}: ${n} chapters"><span class="mh-dc-k">${k + 1}</span><b>${n}</b></button>`;
+    })];
+    return html`<div class="mh-dc-m" data-ym="${ym}"><div class="mh-dc-g">${WD.map((d) => html`<span>${d}</span>`)}${cells}</div><div class="mh-dc-st"><div><b>${sum(ins.map((l) => l.chapters))}</b>chapters</div><div><b>${dn.length}</b>${dn.length === 1 ? 'day you read' : 'days you read'}</div><div><b>${big[1] ? fmt.cccdLLL(big[0]).replace(/ \w+$/, '') : '–'}</b>${big[1] ? `biggest day · ${big[1]} ch` : 'biggest day'}</div></div></div>`;
+  };
+  const dcal = html`<div class="mh-dc"><div class="mh-dc-nav"><button type="button" class="mh-dc-btn" data-go="-1" aria-label="Earlier month">‹</button><span class="mh-dc-name">${MONTHS[now.getMonth()]} ${now.getFullYear()}</span><button type="button" class="mh-dc-btn" data-go="1" aria-label="Later month">›</button></div><div class="mh-dc-ms">${yms.map(dmonth)}</div><div class="mh-dc-pick" aria-live="polite">tap a day to see what you read</div></div>`;
+  const trk = html`<div class="mh-trk">${dcal}<div class="mh-year"><div><span>series this year</span><b>${DR.filter((r) => r.start.startsWith(Y)).length} started · ${DR.filter((r) => (r.end || '').startsWith(Y)).length} finished</b></div><div><span>busiest day this year</span><b>${maxW === 0 ? '–' : WDL[bestW]}</b></div><div><span>busiest month this year</span><b>${maxM === 0 ? '–' : `${MONTHS[bestM]} · ${maxM} ch`}</b></div><div><span>chapters all time</span><b>${tot(() => true)}</b></div></div></div>`;
   const head = html`<div class="mh-colhead mh-dhead"><div class="mh-coltitle">manhwa diary</div>${seal}<div class="mh-tabs">${[['reading', 'reading'], ['caught', 'caught up'], ['hiatus', 'on hiatus'], ['finished', 'finished'], ['dropped', 'dropped'], ['tbr', 'to read']].map(([k, t]) => html`<a class="internal-link mh-tab s-${k}" href="#/manhwa/shelf/${k}">${t} <b>${count(k)}</b></a>`)}</div>${stat3}</div>`;
-  return note({
+  return { after: dcalWire, html: note({
     cls: 'manhwa',
     actions: [['Log chapters', 'log-chapters']],
     blocks: [
@@ -122,7 +141,7 @@ export function manhwaDash() {
       B.callout('mh-pair', { content: html`${B.callout('mh-list', { title: ttl('caught up', xs.filter((x) => x.shelf === 'caught').length), meta: 'caught', content: cards(xs.filter((x) => x.shelf === 'caught'), (x) => (x.wd > 0 ? `new chapter ${WDL[x.wd - 1]}` : `on ch ${x.cur}`), (x) => (x.wd > 0 ? WD[x.wd - 1] : ''), ['✓', 'nothing caught up yet']), wrap: false })}${B.callout('mh-list', { title: ttl('on hiatus', xs.filter((x) => x.shelf === 'hiatus').length), meta: 'hiatus', content: cards(xs.filter((x) => x.shelf === 'hiatus'), (x) => `paused at ch ${x.cur}`, () => '', ['☾', 'nothing paused right now']), wrap: false })}${B.callout('mh-list', { title: ttl('favourites', faves.length), meta: 'fave', content: cards(faves, (x) => `ch ${x.cur} · ${LBL[x.shelf] || x.shelf || ''}`, (x) => (x.m.rating ? `${x.m.rating}/10` : ''), ['♥', 'no favourites yet']), wrap: false })}` }),
       B.callout('mh-card', { title: 'tracker', content: B.table([' '], [[trk]]) }),
     ],
-  });
+  }) };
 }
 
 // ---------------------------------------------------------------- the collection
@@ -222,6 +241,25 @@ function calWire(v) {
     const n = Number(d.dataset.n); const b = document.createElement('b'); b.textContent = `${n} ${n === 1 ? 'chapter' : 'chapters'}`;
     txt.replaceChildren(`${fmt.dMMM(d.dataset.d)} · read `, b, ` · ch ${d.dataset.a} → ${d.dataset.b}`);
     edit.dataset.act = `mh-log-edit:${c.dataset.id}:${d.dataset.d}`;
+  });
+  show();
+}
+
+// the tracker calendar on the manhwa dashboard: which month shows (kept while the app is open) and the day you tapped
+let dcalAt = null;
+function dcalWire(v) {
+  const c = v.querySelector('.mh-dc'); if (!c) return;
+  const ms = [...c.querySelectorAll('.mh-dc-m')]; const max = ms.length - 1;
+  let at = dcalAt == null ? max : Math.min(dcalAt, max);
+  const [prev, next] = c.querySelectorAll('.mh-dc-btn'); const name = c.querySelector('.mh-dc-name'); const pick = c.querySelector('.mh-dc-pick');
+  const show = () => { ms.forEach((m, i) => { m.hidden = i !== at; }); prev.disabled = at <= 0; next.disabled = at >= max; const [y, mo] = ms[at].dataset.ym.split('-').map(Number); name.textContent = `${MONTHS[mo - 1]} ${y}`; dcalAt = at; pick.textContent = 'tap a day to see what you read'; };
+  c.querySelector('.mh-dc-nav').addEventListener('click', (e) => { const b = e.target.closest('.mh-dc-btn'); if (!b || b.disabled) return; at = Math.max(0, Math.min(max, at + Number(b.dataset.go))); show(); });
+  c.querySelector('.mh-dc-ms').addEventListener('click', (e) => {
+    const d = e.target.closest('.mh-dc-d'); if (!d) return;
+    c.querySelectorAll('.mh-dc-d.sel').forEach((x) => x.classList.remove('sel')); d.classList.add('sel');
+    const n = Number(d.dataset.n); const head = document.createElement('b'); head.textContent = `${fmt.dMMM(d.dataset.d)} · ${n} ${n === 1 ? 'chapter' : 'chapters'}`;
+    const list = document.createElement('span'); list.textContent = d.dataset.r.split('\n').join('  ✦  ');
+    pick.replaceChildren(head, list);
   });
   show();
 }
