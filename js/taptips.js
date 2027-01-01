@@ -101,8 +101,13 @@ addEventListener('scroll', (e) => {
   });
 }, true);
 
-// a manhwa cover that fails to load shows the moonlit sky instead (once, so a missing sky can't loop)
-addEventListener('error', (e) => { const im = e.target; if (im instanceof HTMLImageElement && im.dataset.mh && !im.dataset.fb) { im.dataset.fb = '1'; im.src = 'manhwa-cover.svg'; } }, true);
+// a picture that fails to load: manhwa covers show the moonlit sky, other covers and photos the empty-cover look (once, so it can't loop)
+addEventListener('error', (e) => {
+  const im = e.target; if (!(im instanceof HTMLImageElement) || im.dataset.fb) return;
+  if (im.dataset.mh) { im.dataset.fb = '1'; im.src = 'manhwa-cover.svg'; return; }
+  // any other cover or photo whose link is broken: the app's empty-cover look instead of a broken-image box
+  if (im.dataset.pic) { im.dataset.fb = '1'; im.dataset.pm = '1'; im.src = 'pic-blank.svg'; }
+}, true);
 
 // scrolling yourself (wheel, touch, keys) lets the jump bar follow the page again
 for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { const bar = document.querySelector('.wa-jump'); if (bar && bar.dataset.pick) delete bar.dataset.pick; }, { passive: true, capture: true });

@@ -50,14 +50,21 @@ export function img(c, attrs = none) {
   // extra attributes must come from html`` (values escaped) or trusted`` (fixed markup); plain text is ignored
   const at = isSafe(attrs) ? attrs : none;
   if (!isSafe(attrs) && attrs) console.warn('img(): attributes must be built with html``');
-  if (s) return html`<img ${at} src="${s}">`;
-  if (d) return html`<img ${at} data-cv="${d}" alt="">`;
+  // data-pic: a picture that shows the default instead of a broken-image box (while a Drive picture loads, or if a link stops working)
+  if (s) return html`<img ${at} data-pic="1" src="${s}">`;
+  if (d) return html`<img ${at} data-pic="1" data-cv="${d}" data-pm="1" src="${PIC_BLANK}" alt="">`;
   return none;
 }
+export const PIC_BLANK = 'pic-blank.svg';
 
 // a manhwa cover: its own picture, or the moonlit sky when it has none (one that fails to load swaps to it too, see taptips.js)
 export const MH_COVER = 'manhwa-cover.svg';
-export const mhImg = (c) => (hasPic(c) ? img(c, html`alt="" data-mh="1"`) : html`<img alt="" data-mh="1" src="${MH_COVER}">`);
+export const mhImg = (c) => {
+  if (!hasPic(c)) return html`<img alt="" data-mh="1" src="${MH_COVER}">`;
+  const src = imgSrc(c), d = driveId(c);
+  // a Drive picture shows the moonlit sky until it has loaded
+  return src ? html`<img alt="" data-mh="1" data-pic="1" src="${src}">` : html`<img alt="" data-mh="1" data-pic="1" data-cv="${d}" src="${MH_COVER}">`;
+};
 
 // put markup into an element
 export function mount(el, safe) {
@@ -82,7 +89,7 @@ function fix(root) {
   }
   for (const im of root.querySelectorAll('img[data-cv]')) {
     const id = im.getAttribute('data-cv');
-    Promise.resolve(coverURL({ driveId: id })).then((u) => { if (u) im.src = u; }).catch(() => {});
+    Promise.resolve(coverURL({ driveId: id })).then((u) => { if (!u) return; im.addEventListener('load', () => im.removeAttribute('data-pm'), { once: true }); im.src = u; }).catch(() => {});
   }
   for (const im of root.querySelectorAll('img')) {
     if (!im.hasAttribute('loading')) im.setAttribute('loading', 'lazy');

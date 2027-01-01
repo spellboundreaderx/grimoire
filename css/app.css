@@ -5516,3 +5516,14 @@ html body .summary-review-section .sr-save:not(#_) { border: 0; background: line
 body.vault-enchanted.vault-enchanted .summary-review-section .sr-ta:not(#_) { background: #fff; }
 body.vault-enchanted.vault-enchanted .summary-review-section .sr-save:not(#_) { background: var(--pal-b3264f, #b3264f); color: #fff; }
 html body .summary-review-section .sr-ed[data-dbl]:not(#_) { touch-action: manipulation; }
+
+/* a cover or photo that's still loading from Drive, or whose link no longer works: the empty-cover look, not a broken box */
+html body img[data-pm]:not(#_) { object-fit: cover; background: center / 26% auto no-repeat url("../pic-star.svg"), linear-gradient(160deg, #3b2a7a, #7a2f63); }
+body.vault-enchanted.vault-enchanted img[data-pm]:not(#_) { background: center / 26% auto no-repeat url("../pic-star.svg"), linear-gradient(160deg, #f6d3e0, #e3a6c8); }
+/* manhwa lists: past five, the rest fold away */
+html body .manhwa details.mh-more:not(#_) > summary { list-style: none; cursor: pointer; margin-top: 4px; padding: 8px 4px 2px; border-top: 1px dashed var(--mh-line); font: 12.5px var(--mh-ui); color: var(--mh-soft); }
+html body .manhwa details.mh-more:not(#_) > summary::-webkit-details-marker { display: none; }
+html body .manhwa details.mh-more:not(#_) > summary::after { content: ' ▾'; }
+html body .manhwa details.mh-more[open]:not(#_) > summary::after { content: ' ▴'; }
+html body .manhwa details.mh-more:not(#_) > summary:hover { color: var(--mh-pink); }
+html body .manhwa details.mh-more[open]:not(#_) > summary { padding-bottom: 6px; }
