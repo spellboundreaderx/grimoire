@@ -103,8 +103,8 @@ export function act(key) {
     case 'mh-pick': import('./pages/manhwa.js?v=202612011845').then((M) => M.mhPick()); break;
     case 'mh-pause': { // gathering dust: move a series you haven't touched in a month to on hiatus
       const m = lib().manhwa.find((x) => x.id === a[0]); if (!m) break;
-      const was = m.shelf; m.shelf = 'hiatus'; commit();
-      toast(`${m.title} · moved to on hiatus ☾`, () => { m.shelf = was; commit(); });
+      const was = [m.shelf, m.pause]; m.shelf = 'hiatus'; m.pause = true; commit();
+      toast(`${m.title} · moved to on hiatus ☾`, () => { [m.shelf, m.pause] = was; commit(); });
       break;
     }
     case 'mh-upto': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterForm(m, true); break; }

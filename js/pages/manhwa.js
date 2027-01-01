@@ -22,7 +22,10 @@ export function M(m) {
   const before = nR ? Number(R[nR - 1].before) || 0 : 0;
   const cur = before + sum(LG.filter((l) => readOf(R, l.date) === nR - 1).map((l) => l.chapters));
   const Lt = chaptersOut(m);
-  const fixed = ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf);
+  // "on hiatus" means the series is on a break AND you've read what's out. Still behind? It stays on reading (with a
+  // note) until you catch up, unless you paused it yourself from gathering dust
+  const brk = m.shelf === 'hiatus' && !m.pause && Lt > cur;
+  const fixed = ['finished', 'dropped', 'hiatus', 'tbr'].includes(m.shelf) && !brk;
   const shelf = fixed ? m.shelf : Lt > 0 && cur >= Lt ? 'caught' : 'reading';
   const ps = lc(m.pubStatus || 'ongoing');
   const wd = DAYS.findIndex((d) => lc(m.updateDay).trim().startsWith(d)) + 1;
@@ -34,7 +37,7 @@ export function M(m) {
   const since = recent.length ? Math.max(7, Math.round((today - parse(recent[0].date)) / dayMs) + 1) : 28;
   const pace = recent.length ? (sum(recent.map((l) => l.chapters)) / Math.min(28, since)) * 7 : 0;
   const sessions = recent.length;
-  return { m, id: m.id, name: m.title || 'Untitled', R, nR, readStart, LG, cur, L: Lt, shelf, ps, wd, dleft, pace, sessions, last: LG.length ? LG[LG.length - 1].date : '' };
+  return { m, brk, id: m.id, name: m.title || 'Untitled', R, nR, readStart, LG, cur, L: Lt, shelf, ps, wd, dleft, pace, sessions, last: LG.length ? LG[LG.length - 1].date : '' };
 }
 const all = () => lib().manhwa.map(M);
 const cov = (x) => mhImg(x.m.cover);
@@ -89,7 +92,7 @@ export function manhwaDash() {
   const mxB = Math.max(1, ...back.map((b) => b.n));
   const backCard = html`<div class="mh-bk"><div class="mh-bk-l"><div class="mh-bk-n">${backN}<small>${backN === 1 ? 'chapter' : 'chapters'} to catch up on</small></div><div class="mh-bk-s">${backTxt}${outWk ? ` · ${outWk} ${outWk === 1 ? 'series has' : 'series have'} had a new chapter this week` : ''}</div></div>${back.length ? html`<div class="mh-bk-r">${back.slice(0, 5).map((b) => html`<a class="internal-link mh-bk-row" href="${L.manhwa(b.x.m)}"><span>${b.x.name}</span><i><u data-s="width:${Math.round((b.n / mxB) * 100)}%"></u></i><small>${b.n} ch</small></a>`)}</div>` : none}</div>`;
   const reading = xs.filter((x) => x.shelf === 'reading').sort((a, b) => (b.last || '').localeCompare(a.last || '') || a.name.localeCompare(b.name));
-  const wall = B.table(['c', 'i', 't'], reading.map((x) => [cov(x), html`${x.m.fave ? html`<span class="mh-fv"></span>` : none}<div class="mh-under"><b>ch ${x.cur}${x.L > 0 ? ` / ${x.L}` : ''}</b>${x.L > 0 ? html`<i><u data-s="width:${Math.min(100, Math.round((x.cur / Math.max(x.L, 1)) * 100))}%"></u></i><span>${x.L - x.cur} chapters to go</span>` : html`<span>add latest chapter to see how far</span>`}<span class="mh-quick">${[1, 5, 10].map((n) => html`<button type="button" data-act="mh-add:${x.id}:${n}" aria-label="Add ${n} ${n === 1 ? 'chapter' : 'chapters'} to ${x.name}">+${n}</button>`)}<button type="button" class="mh-upto" data-act="mh-upto:${x.id}">up to…</button></span></div>`, link(x)]));
+  const wall = B.table(['c', 'i', 't'], reading.map((x) => [cov(x), html`${x.m.fave ? html`<span class="mh-fv"></span>` : none}<div class="mh-under"><b>ch ${x.cur}${x.L > 0 ? ` / ${x.L}` : ''}</b>${x.L > 0 ? html`<i><u data-s="width:${Math.min(100, Math.round((x.cur / Math.max(x.L, 1)) * 100))}%"></u></i><span>${x.L - x.cur} chapters to go${x.brk ? ' · then on hiatus' : ''}</span>` : html`<span>add latest chapter to see how far</span>`}<span class="mh-quick">${[1, 5, 10].map((n) => html`<button type="button" data-act="mh-add:${x.id}:${n}" aria-label="Add ${n} ${n === 1 ? 'chapter' : 'chapters'} to ${x.name}">+${n}</button>`)}<button type="button" class="mh-upto" data-act="mh-upto:${x.id}">up to…</button></span></div>`, link(x)]));
   const faves = xs.filter((x) => x.m.fave).sort((a, b) => (Number(b.m.rating) || 0) - (Number(a.m.rating) || 0) || a.name.localeCompare(b.name));
   // A: little cards with a cover, a line under the name and a small tag; a count in the corner of each box
   const cards = (list, sub, tag, empty) => (list.length ? html`<div class="mh-lc">${list.sort(by((x) => x.name)).map((x) => html`<a class="internal-link mh-lc-r" href="${L.manhwa(x.m)}"><span class="mh-soon-c">${cov(x)}</span><span class="mh-lc-t"><b>${x.name}</b>${sub(x) ? html`<small>${sub(x)}</small>` : none}</span>${tag(x) ? html`<span class="mh-lc-g">${tag(x)}</span>` : none}</a>`)}</div>` : html`<div class="mh-lc-e"><span>${empty[0]}</span>${empty[1]}</div>`);
@@ -175,7 +178,7 @@ export function manhwaShelf(open = '') {
   const ud = (x) => (x.m.updateDay ? lc(x.m.updateDay).replace(/^./, (c) => c.toUpperCase()) : '');
   // new chapter in the last week that you haven't read yet
   const isUp = (x) => x.shelf === 'reading' && x.L > x.cur && (chapterOutOn(x.m, x.L) || '') >= wk;
-  const line = (x) => x.shelf === 'reading' ? `ch ${x.cur}${x.L > 0 ? ` of ${x.L} · ${x.L - x.cur} to go` : ''}${ud(x) ? ` · new every ${ud(x)}` : ''}`
+  const line = (x) => x.shelf === 'reading' ? `ch ${x.cur}${x.L > 0 ? ` of ${x.L} · ${x.L - x.cur} to go` : ''}${x.brk ? ' · series on hiatus after this' : ud(x) ? ` · new every ${ud(x)}` : ''}`
     : x.shelf === 'caught' ? `all caught up at ch ${x.cur}${ud(x) ? ` · next one ${ud(x)}` : ''}`
     : x.shelf === 'hiatus' ? `ch ${x.cur} · on a break`
     : x.shelf === 'finished' ? (Math.max(x.L, x.cur) > 0 ? `all ${Math.max(x.L, x.cur)} chapters read` : 'finished')
