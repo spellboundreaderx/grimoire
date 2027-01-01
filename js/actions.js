@@ -22,7 +22,9 @@ function pickManhwa(then) {
   })));
 }
 
-export function act(key) {
+// double-tap (or double-click) a box that has data-dbl to run its action
+document.addEventListener('dblclick', (e) => { const d = e.target.closest?.('[data-dbl]'); if (d && !d.classList.contains('editing') && !e.target.closest('textarea, button, a')) { window.getSelection?.()?.removeAllRanges(); act(d.dataset.dbl, d); } });
+export function act(key, el) {
   const [k, ...rest] = String(key).split(':');
   const a = rest.map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
   switch (k) {
@@ -57,6 +59,21 @@ export function act(key) {
     case 'add-quote': quoteForm(null); break;
     case 'add-manhwa': manhwaForm(null); break;
     case 'edit-book': bookForm(getBook(a[0])); break;
+    case 'sr-edit': { // the book page's summary or review, edited where it is
+      const k = a[0] === 'review' ? 'review' : 'summary', b = getBook(a[1]); if (!b) break;
+      const box = (el && el.closest('.sr-ed')) || document.querySelector(`.sr-ed[data-k="${k}"]`), body = box && box.querySelector('.box-content'); if (!body || box.classList.contains('editing')) break;
+      box.classList.add('editing'); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const ta = document.createElement('textarea'); ta.className = 'sr-ta'; ta.value = b[k] || ''; ta.rows = Math.max(5, (b[k] || '').split('\n').length + 2); ta.setAttribute('aria-label', k === 'review' ? 'Your review' : 'The summary');
+      const save = document.createElement('button'); save.type = 'button'; save.className = 'sr-save'; save.textContent = 'Save ✦';
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'sr-cancel'; cancel.textContent = 'Cancel';
+      const row = document.createElement('div'); row.className = 'sr-btns'; row.append(cancel, save);
+      body.replaceChildren(ta, row); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      const done = (keep) => { if (keep && ta.value !== (b[k] || '')) { b[k] = ta.value.trim(); commit(); toast(k === 'review' ? 'Review saved ✦' : 'Summary saved ✦'); } else rerender(); };
+      save.addEventListener('click', (e) => { e.stopPropagation(); done(true); });
+      cancel.addEventListener('click', (e) => { e.stopPropagation(); done(false); });
+      ta.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); done(true); } });
+      break;
+    }
     case 'log-book': logForm(a[0]); break;
     case 'edit-log': editLogForm(a[0], a[1]); break;
     case 'quote-book': quoteForm(null, a[0]); break;
