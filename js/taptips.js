@@ -104,7 +104,7 @@ addEventListener('scroll', (e) => {
 // a picture that fails to load: manhwa covers show the moonlit sky, other covers and photos the empty-cover look (once, so it can't loop)
 addEventListener('error', (e) => {
   const im = e.target; if (!(im instanceof HTMLImageElement) || im.dataset.fb) return;
-  if (im.dataset.mh) { im.dataset.fb = '1'; im.src = 'manhwa-cover.svg'; return; }
+  if (im.dataset.mh) { im.dataset.fb = '1'; im.src = 'cover.svg'; return; }
   // any other cover or photo whose link is broken: the app's empty-cover look instead of a broken-image box
   if (im.dataset.pic) { im.dataset.fb = '1'; im.dataset.pm = '1'; im.src = 'pic-blank.svg'; }
 }, true);
