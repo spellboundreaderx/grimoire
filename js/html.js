@@ -55,10 +55,10 @@ export function img(c, attrs = none) {
   if (d) return html`<img ${at} data-pic="1" data-cv="${d}" data-pm="1" src="${PIC_BLANK}" alt="">`;
   return none;
 }
-export const PIC_BLANK = 'pic-blank.svg';
+export const PIC_BLANK = 'img/pic-blank.svg';
 
 // a manhwa cover: its own picture, or the moonlit sky when it has none (one that fails to load swaps to it too, see taptips.js)
-export const MH_COVER = 'cover.svg';
+export const MH_COVER = 'img/cover.svg';
 export const mhImg = (c) => {
   if (!hasPic(c)) return html`<img alt="" data-mh="1" src="${MH_COVER}">`;
   const src = imgSrc(c), d = driveId(c);
