@@ -5474,7 +5474,11 @@ html body .mh-pick-b:not(#_) { display: flex; gap: 10px; flex-wrap: wrap; }
 html body .mh-pick-b a.v-go:not(#_) { text-decoration: none !important; }
 
 /* calendars: room round the edge so the outline on a picked day isn't cut off */
-html body .manhwa .mh-cal-g:not(#_), html body .manhwa .mh-dc-g:not(#_) { padding: 4px; margin: -4px; }
+html body .manhwa .mh-cal-g:not(#_) { padding: 0; margin: 0; }
+/* a picked or hovered day gets its ring on the inside, so no edge of the page can cut it off */
+html body .manhwa .mh-cal-d:not(#_):hover, html body .manhwa .mh-cal-d.sel:not(#_) { outline: none; box-shadow: inset 0 0 0 2px var(--mh-pink-2), inset 0 0 0 3px rgba(20, 8, 32, .55); }
+html body .manhwa .mh-dc-d:not(#_):hover, html body .manhwa .mh-dc-d.sel:not(#_) { outline: none; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(20, 8, 32, .45); }
+body.vault-enchanted.vault-enchanted .manhwa .mh-cal-d:not(#_):hover, body.vault-enchanted.vault-enchanted .manhwa .mh-cal-d.sel:not(#_) { box-shadow: inset 0 0 0 2px var(--pal-b3264f, #b3264f), inset 0 0 0 3px #fff; }
 /* series page: the Fairyloot ribbon on a book card (it sat in the card's flow and nudged that card's cover down 4px) */
 html body .nightshade .ns-book .ns-rib.fl:not(#_) { position: absolute; top: -7px; left: 24px; width: 22px; height: 32px; padding-top: 6px; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; background: #9b5fd6; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); color: #fff; font: 11px/1 Georgia, serif; }
 html body .nightshade .ns-book .ns-rib.fl:not(#_)::before { content: '✦'; }
@@ -5489,3 +5493,12 @@ html body .up-key i.rel:not(#_) { width: 8px; height: 11px; border-radius: 2px; 
 body.vault-enchanted.vault-enchanted .up-page .up-key i.rel:not(#_) { width: 9px; height: 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--pal-b3264f, #b3264f); }
 /* homepage book rows with only a few books (like the open grimoires): centre them instead of leaving a gap on the right */
 html body .wd-books:not(:has(> :nth-child(5))):not(#_) { grid-template-columns: repeat(auto-fit, minmax(150px, 202px)); justify-content: center; }
+body.vault-enchanted.vault-enchanted .manhwa .mh-dc-d:not(#_):hover, body.vault-enchanted.vault-enchanted .manhwa .mh-dc-d.sel:not(#_) { box-shadow: inset 0 0 0 2px var(--pal-b3264f, #b3264f), inset 0 0 0 3px #fff; }
+/* book of the year: under the progress bar, between two flourishes */
+html body .bc-card a.bc-crown-e:not(#_) { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0 6px; color: #f9a8d4; text-align: center; }
+html body .bc-card a.bc-crown-e:not(#_) i { font-style: normal; font-size: 30px; opacity: .85; }
+html body .bc-card a.bc-crown-e:not(#_) small { display: block; font: 600 10.5px var(--f-display, serif); letter-spacing: .2em; text-transform: uppercase; }
+html body .bc-card a.bc-crown-e:not(#_) b { display: block; font: 600 26px/1.1 var(--f-display, serif); color: #fff; }
+body.vault-enchanted.vault-enchanted .bc-card a.bc-crown-e:not(#_) { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted.vault-enchanted .bc-card a.bc-crown-e:not(#_) b { color: var(--pal-45142c, #45142c); }
+html body .bc-card a.bc-crown-e:not(#_) { text-decoration: none; }
