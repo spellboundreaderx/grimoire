@@ -100,6 +100,12 @@ export function act(key) {
       toast(`${m.title} · read ch ${m.latestChapter} ✦`, () => { [m.latestChapter, m.latestAsOf] = was; const l = m.log.find((x) => x.date === todayISO()); if (l) { l.chapters -= 1; if (l.chapters <= 0) m.log = m.log.filter((x) => x !== l); } commit(); });
       break;
     }
+    case 'mh-pause': { // gathering dust: move a series you haven't touched in a month to on hiatus
+      const m = lib().manhwa.find((x) => x.id === a[0]); if (!m) break;
+      const was = m.shelf; m.shelf = 'hiatus'; commit();
+      toast(`${m.title} · moved to on hiatus ☾`, () => { m.shelf = was; commit(); });
+      break;
+    }
     case 'mh-upto': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterForm(m, true); break; }
     case 'out-read': case 'out-tbr': case 'out-later': { // a book you were waiting for is out
       const b = lib().books.find((x) => x.id === a[0]); if (!b || b.status !== 'upcoming') break;
@@ -136,7 +142,10 @@ export function act(key) {
       } else if (a[0] === 'top') { shut(); document.querySelector('.qd-in')?.scrollIntoView({ behavior: smooth, block: 'start' }); }
       break;
     }
-    case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
+    case 'wa-jump': { const t = document.getElementById(`wa-g-${a[0]}`);
+      // keep the pill you tapped lit, even when the page can't scroll that far (the last parts are short)
+      const bar = document.querySelector('.wa-jump'); if (bar) { bar.dataset.pick = a[0]; bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.g === a[0])); }
+      if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
     case 'mh-log-edit': { const m = lib().manhwa.find((x) => x.id === a[0]); if (m) chapterEditForm(m, a[1]); break; }
     case 'log-chapters': a[0] ? chapterForm(lib().manhwa.find((x) => x.id === a[0])) : pickManhwa(chapterForm); break;
     case 'add-arc': arcForm(lib().manhwa.find((x) => x.id === a[0])); break;

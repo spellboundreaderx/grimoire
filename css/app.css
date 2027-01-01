@@ -5371,6 +5371,61 @@ body.vault-enchanted.vault-enchanted .manhwa .mh-dc-pick:not(#_) b { color: var(
 
 html body .manhwa .mh-dc-k:not(#_) { position: absolute; z-index: 1; top: 6px; left: 8px; }
 
-/* the new year goal box */
-html body .v-nyg .v-nyg-lead:not(#_) { margin: 0 0 6px; text-align: center; font: italic 16px/1.5 var(--f-serif, serif); }
-html body .v-nyg .v-nyg-last:not(#_) { margin: 0 0 12px; text-align: center; }
+/* manhwa: gathering dust rows have a pause button */
+html body .manhwa .mh-dust:not(#_) { display: flex; align-items: center; gap: 8px; }
+html body .manhwa .mh-dust:not(#_) > .mh-lc-r { flex: 1; min-width: 0; }
+html body .manhwa .mh-dust-b:not(#_) { flex: none; padding: 3px 11px; border-radius: 99px; border: 1px solid var(--mh-line); background: none; color: var(--mh-soft); font: 12px var(--mh-ui); cursor: pointer; }
+html body .manhwa .mh-dust-b:not(#_):hover, html body .manhwa .mh-dust-b:not(#_):focus-visible { color: var(--mh-pink); border-color: var(--mh-pink); outline: none; }
+body.vault-enchanted.vault-enchanted .manhwa .mh-dust-b:not(#_):hover { color: var(--pal-b3264f, #b3264f); border-color: var(--pal-b3264f, #b3264f); }
+html body .manhwa .mh-dust:not(#_) + .mh-dust { border-top: 1px dashed var(--mh-line); }
+
+/* manhwa year: firsts and lasts, rereads (three tiles a row) */
+html body .witch-archive .rec.mz-fl:not(#_) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { html body .witch-archive .rec.mz-fl:not(#_) { grid-template-columns: 1fr; } }
+/* how you rated them */
+html body .mz-year .mz-rt:not(#_) { display: grid; gap: 6px; margin-top: 6px; }
+html body .mz-year .mz-rtr:not(#_) { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px minmax(0, 1.4fr); gap: 10px; align-items: center; font-size: 13px; }
+html body .mz-year .mz-rtl:not(#_) { text-align: right; font-weight: 600; color: var(--acc-hi, #f9a8d4); }
+html body .mz-year .mz-rtb:not(#_) { height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--acc) 10%, transparent); overflow: hidden; }
+html body .mz-year .mz-rtb:not(#_) i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8a52c4, #f78fcf); }
+html body .mz-year .mz-rtn:not(#_) { font-weight: 600; }
+html body .mz-year .mz-rtt:not(#_) { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.vault-enchanted.vault-enchanted .mz-year .mz-rtl:not(#_) { color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-rtb:not(#_) i { background: linear-gradient(90deg, var(--pal-e8a5bd, #e8a5bd), var(--pal-b3264f, #b3264f)); }
+
+/* the webtoon shelf: every polaroid the same height (captions get two lines), and the lines under them line up */
+html body .mz-year .mz-shelf:not(#_) { align-items: flex-start; }
+html body .mz-year .mz-cap:not(#_) { min-height: calc(2 * 1.05em + 19px); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+html body .mz-year .mz-meta:not(#_) .mz-pl { display: block; min-height: 1.45em; }
+html body .mz-year .mz-meta:not(#_) .mz-r10 { display: block; margin: 0 0 2px; font: 700 30px/1 Caveat, cursive; font-style: normal; color: #f78fcf; }
+html body .mz-year .mz-meta:not(#_) .mz-r10 small { font: 600 18px Caveat, cursive; opacity: .7; margin-left: 2px; }
+html body .mz-year .mz-meta:not(#_) .mz-r10.none { font: italic 13px/1.9 var(--f-serif, serif); opacity: .55; }
+body.vault-enchanted.vault-enchanted .mz-year .mz-meta:not(#_) .mz-r10 { color: var(--pal-b3264f, #b3264f); }
+
+/* firsts and lasts, rereads: mini cards. Style X (default): rows with a little cover */
+html body .mz-year .mz-minis:not(#_) { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); justify-content: center; gap: 14px 22px; }
+@media (max-width: 700px) { html body .mz-year .mz-minis:not(#_) { grid-template-columns: 1fr; } }
+html body .mz-year .mz-mi:not(#_) { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--acc) 26%, transparent); background: color-mix(in srgb, var(--acc) 6%, transparent); }
+html body .mz-year .mz-mic:not(#_) { display: block; width: 54px; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--acc) 18%, transparent); }
+html body .mz-year .mz-mic:not(#_) img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html body .mz-year .mz-mic:not(#_) > span { display: grid; place-items: center; height: 100%; opacity: .6; }
+html body .mz-year .mz-mit:not(#_) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html body .mz-year .mz-mit:not(#_) small { font: 600 11px var(--f-display, serif); letter-spacing: .14em; text-transform: uppercase; color: var(--acc-hi, #f9a8d4); }
+html body .mz-year .mz-mit:not(#_) b { font: 600 22px/1.1 Caveat, cursive; }
+html body .mz-year .mz-mit:not(#_) b a { color: inherit; text-decoration: none; }
+html body .mz-year .mz-mit:not(#_) em { font: italic 13.5px var(--f-serif, serif); opacity: .8; }
+body.vault-enchanted.vault-enchanted .mz-year .mz-mit:not(#_) small { color: var(--pal-b3264f, #b3264f); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-mit:not(#_) b { color: var(--pal-45142c, #45142c); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-mi:not(#_) { background: #fff; border-color: var(--pal-ecc3d3, #ecc3d3); }
+html body .mz-year .mz-shelf.sb .mz-meta:not(#_) { margin: 12px auto 0; width: 150px; padding: 8px 6px 9px; border-radius: 10px; }
+/* shelf tag 4: a tear-off card like "next in the stars" (pink band with the app, your rating big, then chapters and how it went) */
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) { margin: 16px auto 0; width: 150px; padding: 0 0 10px; overflow: hidden; border-radius: 12px; background: #1d1238; border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent), 0 12px 20px -12px rgba(0, 0, 0, .7); }
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-pl { min-height: 0; padding: 5px 6px 4px; background: #f7a6d8; color: #3a1248; font: 600 11px var(--f-display, serif); letter-spacing: .16em; text-transform: uppercase; }
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-r10 { margin: 8px 0 2px; color: #fff; font-size: 34px; }
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-r10 small { color: #f7a6d8; opacity: 1; }
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-r10.none { margin: 14px 0 8px; font-size: 13px; color: #cbb8e6; opacity: .8; }
+html body .mz-year .mz-shelf.sb4 .mz-meta:not(#_) > b { display: block; margin: 0 10px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--acc) 35%, transparent); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-shelf.sb4 .mz-meta:not(#_) { background: #fff; }
+body.vault-enchanted.vault-enchanted .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-pl { background: var(--pal-f6d3e0, #f6d3e0); color: var(--pal-8a1c44, #8a1c44); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-r10 { color: var(--pal-45142c, #45142c); }
+body.vault-enchanted.vault-enchanted .mz-year .mz-shelf.sb4 .mz-meta:not(#_) .mz-r10 small { color: var(--pal-b3264f, #b3264f); }

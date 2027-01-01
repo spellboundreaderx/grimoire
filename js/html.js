@@ -55,6 +55,10 @@ export function img(c, attrs = none) {
   return none;
 }
 
+// a manhwa cover: its own picture, or the moonlit sky when it has none (one that fails to load swaps to it too, see taptips.js)
+export const MH_COVER = 'manhwa-cover.svg';
+export const mhImg = (c) => (hasPic(c) ? img(c, html`alt="" data-mh="1"`) : html`<img alt="" data-mh="1" src="${MH_COVER}">`);
+
 // put markup into an element
 export function mount(el, safe) {
   const t = document.createElement('template');

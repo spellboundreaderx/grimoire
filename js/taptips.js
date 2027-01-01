@@ -93,12 +93,19 @@ addEventListener('scroll', (e) => {
     document.querySelectorAll('.wa-anchor').forEach((a) => { if (a.getBoundingClientRect().top <= line) on = a.id.slice(5); });
     const all = document.querySelectorAll('.wa-anchor');
     if (sc && sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4 && all.length) on = all[all.length - 1].id.slice(5);
+    if (bar.dataset.pick) on = bar.dataset.pick;   // you tapped a pill: it stays lit until you scroll yourself
     bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.g === (on || 'glance')));
     // on a phone the bar is one row you swipe: keep the lit stop in view
     const lit = bar.querySelector('button.on');
     if (lit && bar.scrollWidth > bar.clientWidth) { const want = lit.offsetLeft - (bar.clientWidth - lit.offsetWidth) / 2; if (Math.abs(bar.scrollLeft - want) > 4) bar.scrollLeft = want; }
   });
 }, true);
+
+// a manhwa cover that fails to load shows the moonlit sky instead (once, so a missing sky can't loop)
+addEventListener('error', (e) => { const im = e.target; if (im instanceof HTMLImageElement && im.dataset.mh && !im.dataset.fb) { im.dataset.fb = '1'; im.src = 'manhwa-cover.svg'; } }, true);
+
+// scrolling yourself (wheel, touch, keys) lets the jump bar follow the page again
+for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { const bar = document.querySelector('.wa-jump'); if (bar && bar.dataset.pick) delete bar.dataset.pick; }, { passive: true, capture: true });
 
 // Love Notes: the corner buttons show once the mood pills have scrolled out of sight
 let qdRaf = 0;
