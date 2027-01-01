@@ -5370,3 +5370,7 @@ body.vault-enchanted.vault-enchanted .manhwa .mh-dc-d:not(#_):hover, body.vault-
 body.vault-enchanted.vault-enchanted .manhwa .mh-dc-pick:not(#_) b { color: var(--pal-8a1c44, #8a1c44); }
 
 html body .manhwa .mh-dc-k:not(#_) { position: absolute; z-index: 1; top: 6px; left: 8px; }
+
+/* the new year goal box */
+html body .v-nyg .v-nyg-lead:not(#_) { margin: 0 0 6px; text-align: center; font: italic 16px/1.5 var(--f-serif, serif); }
+html body .v-nyg .v-nyg-last:not(#_) { margin: 0 0 12px; text-align: center; }

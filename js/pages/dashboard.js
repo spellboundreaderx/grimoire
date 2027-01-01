@@ -1,7 +1,8 @@
 // The dashboard (cssclasses: witch-dash): the same eight queries as your Dashboard note.
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
-import { lib } from '../store.js?v=202612011845';
+import { lib, state } from '../store.js?v=202612011845';
+import { newYearGoal } from '../forms.js?v=202612011845';
 import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202612011845';
 import { tipLines, isListen } from '../rows.js?v=202612011845';
 import { ribs, bpop, stars, flames, aLink, authorFave, md, auLinks as auL, fillPct } from '../parts.js?v=202612011845';
@@ -19,12 +20,25 @@ export function dashboard() {
   const now = new Date();
   const yr = String(now.getFullYear());
   const tdy = todayISO();
-  return note({
+  return { after: () => askGoal(yr), html: note({
     cls: 'witch-dash',
     actions: [['Set this year\'s goal', 'goal'], ['Homepage quotes…', 'home-quotes']],
     home: false,
     blocks: [bell(tdy), outNow(tdy), B.table([' '], [[dash(yr, now)]]), oracle(now), rhythm(yr, now, tdy), moon(yr, tdy), openGrimoires(tdy), theShelf(yr), prophecy(yr, now, tdy)],
-  });
+  }) };
+}
+
+// a new year with no goal set yet: ask for one, once (only after your library has loaded, so a goal set on another
+// device isn't missed)
+let goalPrompted = false;
+function askGoal(yr) {
+  const s = lib().settings || {};
+  if (goalPrompted || !['ready', 'saved', 'pending', 'saving'].includes(state.status)) return;
+  if (s.goals && s.goals[yr] !== undefined) return;
+  if (s.goalAsked === yr) return;
+  goalPrompted = true;
+  const py = String(Number(yr) - 1);
+  setTimeout(() => { if (location.hash.replace(/^#\/?/, '') === '') newYearGoal(yr, yearReads(py).reads.length, Number(s.goals?.[py]) || 0); }, 500);
 }
 
 // ---------------------------------------------------------------- 1. the sale bell

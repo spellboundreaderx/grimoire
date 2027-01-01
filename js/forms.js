@@ -640,10 +640,12 @@ export function arcForm(m) {
   });
 }
 
+// the goal button: brewed in the dark themes, a plainer word in the light ones
+const goalWord = () => (document.body.classList.contains('vault-enchanted') ? 'Set my goal ♡' : 'Brew it ✦');
 export function goalForm(year) {
   modal(`Your ${year} goal`, (close) => {
     const n = textIn(lib().settings.goals?.[year] ?? '', 'How many books', 'number', { min: 1, inputmode: 'numeric' });
-    const form = h('form', { class: 'v-form', novalidate: true }, field(`Books to read in ${year}`, n, 'Leave empty or 0 for no goal'), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, 'Brew it ✦')));
+    const form = h('form', { class: 'v-form', novalidate: true }, field(`Books to read in ${year}`, n, 'Leave empty or 0 for no goal'), h('div', { class: 'v-actions' }, h('button', { type: 'submit', class: 'v-go' }, goalWord())));
     form.addEventListener('submit', (e) => { e.preventDefault(); lib().settings.goals = { ...(lib().settings.goals || {}), [year]: Number(n.value) || 0 }; commit(); close(); });
     return form;
   }, { icon: '⚗' });
@@ -742,4 +744,26 @@ export function looseForm() {
     });
     return form;
   });
+}
+
+// ---------------------------------------------------------------- a new year: ask for this year's goal (once)
+// lastRead / lastGoal: how last year went, shown as a little line above the box
+export function newYearGoal(year, lastRead, lastGoal) {
+  const s = lib().settings;
+  modal(`Happy ${year}`, (close) => {
+    const py = String(Number(year) - 1);
+    const n = textIn(lastGoal ? String(lastGoal) : '', 'How many books', 'number', { min: 1, inputmode: 'numeric' });
+    const last = h('p', { class: 'v-hint v-nyg-last' }, lastGoal ? `In ${py} you read ${lastRead} of your ${lastGoal} ${lastGoal === 1 ? 'book' : 'books'}${lastRead >= lastGoal ? ' ✦ goal met' : ''}.` : `In ${py} you read ${lastRead} ${lastRead === 1 ? 'book' : 'books'}.`);
+    const skip = h('button', { type: 'button', class: 'v-btn ghost' }, 'No goal this year');
+    const form = h('form', { class: 'v-form v-nyg', novalidate: true },
+      h('p', { class: 'v-nyg-lead' }, `A fresh page in the grimoire. How many books would you like to read in ${year}?`), last,
+      field(`Books to read in ${year}`, n, 'You can change it any time from ✎ Edit this page · Set this year’s goal'),
+      h('div', { class: 'v-actions' }, skip, h('button', { type: 'submit', class: 'v-go' }, goalWord())));
+    // asked once a year: saving a goal, choosing no goal or closing the box all count as answered
+    const done = () => { lib().settings.goalAsked = year; };
+    skip.addEventListener('click', () => { lib().settings.goals = { ...(lib().settings.goals || {}), [year]: 0 }; done(); commit(); close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); const v = Math.max(0, Math.round(Number(n.value) || 0)); lib().settings.goals = { ...(lib().settings.goals || {}), [year]: v }; done(); commit(); close(); });
+    return form;
+  }, { icon: '⚗' });
+  if (s.goalAsked !== year) { s.goalAsked = year; commit(); }
 }
