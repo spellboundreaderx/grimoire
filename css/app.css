@@ -5495,10 +5495,11 @@ body.vault-enchanted.vault-enchanted .up-page .up-key i.rel:not(#_) { width: 9px
 html body .wd-books:not(:has(> :nth-child(5))):not(#_) { grid-template-columns: repeat(auto-fit, minmax(150px, 202px)); justify-content: center; }
 body.vault-enchanted.vault-enchanted .manhwa .mh-dc-d:not(#_):hover, body.vault-enchanted.vault-enchanted .manhwa .mh-dc-d.sel:not(#_) { box-shadow: inset 0 0 0 2px var(--pal-b3264f, #b3264f), inset 0 0 0 3px #fff; }
 /* book of the year: under the progress bar, between two flourishes */
-html body .bc-card a.bc-crown-e:not(#_) { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0 6px; color: #f9a8d4; text-align: center; }
-html body .bc-card a.bc-crown-e:not(#_) i { font-style: normal; font-size: 30px; opacity: .85; }
-html body .bc-card a.bc-crown-e:not(#_) small { display: block; font: 600 10.5px var(--f-display, serif); letter-spacing: .2em; text-transform: uppercase; }
-html body .bc-card a.bc-crown-e:not(#_) b { display: block; font: 600 26px/1.1 var(--f-display, serif); color: #fff; }
+html body .bc-card a.bc-crown-e:not(#_) { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 4px; color: #f9a8d4; text-align: center; }
+html body .bc-card a.bc-crown-e:not(#_) i { font-style: normal; font-size: 13px; opacity: .8; }
+html body .bc-card a.bc-crown-e:not(#_) small { display: block; font: 600 8px var(--f-display, serif); letter-spacing: .14em; text-transform: uppercase; }
+html body .bc-card a.bc-crown-e:not(#_) b { display: block; margin-top: 1px; font: 600 12.5px/1.1 var(--f-display, serif); letter-spacing: .1em; color: #fff; }
 body.vault-enchanted.vault-enchanted .bc-card a.bc-crown-e:not(#_) { color: var(--pal-b3264f, #b3264f); }
 body.vault-enchanted.vault-enchanted .bc-card a.bc-crown-e:not(#_) b { color: var(--pal-45142c, #45142c); }
 html body .bc-card a.bc-crown-e:not(#_) { text-decoration: none; }
+
