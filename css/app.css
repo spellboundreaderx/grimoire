@@ -5472,3 +5472,20 @@ html body .mh-pick-t:not(#_) b { display: block; font: 700 30px/1.05 Caveat, cur
 html body .mh-pick-t:not(#_) small { display: block; margin: 4px 0 14px; font-size: 13.5px; opacity: .8; }
 html body .mh-pick-b:not(#_) { display: flex; gap: 10px; flex-wrap: wrap; }
 html body .mh-pick-b a.v-go:not(#_) { text-decoration: none !important; }
+
+/* calendars: room round the edge so the outline on a picked day isn't cut off */
+html body .manhwa .mh-cal-g:not(#_), html body .manhwa .mh-dc-g:not(#_) { padding: 4px; margin: -4px; }
+/* series page: the Fairyloot ribbon on a book card (it sat in the card's flow and nudged that card's cover down 4px) */
+html body .nightshade .ns-book .ns-rib.fl:not(#_) { position: absolute; top: -7px; left: 24px; width: 22px; height: 32px; padding-top: 6px; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; background: #9b5fd6; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); color: #fff; font: 11px/1 Georgia, serif; }
+html body .nightshade .ns-book .ns-rib.fl:not(#_)::before { content: '✦'; }
+html body .nightshade .ns-book.fave .ns-rib.fl:not(#_) { left: 50px; }
+body.vault-enchanted.vault-enchanted .nightshade .ns-book .ns-rib.fl:not(#_) { background: var(--pal-c97a9a, #c97a9a); }
+/* series page quotes: room for the ✎ so it doesn't sit on the words */
+html body .nightshade .ns-quote .ns-qt:not(#_) { padding: 0 26px; }
+/* the horizon: a cover with no picture fills its little frame */
+html body .up-tcv .up-nocv:not(#_) { width: 100%; height: 100%; font-size: 18px; }
+/* the horizon key: a small outlined card for "Release" instead of a box character */
+html body .up-key i.rel:not(#_) { width: 8px; height: 11px; border-radius: 2px; background: none; box-shadow: inset 0 0 0 1.5px rgb(var(--up-pink)); }
+body.vault-enchanted.vault-enchanted .up-page .up-key i.rel:not(#_) { width: 9px; height: 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--pal-b3264f, #b3264f); }
+/* homepage book rows with only a few books (like the open grimoires): centre them instead of leaving a gap on the right */
+html body .wd-books:not(:has(> :nth-child(5))):not(#_) { grid-template-columns: repeat(auto-fit, minmax(150px, 202px)); justify-content: center; }
