@@ -305,12 +305,18 @@ function theShelf(yr) {
 function prophecy(yr, now, tdy) {
   const xs = books().map(R);
   const up = (x) => x.rel && x.rel >= tdy;
-  const nRead = yearReads(yr).reads.length;
   const nTbr = xs.filter((x) => x.st === 'tbr' && !up(x)).length;
+  // your pace: this year's once you're two months in; before that (or with nothing finished yet) the last 12 months,
+  // so a new year still has a forecast from day one
   const dayNo = dayOfYear(now);
-  const tDays = nRead > 0 ? Math.ceil(nTbr / (nRead / dayNo)) : 0;
+  const nYr = yearReads(yr).reads.length;
+  const since = iso(new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()));
+  const nYear = [...yearReads(String(Number(yr) - 1)).reads, ...yearReads(yr).reads].filter((r) => r.g.e > since && r.g.e <= tdy).length;
+  const useYr = dayNo >= 60 && nYr > 0;
+  const nRead = useYr ? nYr : nYear, span = useYr ? dayNo : 365;
+  const tDays = nRead > 0 ? Math.ceil(nTbr / (nRead / span)) : 0;
   const tY = Math.floor(tDays / 365), tM = Math.floor((tDays - tY * 365) / 30.4);
-  const perMonth = nRead > 0 ? Math.round((nRead / dayNo) * 30.4 * 10) / 10 : 0;
+  const perMonth = nRead > 0 ? Math.round((nRead / span) * 30.4 * 10) / 10 : 0;
   const fore = nTbr === 0 ? 'Your pile is empty' : nRead === 0 ? 'Finish a book to see a forecast'
     : tDays >= 365 ? `about ${tY}${tY === 1 ? ' year' : ' years'}${tM > 0 ? ` ${tM}${tM === 1 ? ' month' : ' months'}` : ''}`
     : tDays >= 60 ? `about ${Math.round(tDays / 30.4)} months` : tDays >= 14 ? `about ${Math.round(tDays / 7)} weeks` : `${tDays}${tDays === 1 ? ' day' : ' days'}`;
@@ -321,5 +327,5 @@ function prophecy(yr, now, tdy) {
     const rd = Math.max(0, Math.round((parse(x.rel) - parse(tdy)) / dayMs));
     const au = (x.aus || [])[0] || '';
     return html`<a class="internal-link wd-nx" href="${L.book(x.b)}"><span class="wd-nx-c">${hasPic(x.b.cover) ? img(x.b.cover, html`alt=""`) : none}</span><span class="wd-nx-t"><b>${x.name}</b><small>${au ? `${au} · ` : ''}${fmt.dMMMMy(x.rel)}</small><em class="wd-nx-in">${rd === 0 ? 'out today' : rd === 1 ? 'out tomorrow' : `out in ${rd} days`}</em></span><span class="wd-nx-d"><i>${MON[parse(x.rel).getMonth()].toUpperCase()}</i><b>${parse(x.rel).getDate()}</b></span></a>`;
-  });  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-duo${ups.length >= 4 ? ' wd-duo-wide' : ''}"><div class="wd-half"><div class="wd-ct">The prophecy</div><div class="wd-bignum">${nTbr}</div><div class="wd-bigcap">${nTbr === 1 ? 'book' : 'books'} on the TBR pile</div><div class="wd-bigtime">${fore}</div><div class="wd-bigcap">${nRead > 0 ? `at your current pace of ${perMonth}${perMonth === 1 ? ' book' : ' books'} a month` : ''}</div></div><div class="wd-half"><div class="wd-ct">Next in the stars</div><div class="wd-nxl${ups.length >= 4 ? ' two' : ''}">${upc.length ? upc : html`<div class="wd-empty">Nothing on the horizon yet ✦</div>`}</div>${upMore > 0 ? html`<a class="internal-link wd-nxm" href="#/upcoming">✦ ${upMore} more on the horizon →</a>` : none}</div></div></div>`]]);
+  });  return B.table([' '], [[html`<div class="wd-card wd-reading"><div class="wd-duo${ups.length >= 4 ? ' wd-duo-wide' : ''}"><div class="wd-half"><div class="wd-ct">The prophecy</div><div class="wd-bignum">${nTbr}</div><div class="wd-bigcap">${nTbr === 1 ? 'book' : 'books'} on the TBR pile</div><div class="wd-bigtime">${fore}</div><div class="wd-bigcap">${nRead > 0 ? `at your ${useYr ? 'current pace' : 'pace over the last year'} of ${perMonth}${perMonth === 1 ? ' book' : ' books'} a month` : ''}</div></div><div class="wd-half"><div class="wd-ct">Next in the stars</div><div class="wd-nxl${ups.length >= 4 ? ' two' : ''}">${upc.length ? upc : html`<div class="wd-empty">Nothing on the horizon yet ✦</div>`}</div>${upMore > 0 ? html`<a class="internal-link wd-nxm" href="#/upcoming">✦ ${upMore} more on the horizon →</a>` : none}</div></div></div>`]]);
 }
