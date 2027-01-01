@@ -155,6 +155,18 @@ export function readOf(R, date) {
 // chapters out: the number you last set, plus one for every update day that has come round since (for an ongoing
 // series you're reading or caught up on), so a weekly series moves on by itself on its day
 let asOfSave = false;
+// the day chapter k came out, as far as the app knows: chapters up to your "latest chapter" count from its "as of" date;
+// later ones from the update day after it, a week apart
+export function chapterOutOn(m, k) {
+  const Lt = Number(m.latestChapter) || 0, asOf = m.latestAsOf || '';
+  if (!asOf) return '';
+  if (k <= Lt) return asOf;
+  const wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].findIndex((d) => lc(m.updateDay).trim().startsWith(d)) + 1;
+  if (!wd) return asOf;
+  const first = (wd - 1 - (wdIdx(parse(asOf)) + 1) % 7 + 7) % 7;
+  const d = parse(asOf); d.setDate(d.getDate() + 1 + first + 7 * (k - Lt - 1));
+  return iso(d);
+}
 export function chaptersOut(m, today = todayISO()) {
   const Lt = Number(m.latestChapter) || 0;
   const wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].findIndex((d) => lc(m.updateDay).trim().startsWith(d)) + 1;

@@ -100,6 +100,7 @@ export function act(key) {
       toast(`${m.title} · read ch ${m.latestChapter} ✦`, () => { [m.latestChapter, m.latestAsOf] = was; const l = m.log.find((x) => x.date === todayISO()); if (l) { l.chapters -= 1; if (l.chapters <= 0) m.log = m.log.filter((x) => x !== l); } commit(); });
       break;
     }
+    case 'mh-pick': import('./pages/manhwa.js?v=202612011845').then((M) => M.mhPick()); break;
     case 'mh-pause': { // gathering dust: move a series you haven't touched in a month to on hiatus
       const m = lib().manhwa.find((x) => x.id === a[0]); if (!m) break;
       const was = m.shelf; m.shelf = 'hiatus'; commit();
