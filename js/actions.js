@@ -23,6 +23,8 @@ function pickManhwa(then) {
 }
 
 // double-tap (or double-click) a box that has data-dbl to run its action
+// the second press of a double-click would select a word first (and pop up the browser's copy menu): stop that
+document.addEventListener('mousedown', (e) => { if (e.detail > 1 && e.target.closest?.('[data-dbl]') && !e.target.closest('textarea, input')) e.preventDefault(); });
 document.addEventListener('dblclick', (e) => { const d = e.target.closest?.('[data-dbl]'); if (d && !d.classList.contains('editing') && !e.target.closest('textarea, button, a')) { window.getSelection?.()?.removeAllRanges(); act(d.dataset.dbl, d); } });
 export function act(key, el) {
   const [k, ...rest] = String(key).split(':');

@@ -2,6 +2,7 @@
 import { html, join, none, img, hasPic } from '../html.js?v=202612011845';
 import { note, B, L } from '../note.js?v=202612011845';
 import { lib, state } from '../store.js?v=202612011845';
+import { search } from '../uistate.js?v=202612011845';
 import { newYearGoal } from '../forms.js?v=202612011845';
 import { R, books, allLogs, todayISO, iso, parse, dayMs, fmt, MONTHS, MON, WD, wdIdx, dayOfYear, daysInYear, hmShort, uniq, sum, lc, roman, by } from '../rows.js?v=202612011845';
 import { tipLines, isListen } from '../rows.js?v=202612011845';
@@ -148,9 +149,19 @@ export function oracleQuotes() {
   return all.filter((q) => q.oracle);
 }
 function oracle(now) {
+  // a fresh shuffle each time you come to the homepage (it holds still while you're on it), never opening on the
+  // quote you saw first last time
   const qs0 = oracleQuotes().map((q, i) => ({ q, i: i + 1 }));
-  const day = now.getFullYear() * 400 + dayOfYear(now);
-  const deck = qs0.map((o) => ({ ...o, k: (o.i * o.i * 31 + o.i * 7919 + day * 104729) % 10007 })).sort((a, b) => a.k - b.k || a.i - b.i);
+  if (search.oracleSeed == null) search.oracleSeed = Math.floor(Math.random() * 2 ** 31);
+  let r = search.oracleSeed || 1; const rnd = () => ((r = (r * 48271) % 2147483647) / 2147483647);
+  const deck = qs0.map((o) => ({ ...o, k: rnd() })).sort((a, b) => a.k - b.k);
+  if (search.oracleRot == null) {
+    let last = ''; try { last = localStorage.getItem('grimoire.oracleFirst') || ''; } catch { /* storage off */ }
+    search.oracleRot = deck.length > 1 && !!deck[0].q.id && deck[0].q.id === last;
+    const first = search.oracleRot ? deck[1] : deck[0];
+    try { localStorage.setItem('grimoire.oracleFirst', first?.q.id || ''); } catch { /* storage off */ }
+  }
+  if (search.oracleRot) deck.push(deck.shift());
   const cards = deck.map(({ q }, n) => {
     const b = q.bookId ? books().find((x) => x.id === q.bookId) : null;
     const bookName = b ? b.title : q.book || '';
